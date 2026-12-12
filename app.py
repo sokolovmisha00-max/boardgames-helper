@@ -135,8 +135,25 @@ elif menu == "Тейбл Тайм":
 
     if st.session_state.selected_game is None:
         st.title("🎲 Тейбл Тайм")
+        # Фильтры в виде горизонтальных кнопок
         game_types = ["Все"] + list(set(g["type"] for g in GAMES_DB.values()))
-        selected_type = st.selectbox("Фильтр по жанру:", game_types)
+        
+        # Инициализация выбранного фильтра
+        if 'current_filter' not in st.session_state:
+            st.session_state.current_filter = "Все"
+            
+        # Рисуем кнопки в ряд
+        cols = st.columns(len(game_types))
+        for i, gtype in enumerate(game_types):
+            with cols[i]:
+                # Если кнопка нажата, меняем фильтр
+                if st.button(gtype, key=f"filter_{gtype}", use_container_width=True):
+                    st.session_state.current_filter = gtype
+                    st.rerun()
+        
+        # Применяем фильтр
+        selected_type = st.session_state.current_filter
+        st.write("---")
         
         filtered_games = {k: v for k, v in GAMES_DB.items() if selected_type == "Все" or v["type"] == selected_type}
         
