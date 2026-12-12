@@ -10,7 +10,11 @@ if 'r_morale' not in st.session_state: st.session_state.r_morale = 5
 
 # --- БОКОВОЕ МЕНЮ ---
 st.sidebar.title("🎲 Компаньон")
-menu = st.sidebar.radio("Выберите игру:", ["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм"])
+# Инициализация выбора
+if 'menu_choice' not in st.session_state:
+    st.session_state.menu_choice = "Главная"
+# Если пользователь нажал на карточку, меняем выбор
+menu = st.sidebar.radio("Выберите игру:", ["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм"], index=["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм"].index(st.session_state.menu_choice))
 
 # --- ДИНАМИЧЕСКИЙ СТИЛЬ (МЕНЯЕТСЯ ОТ ИГРЫ) ---
 # Настройки для каждой игры: (Цвет акцента, Фоновое изображение/градиент)
@@ -53,8 +57,56 @@ st.markdown(f"""
 # --- ГЛАВНАЯ ---
 if menu == "Главная":
     st.title("Добро пожаловать в Игровой Компаньон!")
-    st.write("Твой цифровой помощник для настольных игр. Выбирай игру слева и начинай партию.")
-    st.info("💡 Совет: держи это приложение открытым на телефоне или планшете во время игры.")
+    st.write("Выбери игру, чтобы начать. Или воспользуйся меню слева.")
+    
+    # Создаем сетку для карточек (3 колонки)
+    col1, col2, col3, col4 = st.columns(4)
+    
+    # Карточки игр (используем markdown с HTML для красоты)
+    with col1:
+        st.markdown("""
+        <div style="background: #1e2129; padding: 20px; border-radius: 12px; border: 2px solid #8ecae6; text-align: center; height: 200px;">
+            <h1>🏔️</h1>
+            <h3>Вечная зима</h3>
+            <p style="font-size: 14px; color: #aaa;">Трекер ресурсов и фаз</p>
+        </div>
+        """, unsafe_allow_html=True)
+        if st.button("Открыть", key="btn_ew"):
+            st.session_state.menu_choice = "Вечная зима"
+            st.rerun()
+            
+    with col2:
+        st.markdown("""
+        <div style="background: #1e2129; padding: 20px; border-radius: 12px; border: 2px solid #d4a373; text-align: center; height: 200px;">
+            <h1>🏝️</h1>
+            <h3>Робинзон</h3>
+            <p style="font-size: 14px; color: #aaa;">Трекер здоровья и морали</p>
+        </div>
+        """, unsafe_allow_html=True)
+        if st.button("Открыть", key="btn_r"):
+            st.session_state.menu_choice = "Робинзон Крузо"
+            st.rerun()
+            
+    with col3:
+        st.markdown("""
+        <div style="background: #1e2129; padding: 20px; border-radius: 12px; border: 2px solid #ffb703; text-align: center; height: 200px;">
+            <h1>🎲</h1>
+            <h3>Тейбл Тайм</h3>
+            <p style="font-size: 14px; color: #aaa;">Мини-игры на вечер</p>
+        </div>
+        """, unsafe_allow_html=True)
+        if st.button("Открыть", key="btn_t"):
+            st.session_state.menu_choice = "Тейбл Тайм"
+            st.rerun()
+            
+    with col4:
+        st.markdown("""
+        <div style="background: #1e2129; padding: 20px; border-radius: 12px; border: 2px dashed #555; text-align: center; height: 200px; opacity: 0.5;">
+            <h1>➕</h1>
+            <h3>Скоро...</h3>
+            <p style="font-size: 14px; color: #aaa;">Новые игры в разработке</p>
+        </div>
+        """, unsafe_allow_html=True)
 
 # --- ВЕЧНАЯ ЗИМА ---
 elif menu == "Вечная зима":
