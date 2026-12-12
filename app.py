@@ -159,100 +159,72 @@ elif menu == "Робинзон Крузо":
 elif menu == "Тейбл Тайм":
     st.title("🎲 Тейбл Тайм")
     
-    # Сессии для выбора игры
     if 'selected_game' not in st.session_state: st.session_state.selected_game = None
+    if 'current_season' not in st.session_state: st.session_state.current_season = "Сезон 1"
     
-    # Если игра выбрана — показываем правила
     if st.session_state.selected_game:
+        # Экран правил
         game = st.session_state.selected_game
-        
-        if st.button("← Назад к списку игр"):
+        if st.button("← Назад к списку"):
             st.session_state.selected_game = None
             st.rerun()
             
         st.title(f"🎲 {game}")
         st.divider()
         
-        # База правил (только для тех игр, которые я знаю)
+        # База правил
         RULES = {
             "Бонжур, мадам!": "Реагируйте на карты: Король - честь, Туз - хлопок, Дама - 'Бонжур', Валет - 'Пардон'. Кто ошибся - забирает карты из центра.",
             "Сундучки": "Собирайте 4 карты одного достоинства, спрашивая их у других игроков. Побеждает тот, кто соберет больше сундучков.",
             "Яцзы": "Бросайте 5 кубиков до 3 раз. Записывайте комбинации в таблицу. Побеждает тот, у кого больше очков.",
             "Крокодил": "Один игрок рисует слово, остальные угадывают. Нельзя писать буквы и цифры.",
-            "Мафия": "Раздайте роли (Мирные, Мафия, Комиссар). Ночью мафия убивает, днем все голосуют.",
-            "Импродор": "Ведущий задает сцену. Игроки импровизируют. Используйте кубик для проверки успеха действий.",
-            "Пароль": "Один игрок видит слово и объясняет его, не называя однокоренных. Остальные угадывают.",
-            "Контакт": "Ведущий загадывает слово. Игроки пытаются его угадать, подсказывая ассоциации.",
-            "Бум": "Игроки называют слова на заданную тему на скорость. Кто замешкался - проиграл."
+            "Мафия": "Раздайте роли. Ночью мафия убивает, днем все голосуют.",
+            "Импродор": "Ведущий задает сцену. Игроки импровизируют.",
+            "Пароль": "Один игрок объясняет слово, не называя однокоренных. Остальные угадывают.",
+            "Контакт": "Ведущий загадывает слово. Игроки подсказывают ассоциации.",
+            "Лото": "Игроки получают карточки с числами. Ведущий вытягивает бочонки. Кто первым закроет все числа - победил.",
+            "Шляпа": "Игроки объясняют слова, используя разные ограничения (например, только жесты или только синонимы)."
         }
         
         if game in RULES:
             st.info(RULES[game])
         else:
-            st.warning("Правила для этой игры пока не добавлены.")
+            st.warning("Правила для этой игры пока не добавлены. Напиши в чат, и мы их внесем!")
             
-        if game == "Яцзы":
-            if st.button("🎲 Бросить кубики"):
-                import random
-                dice = [random.randint(1, 6) for _ in range(5)]
-                st.markdown(f"<h1 style='text-align: center; color: #7b2cbf;'>{' '.join(str(d) for d in dice)}</h1>", unsafe_allow_html=True)
-                
     else:
-        # Если игра не выбрана — показываем сезоны и карточки
+        # Экран списка серий
+        # Сезоны (пока 4)
+        seasons = ["Сезон 1", "Сезон 2", "Сезон 3", "Сезон 4"]
+        selected_season = st.radio("Выберите сезон:", seasons, horizontal=True, index=seasons.index(st.session_state.current_season))
+        st.session_state.current_season = selected_season
         
-        # CSS для карточек (если еще нет)
-        st.markdown("""
-        <style>
-            .game-card {
-                background: #151a24; border: 1px solid #222a38; border-radius: 12px;
-                padding: 15px; text-align: center; height: 180px; 
-                display: flex; flex-direction: column; justify-content: center; align-items: center;
-                transition: 0.3s; cursor: pointer;
-            }
-            .game-card:hover { border-color: #7b2cbf; transform: translateY(-3px); }
-            .game-card h4 { margin: 10px 0 5px 0; font-size: 16px; color: #fff; }
-            .game-card p { margin: 0; font-size: 12px; color: #888; }
-            .game-icon { font-size: 40px; }
-        </style>
-        """, unsafe_allow_html=True)
-        
-        # Сезоны в виде вкладок
-        season = st.radio("Выберите сезон:", ["Сезон 1", "Сезон 2", "Сезон 3"], horizontal=True)
         st.write("---")
         
-        # База игр по сезонам (те 9 игр)
-        SEASONS = {
+        # База серий по сезонам
+        EPISODES = {
             "Сезон 1": [
-                ("Бонжур, мадам!", "🃏", "Реакция"),
-                ("Сундучки", "🧰", "Сеты"),
-                ("Яцзы", "🎲", "Кости")
+                "Бонжур, мадам! - Пардон, мсье!", "Шляпа", "Перудо", "Лото", "Пароль", "Верю - Не верю", "Кубики", "Чапаев"
             ],
             "Сезон 2": [
-                ("Крокодил", "🐊", "Рисование"),
-                ("Мафия", "🕵️", "Социальная"),
-                ("Импродор", "🎭", "Импровизация")
+                "Звуковая викторина", "Мемо", "Пуговки", "Король - Говно", "Контакт", "Пальма", "Шагай наадан", "Чёт - Нечёт"
             ],
             "Сезон 3": [
-                ("Пароль", "🗣️", "Ассоциации"),
-                ("Контакт", "🔗", "Ассоциации"),
-                ("Бум", "💣", "Скорость")
+                "Сад магнитов", "Сундучки", "На ощупь", "Нарисуй фильм", "Карточки", "От 1 до 12", "На букву", "Гора камней"
+            ],
+            "Сезон 4": [
+                "Четыре вопроса", "Сто клеток", "Куча мала", "Два слова", "Найди число", "Не крестики, не нолики", "Скачки", "Коалиция"
             ]
         }
         
-        current_games = SEASONS.get(season, [])
+        current_episodes = EPISODES.get(selected_season, [])
         
-        # Вывод игр в сетке
-        cols = st.columns(3)
-        for i, (name, icon, gtype) in enumerate(current_games):
-            with cols[i % 3]:
-                st.markdown(f"""
-                <div class="game-card">
-                    <div class="game-icon">{icon}</div>
-                    <h4>{name}</h4>
-                    <p>{gtype}</p>
-                </div>
-                """, unsafe_allow_html=True)
-                
-                if st.button("Подробнее", key=f"btn_{name}"):
-                    st.session_state.selected_game = name
+        # Вывод списка серий
+        st.markdown(f"### Список серий ({selected_season})")
+        for i, episode in enumerate(current_episodes):
+            col1, col2 = st.columns([3, 1])
+            with col1:
+                st.write(f"**Серия {i+1}:** {episode}")
+            with col2:
+                if st.button("Подробнее", key=f"btn_{selected_season}_{i}"):
+                    st.session_state.selected_game = episode
                     st.rerun()
