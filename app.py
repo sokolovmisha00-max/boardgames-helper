@@ -1,10 +1,10 @@
-﻿import streamlit as st
+import streamlit as st
 import random
 
 st.set_page_config(page_title="Игровой Компаньон", page_icon="🎲", layout="wide")
 
-# --- CSS (ОСТАВЛЯЕМ СТИЛЬ МОСИГРЫ) ---
-st.markdown("""
+# --- CSS ---
+st.markdown('''
 <style>
     header {visibility: hidden;}
     .block-container { padding-top: 2rem; max-width: 1200px; }
@@ -24,7 +24,7 @@ st.markdown("""
     .game-card p { margin: 0; font-size: 12px; color: #888; }
     .game-icon { font-size: 40px; margin-bottom: 10px; }
 </style>
-""", unsafe_allow_html=True)
+''', unsafe_allow_html=True)
 
 # --- ИНИЦИАЛИЗАЦИЯ ---
 if 'menu_choice' not in st.session_state: st.session_state.menu_choice = "Главная"
@@ -32,7 +32,7 @@ if 'selected_game' not in st.session_state: st.session_state.selected_game = Non
 
 # --- БОКОВОЕ МЕНЮ ---
 st.sidebar.title("🎲 Компаньон")
-menu = st.sidebar.radio("Навигация:", ["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм"], index=["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм"].index(st.session_state.menu_choice))
+menu = st.sidebar.radio("Навигация:", ["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм"])
 
 if menu != "Тейбл Тайм":
     st.session_state.selected_game = None
@@ -52,14 +52,13 @@ elif menu == "Робинзон Крузо":
     st.title("🏝️ Робинзон Крузо")
     st.write("Гид по выживанию (в разработке).")
 
-# --- ТЕЙБЛ ТАЙМ (СПИСОК ИГР) ---
+# --- ТЕЙБЛ ТАЙМ ---
 elif menu == "Тейбл Тайм":
-    # ТОЛЬКО ТЕ ИГРЫ, КОТОРЫЕ ТЫ ДАВАЛ
     GAMES_DB = {
         "Бонжур, мадам!": {"icon": "🃏", "req": "Карты", "type": "Реакция", "rules": "Реагируйте на карты: Король - честь, Туз - хлопок, Дама - 'Бонжур', Валет - 'Пардон'. Кто ошибся - забирает карты."},
         "Сундучки": {"icon": "🧰", "req": "Карты", "type": "Сеты", "rules": "Собирайте 4 карты одного достоинства, спрашивая их у других."},
         "Яцзы": {"icon": "🎲", "req": "Кубики", "type": "Кости", "rules": "Бросайте 5 кубиков до 3 раз. Записывайте комбинации."},
-        "Крокодил": {"icon": "🐊", "req": "Бумага", "type": "Рисование", "rules": "Один игрок рисует слово, остальные угадывают. Нельзя писать буквы."},
+        "Крокодил": {"icon": "🐊", "req": "Бумага", "type": "Рисование", "rules": "Один игрок рисует слово, остальные угадывают."},
         "Мафия": {"icon": "🕵️", "req": "Карты", "type": "Социальная", "rules": "Раздайте роли. Ночью мафия убивает, днем все голосуют."},
         "Импродор": {"icon": "🎭", "req": "Таймер", "type": "Импровизация", "rules": "Ведущий задает сцену. Игроки импровизируют."},
         "Пароль": {"icon": "🗣️", "req": "Карты", "type": "Ассоциации", "rules": "Один игрок объясняет слово, не называя однокоренных."}
@@ -67,30 +66,25 @@ elif menu == "Тейбл Тайм":
 
     if st.session_state.selected_game is None:
         st.title("🎲 Тейбл Тайм")
-        
-        # Фильтры
         game_types = ["Все"] + list(set(g["type"] for g in GAMES_DB.values()))
         selected_type = st.selectbox("Фильтр по жанру:", game_types)
         
         filtered_games = {k: v for k, v in GAMES_DB.items() if selected_type == "Все" or v["type"] == selected_type}
         
-        # Сетка
         cols = st.columns(3)
         for i, (name, data) in enumerate(filtered_games.items()):
             with cols[i % 3]:
-                st.markdown(f"""
+                st.markdown(f'''
                 <div class="game-card">
                     <div class="game-icon">{data['icon']}</div>
                     <h4>{name}</h4>
                     <p>{data['type']} • {data['req']}</p>
                 </div>
-                """, unsafe_allow_html=True)
+                ''', unsafe_allow_html=True)
                 if st.button("Подробнее", key=f"btn_{name}"):
                     st.session_state.selected_game = name
                     st.rerun()
-
     else:
-        # Экран правил
         game = st.session_state.selected_game
         data = GAMES_DB[game]
         
