@@ -3,6 +3,19 @@ import random
 
 st.set_page_config(page_title="Игровой Компаньон", page_icon="🎲", layout="wide")
 
+# --- ИНИЦИАЛИЗАЦИЯ ВСЕХ ПЕРЕМЕННЫХ (ЗАЩИТА ОТ KEYERROR) ---
+if 'r_health' not in st.session_state: st.session_state.r_health = 10
+if 'r_morale' not in st.session_state: st.session_state.r_morale = 5
+if 'r_round' not in st.session_state: st.session_state.r_round = 1
+if 'r_phase' not in st.session_state: st.session_state.r_phase = 1
+
+if 'ew_round' not in st.session_state: st.session_state.ew_round = 1
+if 'ew_phase' not in st.session_state: st.session_state.ew_phase = 1
+
+if 'menu_choice' not in st.session_state: st.session_state.menu_choice = "Главная"
+if 'selected_game' not in st.session_state: st.session_state.selected_game = None
+if 'current_filter' not in st.session_state: st.session_state.current_filter = "Все"
+
 # --- CSS ---
 st.markdown('''
 <style>
