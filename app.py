@@ -112,52 +112,90 @@ if menu == "Главная":
 elif menu == "Вечная зима":
     st.title("🏔️ Вечная зима: Палеоиндейцы")
     
-    col_r, col_btn = st.columns([3, 1])
-    with col_r: st.markdown(f"### Текущий раунд: **{st.session_state.ew_round}**")
-    with col_btn:
-        if st.button("Следующий раунд ➡️"):
+    # Инициализация фазы
+    if 'ew_phase' not in st.session_state: st.session_state.ew_phase = 1
+    
+    st.markdown(f"### 📅 Раунд: {st.session_state.ew_round} | Фаза: {st.session_state.ew_phase}/4")
+    
+    # Прогресс-бар
+    st.progress(st.session_state.ew_phase / 4)
+    
+    # Кнопка управления фазой
+    if st.button("Следующая фаза ➡️"):
+        if st.session_state.ew_phase < 4:
+            st.session_state.ew_phase += 1
+        else:
+            st.session_state.ew_phase = 1
             st.session_state.ew_round += 1
-            st.rerun()
-            
+        st.rerun()
+
     st.divider()
-    st.markdown("### 📦 Ваши ресурсы")
-    col1, col2, col3 = st.columns(3)
-    with col1: st.number_input("🍖 Еда", 0, 50, 5, key="ew_food")
-    with col2: st.number_input("🛠️ Орудия", 0, 50, 3, key="ew_tools")
-    with col3: st.number_input("✋ Очки труда", 0, 50, 10, key="ew_labor")
+    
+    # Отображение текущей фазы
+    phases = {
+        1: ("🌲 Размещение рабочих", "Отправьте рабочих на гексы для сбора ресурсов. Стоимость размещения зависит от трека холода."),
+        2: ("🔥 Добыча и действия", "Активируйте эффекты гексов, разожгите костры, постройте здания и принесите подношения."),
+        3: ("🌑 Подготовка к затмению", "Все игроки подсчитывают влияние на треках. Сбросьте рабочих."),
+        4: ("✨ Затмение", "Подсчитайте очки почитания за идолов и подношения. Проверьте условия конца игры.")
+    }
+    st.info(f"**{phases[st.session_state.ew_phase][0]}**\n\n{phases[st.session_state.ew_phase][1]}")
     
     st.divider()
-    st.markdown("### 📜 Фазы раунда")
-    st.write("""
-    1. **Размещение рабочих:** Отправьте соплеменников на гексы.
-    2. **Добыча:** Соберите еду и орудия.
-    3. **Затмение:** Подсчитайте влияние на треках.
-    """)
+    st.markdown("### 👥 Игроки и их ресурсы")
+    
+    # Настройка игроков
+    num_players = st.number_input("Сколько игроков?", 1, 4, 2, key="ew_num_p")
+    cols = st.columns(num_players)
+    
+    for i, col in enumerate(cols):
+        with col:
+            st.markdown(f"**Игрок {i+1}**")
+            st.selectbox(f"Племя", ["Тундра", "Леса", "Степь", "Побережье"], key=f"ew_tribe_{i}")
+            st.number_input("🍖 Еда", 0, 50, 5, key=f"ew_food_{i}")
+            st.number_input("🛠️ Орудия", 0, 50, 3, key=f"ew_tools_{i}")
+            st.number_input("✋ Труд", 0, 50, 10, key=f"ew_labor_{i}")
 
 # --- РОБИНЗОН КРУЗО ---
 elif menu == "Робинзон Крузо":
     st.title("🏝️ Робинзон Крузо")
     
+    # Инициализация
+    if 'r_round' not in st.session_state: st.session_state.r_round = 1
+    if 'r_phase' not in st.session_state: st.session_state.r_phase = 1
+    
+    # Настройка сценария
+    scenario = st.selectbox("Выберите сценарий:", ["1. Потерпевшие кораблекрушение (Легко)", "2. Проклятый остров (Средне)", "3. Вулкан (Сложно)"])
+    
+    st.divider()
+    
+    st.markdown(f"### 📅 Раунд: {st.session_state.r_round} | Фаза: {st.session_state.r_phase}/6")
+    st.progress(st.session_state.r_phase / 6)
+    
+    # Кнопка управления фазой
+    if st.button("Выполнить фазу и перейти к следующей ➡️"):
+        if st.session_state.r_phase < 6:
+            st.session_state.r_phase += 1
+        else:
+            st.session_state.r_phase = 1
+            st.session_state.r_round += 1
+        st.rerun()
+
+    # Подсказка по текущей фазе
+    r_phases = {
+        1: ("🃏 1. События", "Возьмите верхнюю карту Событий и примените её эффект. Проверьте, не сработали ли особые правила сценария."),
+        2: ("🌧️ 2. Погода", "Бросьте кубик погоды. Примените эффект (дождь, шторм и т.д.)."),
+        3: ("🪵 3. Добыча", "Разместите фигурки на клетках добычи. Соберите дерево, еду и меха."),
+        4: ("🛠️ 4. Действия", "Используйте лагерь и выполняйте действия (строительство, исследование, охота)."),
+        5: ("🍖 5. Ночь", "Покормите лагерь. Если не хватит еды — потеряйте здоровье. Проверьте моральный дух."),
+        6: ("☀️ 6. Новый день", "Сбросьте маркеры, передвиньте фигурки обратно в лагерь. Подготовьтесь к новому раунду.")
+    }
+    st.success(f"**{r_phases[st.session_state.r_phase][0]}**\n\n{r_phases[st.session_state.r_phase][1]}")
+    
+    st.divider()
     st.markdown("### ❤️ Состояние лагеря")
     col1, col2 = st.columns(2)
     with col1: st.session_state.r_health = st.slider("Здоровье (Жизни)", 0, 20, st.session_state.r_health)
     with col2: st.session_state.r_morale = st.slider("Моральный дух", 0, 10, st.session_state.r_morale)
-        
-    st.divider()
-    st.markdown("### ✅ Чек-лист фаз раунда")
-    col_p1, col_p2 = st.columns(2)
-    with col_p1:
-        st.checkbox("1. События", key="r_ev")
-        st.checkbox("2. Моральный дух", key="r_mo")
-        st.checkbox("3. Добыча", key="r_ga")
-    with col_p2:
-        st.checkbox("4. Действия", key="r_ac")
-        st.checkbox("5. Погода", key="r_we")
-        st.checkbox("6. Ночь", key="r_ni")
-        
-    if st.button("🔄 Сбросить фазы"):
-        for k in ["r_ev", "r_mo", "r_ga", "r_ac", "r_we", "r_ni"]: st.session_state[k] = False
-        st.rerun()
 
 # --- ТЕЙБЛ ТАЙМ (С РАЗДЕЛЕНИЕМ ПО СЕЗОНАМ) ---
 
