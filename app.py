@@ -45,7 +45,7 @@ if 'selected_game' not in st.session_state: st.session_state.selected_game = Non
 
 # --- БОКОВОЕ МЕНЮ ---
 st.sidebar.title("🎲 Компаньон")
-menu = st.sidebar.radio("Навигация:", ["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм"])
+menu = st.sidebar.radio("Навигация:", ["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм"], index=["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм"].index(st.session_state.menu_choice))
 
 if menu != "Тейбл Тайм":
     st.session_state.selected_game = None
@@ -53,7 +53,28 @@ if menu != "Тейбл Тайм":
 # --- ГЛАВНАЯ ---
 if menu == "Главная":
     st.title("Игровой Компаньон")
-    st.write("Выберите раздел в меню слева.")
+    st.write("Выберите раздел в меню слева или нажмите на карточку ниже.")
+    st.write("---")
+    
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.markdown("### 🏔️ Вечная зима")
+        st.write("Трекер ресурсов и фаз.")
+        if st.button("Открыть", key="btn_ew"): 
+            st.session_state.menu_choice = "Вечная зима"
+            st.rerun()
+    with col2:
+        st.markdown("### 🏝️ Робинзон Крузо")
+        st.write("Гид по выживанию.")
+        if st.button("Открыть", key="btn_r"): 
+            st.session_state.menu_choice = "Робинзон Крузо"
+            st.rerun()
+    with col3:
+        st.markdown("### 🎲 Тейбл Тайм")
+        st.write("Мини-игры на вечер.")
+        if st.button("Открыть", key="btn_t"): 
+            st.session_state.menu_choice = "Тейбл Тайм"
+            st.rerun()
 
 # --- ВЕЧНАЯ ЗИМА ---
 elif menu == "Вечная зима":
