@@ -3,214 +3,127 @@ import random
 
 st.set_page_config(page_title="Игровой Компаньон", page_icon="🎲", layout="wide")
 
-# --- СОВРЕМЕННЫЙ CSS (БЕЗ ОШИБОК) ---
+# --- СОВРЕМЕННЫЙ CSS (БЕЗ ЛИШНИХ БЛОКОВ) ---
 st.markdown("""
 <style>
-    /* Подключаем шрифт */
-    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap');
+    /* Убираем белые полосы сверху и делаем отступы */
+    header {visibility: hidden;}
+    .block-container { padding-top: 2rem; padding-bottom: 2rem; max-width: 1100px; }
     
-    /* Применяем шрифт ко всему приложению */
-    html, body, [class*="css"] {
-        font-family: 'Montserrat', sans-serif !important;
-    }
-    
-    /* Основной фон */
+    /* Фон приложения */
     .stApp {
-        background: linear-gradient(135deg, #0b0f19 0%, #1a1f2e 100%);
+        background: #0f1115;
         color: #e0e0e0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
     
     /* Заголовки */
-    h1, h2, h3 {
-        font-weight: 800;
-        letter-spacing: -0.5px;
-        color: #ffffff !important;
-    }
+    h1, h2, h3 { color: #ffffff !important; font-weight: 600; }
     
-    /* Стили для карточек (Glassmorphism) */
-    div[data-testid="stVerticalBlock"] > div > div > div > div {
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.05);
-        border-radius: 16px;
-        padding: 20px;
-        backdrop-filter: blur(10px);
-        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-        transition: all 0.3s ease;
-    }
-    
-    /* Ховер для карточек */
-    div[data-testid="stVerticalBlock"] > div > div > div > div:hover {
-        border-color: rgba(255, 255, 255, 0.15);
-        transform: translateY(-2px);
-    }
-    
-    /* Красивые кнопки */
+    /* Делаем кнопки аккуратными */
     .stButton > button {
-        background: linear-gradient(135deg, #e63946 0%, #c1121f 100%);
-        color: white !important;
+        background-color: #e63946;
+        color: white;
+        border-radius: 8px;
         border: none;
+        padding: 8px 16px;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    .stButton > button:hover { background-color: #d62839; color: white; }
+    
+    /* Стили для радио-кнопок (Сезоны) - делаем их таблетками */
+    div[role="radiogroup"] {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    div[role="radiogroup"] label {
+        background-color: #1c1f26;
+        border: 1px solid #333;
+        padding: 8px 16px;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    div[role="radiogroup"] label:hover {
+        border-color: #e63946;
+    }
+    
+    /* Карточки игр */
+    .game-card {
+        background: #1c1f26;
+        border: 1px solid #2a2e38;
         border-radius: 12px;
-        padding: 12px 24px;
-        font-weight: 600;
-        letter-spacing: 0.5px;
-        transition: all 0.3s ease;
-        width: 100%;
+        padding: 20px;
+        margin-bottom: 15px;
     }
-    .stButton > button:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(230, 57, 70, 0.4);
-    }
-    
-    /* Красивые чекбоксы */
-    .stCheckbox > label {
-        background: rgba(255, 255, 255, 0.02);
-        padding: 10px 15px;
-        border-radius: 10px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        transition: 0.3s;
-    }
-    .stCheckbox > label:hover {
-        border-color: #ffb703;
-        background: rgba(255, 255, 255, 0.05);
-    }
-    
-    /* Стили для слайдеров */
-    .stSlider > div > div > div > div {
-        background: #e63946 !important;
-    }
+    .game-card h4 { margin-top: 0; color: #e63946; }
     
     /* Боковая панель */
     section[data-testid="stSidebar"] {
-        background-color: rgba(0, 0, 0, 0.3);
-        backdrop-filter: blur(10px);
-        border-right: 1px solid rgba(255, 255, 255, 0.05);
+        background-color: #121419;
+        border-right: 1px solid #2a2e38;
     }
 </style>
 """, unsafe_allow_html=True)
 
-# --- ИНИЦИАЛИЗАЦИЯ СОСТОЯНИЯ ---
-if 'ew_round' not in st.session_state: st.session_state.ew_round = 1
-if 'ew_phase' not in st.session_state: st.session_state.ew_phase = 1
-if 'r_health' not in st.session_state: st.session_state.r_health = 10
-if 'r_morale' not in st.session_state: st.session_state.r_morale = 5
+# --- ИНИЦИАЛИЗАЦИЯ ---
 if 'menu_choice' not in st.session_state: st.session_state.menu_choice = "Главная"
 
 # --- БОКОВОЕ МЕНЮ ---
-st.sidebar.markdown("<h2 style='text-align: center; color: #e63946;'>🎲 Компаньон</h2>", unsafe_allow_html=True)
+st.sidebar.title("🎲 Компаньон")
 menu = st.sidebar.radio("Выберите игру:", ["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм"], index=["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм"].index(st.session_state.menu_choice))
 
 # --- ГЛАВНАЯ ---
 if menu == "Главная":
-    st.title("🎲 Игровой Компаньон")
-    st.markdown("<p style='color: #aaa; font-size: 18px;'>Твой цифровой помощник для настольных игр. Выбирай игру и начинай партию.</p>", unsafe_allow_html=True)
+    st.title("Игровой Компаньон")
+    st.write("Добро пожаловать. Выберите игру в меню слева или нажмите на карточку ниже.")
     st.write("---")
     
     col1, col2, col3 = st.columns(3)
-    
     with col1:
         st.markdown("### 🏔️ Вечная зима")
-        st.write("Трекер ресурсов и фаз для игры в палеоиндейцев.")
-        if st.button("Открыть", key="btn_ew"):
-            st.session_state.menu_choice = "Вечная зима"
-            st.rerun()
-            
+        st.write("Трекер ресурсов и фаз.")
+        if st.button("Открыть", key="btn_ew"): st.session_state.menu_choice = "Вечная зима"; st.rerun()
     with col2:
         st.markdown("### 🏝️ Робинзон Крузо")
-        st.write("Пошаговый гид по выживанию на необитаемом острове.")
-        if st.button("Открыть", key="btn_r"):
-            st.session_state.menu_choice = "Робинзон Крузо"
-            st.rerun()
-            
+        st.write("Гид по выживанию.")
+        if st.button("Открыть", key="btn_r"): st.session_state.menu_choice = "Робинзон Крузо"; st.rerun()
     with col3:
         st.markdown("### 🎲 Тейбл Тайм")
-        st.write("Мини-игры для вечеринки с выбором реквизита.")
-        if st.button("Открыть", key="btn_t"):
-            st.session_state.menu_choice = "Тейбл Тайм"
-            st.rerun()
-
-# --- ВЕЧНАЯ ЗИМА ---
-elif menu == "Вечная зима":
-    st.title("🏔️ Вечная зима")
-    st.markdown(f"<h4 style='color: #8ecae6;'>Раунд: {st.session_state.ew_round} | Фаза: {st.session_state.ew_phase}/4</h4>", unsafe_allow_html=True)
-    st.progress(st.session_state.ew_phase / 4)
-    
-    if st.button("Следующая фаза ➡️"):
-        if st.session_state.ew_phase < 4:
-            st.session_state.ew_phase += 1
-        else:
-            st.session_state.ew_phase = 1
-            st.session_state.ew_round += 1
-        st.rerun()
-        
-    st.write("---")
-    st.markdown("### 👥 Игроки")
-    num_players = st.number_input("Сколько игроков?", 1, 4, 2)
-    cols = st.columns(num_players)
-    
-    for i, col in enumerate(cols):
-        with col:
-            st.markdown(f"**Игрок {i+1}**")
-            st.selectbox(f"Племя", ["Тундра", "Леса", "Степь", "Побережье"], key=f"ew_tribe_{i}")
-            st.number_input("🍖 Еда", 0, 50, 5, key=f"ew_food_{i}")
-            st.number_input("🛠️ Орудия", 0, 50, 3, key=f"ew_tools_{i}")
-
-# --- РОБИНЗОН КРУЗО ---
-elif menu == "Робинзон Крузо":
-    st.title("🏝️ Робинзон Крузо")
-    
-    if 'r_round' not in st.session_state: st.session_state.r_round = 1
-    if 'r_phase' not in st.session_state: st.session_state.r_phase = 1
-        
-    scenario = st.selectbox("Сценарий:", ["Потерпевшие кораблекрушение", "Проклятый остров", "Вулкан"])
-    st.divider()
-    
-    st.markdown(f"<h4 style='color: #d4a373;'>Раунд: {st.session_state.r_round} | Фаза: {st.session_state.r_phase}/6</h4>", unsafe_allow_html=True)
-    st.progress(st.session_state.r_phase / 6)
-    
-    if st.button("Следующая фаза ➡️"):
-        if st.session_state.r_phase < 6:
-            st.session_state.r_phase += 1
-        else:
-            st.session_state.r_phase = 1
-            st.session_state.r_round += 1
-        st.rerun()
-        
-    st.write("---")
-    st.markdown("### ❤️ Состояние лагеря")
-    col1, col2 = st.columns(2)
-    with col1: st.session_state.r_health = st.slider("Здоровье", 0, 20, st.session_state.r_health)
-    with col2: st.session_state.r_morale = st.slider("Мораль", 0, 10, st.session_state.r_morale)
+        st.write("Мини-игры на вечер.")
+        if st.button("Открыть", key="btn_t"): st.session_state.menu_choice = "Тейбл Тайм"; st.rerun()
 
 # --- ТЕЙБЛ ТАЙМ ---
 elif menu == "Тейбл Тайм":
     st.title("🎲 Тейбл Тайм")
-    st.write("Выберите сезон и отметьте, что у вас есть.")
-    st.divider()
     
-    season = st.radio("Сезон:", ["Сезон 1: Классика", "Сезон 2: Вечеринка", "Сезон 3: Хардкор"], horizontal=True)
-    st.write("---")
+    # Сезоны
+    season = st.radio("Выберите сезон:", ["Сезон 1: Классика", "Сезон 2: Вечеринка", "Сезон 3: Хардкор"], horizontal=True)
     
-    st.markdown("### 🎒 Инвентарь")
+    st.write("### 🎒 Что у вас есть?")
+    # Инвентарь в одну строку
     col1, col2, col3, col4 = st.columns(4)
     with col1: has_cards = st.checkbox("🃏 Карты")
     with col2: has_dice = st.checkbox("🎲 Кубики")
     with col3: has_paper = st.checkbox("✏️ Бумага")
     with col4: has_timer = st.checkbox("⏱️ Таймер")
     
-    st.divider()
+    st.write("---")
     
     GAMES_DB = {
         "Сезон 1: Классика": {
-            "Яцзы (Покер на костях)": {"req": ["dice", "paper"], "rules": "Бросайте 5 кубиков до 3 раз. Записывайте комбинации. Побеждает тот, у кого больше очков."},
-            "Бонжур, мадам!": {"req": ["cards"], "rules": "Реагируйте на карты: Король - честь, Туз - хлопок, Дама - 'Бонжур', Валет - 'Пардон'."},
-            "Сундучки": {"req": ["cards"], "rules": "Собирайте 4 карты одного достоинства, спрашивая их у других игроков."}
+            "Яцзы (Покер на костях)": {"req": ["dice", "paper"], "rules": "Бросайте 5 кубиков до 3 раз. Записывайте комбинации в таблицу. Побеждает тот, у кого больше очков после заполнения таблицы."},
+            "Бонжур, мадам!": {"req": ["cards"], "rules": "Реагируйте на карты: Король - честь, Туз - хлопок, Дама - 'Бонжур', Валет - 'Пардон'. Кто ошибся - забирает карты из центра."},
+            "Сундучки": {"req": ["cards"], "rules": "Собирайте 4 карты одного достоинства. Спрашивайте карты у других игроков. Побеждает тот, кто соберет больше сундучков."}
         },
         "Сезон 2: Вечеринка": {
-            "Импродор": {"req": ["timer"], "rules": "Ведущий задает сцену. Игроки импровизируют."},
-            "Крокодил": {"req": ["paper", "timer"], "rules": "Один игрок рисует слово, остальные угадывают."}
+            "Импродор (Импровизация)": {"req": ["timer"], "rules": "Ведущий задает сцену. Игроки импровизируют. Используйте кубик для проверки успеха действий."},
+            "Крокодил": {"req": ["paper", "timer"], "rules": "Один игрок рисует слово, остальные угадывают. Нельзя писать буквы и цифры."}
         },
         "Сезон 3: Хардкор": {
-            "Мафия": {"req": ["cards"], "rules": "Раздайте роли. Ночью мафия убивает, днем все голосуют."}
+            "Мафия": {"req": ["cards"], "rules": "Раздайте роли (Мирные, Мафия, Комиссар). Ночью мафия убивает, днем все голосуют."}
         }
     }
     
@@ -226,13 +139,18 @@ elif menu == "Тейбл Тайм":
         if can_play: available.append(name)
         
     if not available:
-        st.warning("Нет доступных игр. Добавьте реквизит!")
+        st.info("Нет доступных игр. Отметьте нужный реквизит выше.")
     else:
         for game in available:
-            with st.container():
-                st.markdown(f"#### {game}")
-                st.info(current_games[game]["rules"])
-                if "Яцзы" in game:
-                    if st.button("🎲 Бросить кубики", key=f"btn_{game}"):
-                        dice = [random.randint(1, 6) for _ in range(5)]
-                        st.markdown(f"<h1 style='text-align: center; color: #ffb703;'>{' '.join(str(d) for d in dice)}</h1>", unsafe_allow_html=True)
+            # Выводим игры в красивых карточках
+            st.markdown(f"""
+            <div class="game-card">
+                <h4>{game}</h4>
+                <p style="color: #aaa; font-size: 14px;">{current_games[game]['rules']}</p>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            if "Яцзы" in game:
+                if st.button("🎲 Бросить кубики", key=f"btn_{game}"):
+                    dice = [random.randint(1, 6) for _ in range(5)]
+                    st.markdown(f"<h1 style='text-align: center; color: #e63946;'>{' '.join(str(d) for d in dice)}</h1>", unsafe_allow_html=True)
