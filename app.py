@@ -157,67 +157,102 @@ elif menu == "Робинзон Крузо":
 
 # --- ТЕЙБЛ ТАЙМ ---
 elif menu == "Тейбл Тайм":
-    GAMES_DB = {
-        "Бонжур, мадам!": {"icon": "🃏", "req": "Карты", "type": "Реакция", "rules": "Реагируйте на карты: Король - честь, Туз - хлопок, Дама - 'Бонжур', Валет - 'Пардон'. Кто ошибся - забирает карты."},
-        "Сундучки": {"icon": "🧰", "req": "Карты", "type": "Сеты", "rules": "Собирайте 4 карты одного достоинства, спрашивая их у других."},
-        "Яцзы": {"icon": "🎲", "req": "Кубики", "type": "Кости", "rules": "Бросайте 5 кубиков до 3 раз. Записывайте комбинации."},
-        "Крокодил": {"icon": "🐊", "req": "Бумага", "type": "Рисование", "rules": "Один игрок рисует слово, остальные угадывают."},
-        "Мафия": {"icon": "🕵️", "req": "Карты", "type": "Социальная", "rules": "Раздайте роли. Ночью мафия убивает, днем все голосуют."},
-        "Импродор": {"icon": "🎭", "req": "Таймер", "type": "Импровизация", "rules": "Ведущий задает сцену. Игроки импровизируют."},
-        "Пароль": {"icon": "🗣️", "req": "Карты", "type": "Ассоциации", "rules": "Один игрок объясняет слово, не называя однокоренных."}
-    }
-
-    if st.session_state.selected_game is None:
-        st.title("🎲 Тейбл Тайм")
-        # Фильтры в виде горизонтальных кнопок
-        game_types = ["Все"] + list(set(g["type"] for g in GAMES_DB.values()))
-        
-        # Инициализация выбранного фильтра
-        if 'current_filter' not in st.session_state:
-            st.session_state.current_filter = "Все"
-            
-        # Рисуем кнопки в ряд
-        cols = st.columns(len(game_types))
-        for i, gtype in enumerate(game_types):
-            with cols[i]:
-                # Если кнопка нажата, меняем фильтр
-                if st.button(gtype, key=f"filter_{gtype}", use_container_width=True):
-                    st.session_state.current_filter = gtype
-                    st.rerun()
-        
-        # Применяем фильтр
-        selected_type = st.session_state.current_filter
-        st.write("---")
-        
-        filtered_games = {k: v for k, v in GAMES_DB.items() if selected_type == "Все" or v["type"] == selected_type}
-        
-        cols = st.columns(3)
-        for i, (name, data) in enumerate(filtered_games.items()):
-            with cols[i % 3]:
-                st.markdown(f'''
-                <div class="game-card">
-                    <div class="game-icon">{data['icon']}</div>
-                    <h4>{name}</h4>
-                    <p>{data['type']} • {data['req']}</p>
-                </div>
-                ''', unsafe_allow_html=True)
-                if st.button("Подробнее", key=f"btn_{name}"):
-                    st.session_state.selected_game = name
-                    st.rerun()
-    else:
+    st.title("🎲 Тейбл Тайм")
+    
+    # Сессии для выбора игры
+    if 'selected_game' not in st.session_state: st.session_state.selected_game = None
+    
+    # Если игра выбрана — показываем правила
+    if st.session_state.selected_game:
         game = st.session_state.selected_game
-        data = GAMES_DB[game]
         
-        if st.button("← Назад"):
+        if st.button("← Назад к списку игр"):
             st.session_state.selected_game = None
             st.rerun()
             
-        st.title(f"{data['icon']} {game}")
-        st.markdown(f"**Тип:** {data['type']} | **Реквизит:** {data['req']}")
+        st.title(f"🎲 {game}")
         st.divider()
-        st.info(data["rules"])
         
+        # База правил (только для тех игр, которые я знаю)
+        RULES = {
+            "Бонжур, мадам!": "Реагируйте на карты: Король - честь, Туз - хлопок, Дама - 'Бонжур', Валет - 'Пардон'. Кто ошибся - забирает карты из центра.",
+            "Сундучки": "Собирайте 4 карты одного достоинства, спрашивая их у других игроков. Побеждает тот, кто соберет больше сундучков.",
+            "Яцзы": "Бросайте 5 кубиков до 3 раз. Записывайте комбинации в таблицу. Побеждает тот, у кого больше очков.",
+            "Крокодил": "Один игрок рисует слово, остальные угадывают. Нельзя писать буквы и цифры.",
+            "Мафия": "Раздайте роли (Мирные, Мафия, Комиссар). Ночью мафия убивает, днем все голосуют.",
+            "Импродор": "Ведущий задает сцену. Игроки импровизируют. Используйте кубик для проверки успеха действий.",
+            "Пароль": "Один игрок видит слово и объясняет его, не называя однокоренных. Остальные угадывают.",
+            "Контакт": "Ведущий загадывает слово. Игроки пытаются его угадать, подсказывая ассоциации.",
+            "Бум": "Игроки называют слова на заданную тему на скорость. Кто замешкался - проиграл."
+        }
+        
+        if game in RULES:
+            st.info(RULES[game])
+        else:
+            st.warning("Правила для этой игры пока не добавлены.")
+            
         if game == "Яцзы":
             if st.button("🎲 Бросить кубики"):
+                import random
                 dice = [random.randint(1, 6) for _ in range(5)]
                 st.markdown(f"<h1 style='text-align: center; color: #7b2cbf;'>{' '.join(str(d) for d in dice)}</h1>", unsafe_allow_html=True)
+                
+    else:
+        # Если игра не выбрана — показываем сезоны и карточки
+        
+        # CSS для карточек (если еще нет)
+        st.markdown("""
+        <style>
+            .game-card {
+                background: #151a24; border: 1px solid #222a38; border-radius: 12px;
+                padding: 15px; text-align: center; height: 180px; 
+                display: flex; flex-direction: column; justify-content: center; align-items: center;
+                transition: 0.3s; cursor: pointer;
+            }
+            .game-card:hover { border-color: #7b2cbf; transform: translateY(-3px); }
+            .game-card h4 { margin: 10px 0 5px 0; font-size: 16px; color: #fff; }
+            .game-card p { margin: 0; font-size: 12px; color: #888; }
+            .game-icon { font-size: 40px; }
+        </style>
+        """, unsafe_allow_html=True)
+        
+        # Сезоны в виде вкладок
+        season = st.radio("Выберите сезон:", ["Сезон 1", "Сезон 2", "Сезон 3"], horizontal=True)
+        st.write("---")
+        
+        # База игр по сезонам (те 9 игр)
+        SEASONS = {
+            "Сезон 1": [
+                ("Бонжур, мадам!", "🃏", "Реакция"),
+                ("Сундучки", "🧰", "Сеты"),
+                ("Яцзы", "🎲", "Кости")
+            ],
+            "Сезон 2": [
+                ("Крокодил", "🐊", "Рисование"),
+                ("Мафия", "🕵️", "Социальная"),
+                ("Импродор", "🎭", "Импровизация")
+            ],
+            "Сезон 3": [
+                ("Пароль", "🗣️", "Ассоциации"),
+                ("Контакт", "🔗", "Ассоциации"),
+                ("Бум", "💣", "Скорость")
+            ]
+        }
+        
+        current_games = SEASONS.get(season, [])
+        
+        # Вывод игр в сетке
+        cols = st.columns(3)
+        for i, (name, icon, gtype) in enumerate(current_games):
+            with cols[i % 3]:
+                st.markdown(f"""
+                <div class="game-card">
+                    <div class="game-icon">{icon}</div>
+                    <h4>{name}</h4>
+                    <p>{gtype}</p>
+                </div>
+                """, unsafe_allow_html=True)
+                
+                if st.button("Подробнее", key=f"btn_{name}"):
+                    st.session_state.selected_game = name
+                    st.rerun()
