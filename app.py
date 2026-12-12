@@ -1,186 +1,160 @@
 ﻿import streamlit as st
-import random
 
 st.set_page_config(page_title="Игровой Компаньон", page_icon="🎲", layout="wide")
 
-# --- СОВРЕМЕННЫЙ CSS (БЕЗ ЛИШНИХ БЛОКОВ) ---
+# --- СОВРЕМЕННЫЙ CSS (В СТИЛЕ MOSIGRA) ---
 st.markdown("""
 <style>
-    /* Убираем белые полосы сверху и делаем отступы */
+    /* Убираем белые полосы, делаем темный фон */
     header {visibility: hidden;}
-    .block-container { padding-top: 2rem; padding-bottom: 2rem; max-width: 1100px; }
+    .block-container { padding-top: 2rem; padding-bottom: 2rem; max-width: 1200px; }
     
-    /* Фон приложения */
     .stApp {
-        background: #0f1115;
+        background-color: #0b0e14; /* Темно-синий/черный */
         color: #e0e0e0;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     
-    /* Заголовки */
-    h1, h2, h3 { color: #ffffff !important; font-weight: 600; }
+    /* Красивые заголовки */
+    h1, h2, h3 { color: #ffffff !important; font-weight: 700; letter-spacing: -0.5px; }
     
-    /* Делаем кнопки аккуратными */
+    /* Кнопки */
     .stButton > button {
-        background-color: #e63946;
+        background-color: #7b2cbf; /* Фиолетовый, как на референсе */
         color: white;
         border-radius: 8px;
         border: none;
         padding: 8px 16px;
-        font-weight: 500;
-        transition: all 0.2s;
-    }
-    .stButton > button:hover { background-color: #d62839; color: white; }
-    
-    /* Стили для радио-кнопок (Сезоны) - делаем их таблетками */
-    div[role="radiogroup"] {
-        display: flex;
-        gap: 10px;
-        margin-bottom: 20px;
-    }
-    div[role="radiogroup"] label {
-        background-color: #1c1f26;
-        border: 1px solid #333;
-        padding: 8px 16px;
-        border-radius: 20px;
-        cursor: pointer;
+        font-weight: 600;
         transition: 0.2s;
     }
-    div[role="radiogroup"] label:hover {
-        border-color: #e63946;
+    .stButton > button:hover { background-color: #9d4edd; color: white; }
+    
+    /* Боковая панель */
+    section[data-testid="stSidebar"] {
+        background-color: #121620;
+        border-right: 1px solid #1f2533;
     }
     
     /* Карточки игр */
     .game-card {
-        background: #1c1f26;
-        border: 1px solid #2a2e38;
+        background: #151a24;
+        border: 1px solid #222a38;
         border-radius: 12px;
-        padding: 20px;
-        margin-bottom: 15px;
+        padding: 15px;
+        text-align: center;
+        transition: 0.3s;
+        height: 220px; /* Фиксированная высота */
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
     }
-    .game-card h4 { margin-top: 0; color: #e63946; }
-    
-    /* Боковая панель */
-    section[data-testid="stSidebar"] {
-        background-color: #121419;
-        border-right: 1px solid #2a2e38;
+    .game-card:hover {
+        border-color: #7b2cbf;
+        transform: translateY(-3px);
+        box-shadow: 0 4px 15px rgba(123, 44, 191, 0.2);
     }
+    .game-card h4 { margin: 0; font-size: 16px; color: #fff; }
+    .game-card p { margin: 0; font-size: 12px; color: #888; }
+    .game-icon { font-size: 40px; margin-bottom: 10px; }
 </style>
 """, unsafe_allow_html=True)
 
+# --- ДАННЫЕ (БАЗА ИГР) ---
+GAMES_DB = {
+    "Бонжур, мадам!": {
+        "icon": "🃏", "req": "Карты", "type": "Реакция",
+        "rules": "Реагируйте на карты: Король - честь, Туз - хлопок, Дама - 'Бонжур', Валет - 'Пардон'. Кто ошибся - забирает карты."
+    },
+    "Сундучки": {
+        "icon": "🧰", "req": "Карты", "type": "Сеты",
+        "rules": "Собирайте 4 карты одного достоинства, спрашивая их у других игроков. Побеждает тот, кто соберет больше сундучков."
+    },
+    "Яцзы": {
+        "icon": "🎲", "req": "Кубики", "type": "Кости",
+        "rules": "Бросайте 5 кубиков до 3 раз. Записывайте комбинации в таблицу. Побеждает тот, у кого больше очков."
+    },
+    "Крокодил": {
+        "icon": "🐊", "req": "Бумага", "type": "Рисование",
+        "rules": "Один игрок рисует слово, остальные угадывают. Нельзя писать буквы и цифры."
+    },
+    "Мафия": {
+        "icon": "🕵️", "req": "Карты", "type": "Социальная",
+        "rules": "Раздайте роли (Мирные, Мафия, Комиссар). Ночью мафия убивает, днем все голосуют."
+    },
+    "Импродор": {
+        "icon": "🎭", "req": "Таймер", "type": "Импровизация",
+        "rules": "Ведущий задает сцену. Игроки импровизируют. Используйте кубик для проверки успеха действий."
+    },
+    "Пароль": {
+        "icon": "🗣️", "req": "Карты", "type": "Ассоциации",
+        "rules": "Один игрок видит слово и объясняет его, не называя однокоренных. Остальные угадывают."
+    },
+    "Контакт": {
+        "icon": "🔗", "req": "Слова", "type": "Ассоциации",
+        "rules": "Ведущий загадывает слово. Игроки пытаются его угадать, подсказывая ассоциации."
+    },
+    "Бум": {
+        "icon": "💣", "req": "Таймер", "type": "Скорость",
+        "rules": "Игроки называют слова на заданную тему на скорость. Кто замешкался - проиграл."
+    }
+}
+
 # --- ИНИЦИАЛИЗАЦИЯ ---
-if 'menu_choice' not in st.session_state: st.session_state.menu_choice = "Главная"
+if 'selected_game' not in st.session_state:
+    st.session_state.selected_game = None
 
-# --- БОКОВОЕ МЕНЮ ---
-st.sidebar.title("🎲 Компаньон")
-menu = st.sidebar.radio("Выберите игру:", ["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм"], index=["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм"].index(st.session_state.menu_choice))
+# --- БОКОВОЕ МЕНЮ (ФИЛЬТРЫ) ---
+st.sidebar.title("🎲 Игровой Компаньон")
+st.sidebar.write("Выберите игру, чтобы узнать правила.")
+st.sidebar.divider()
 
-# --- ГЛАВНАЯ ---
-if menu == "Главная":
-    st.title("Игровой Компаньон")
-    st.write("Добро пожаловать. Выберите игру в меню слева или нажмите на карточку ниже.")
-    st.write("---")
+# Фильтр по типу
+game_types = ["Все"] + list(set(g["type"] for g in GAMES_DB.values()))
+selected_type = st.sidebar.selectbox("Жанр:", game_types)
+
+# --- ГЛАВНЫЙ ЭКРАН ---
+if st.session_state.selected_game is None:
+    st.title("🎲 Библиотека игр")
+    st.write("Выберите игру из списка ниже.")
     
-    col1, col2, col3 = st.columns(3)
-    with col1:
-        st.markdown("### 🏔️ Вечная зима")
-        st.write("Трекер ресурсов и фаз.")
-        if st.button("Открыть", key="btn_ew"): st.session_state.menu_choice = "Вечная зима"; st.rerun()
-    with col2:
-        st.markdown("### 🏝️ Робинзон Крузо")
-        st.write("Гид по выживанию.")
-        if st.button("Открыть", key="btn_r"): st.session_state.menu_choice = "Робинзон Крузо"; st.rerun()
-    with col3:
-        st.markdown("### 🎲 Тейбл Тайм")
-        st.write("Мини-игры на вечер.")
-        if st.button("Открыть", key="btn_t"): st.session_state.menu_choice = "Тейбл Тайм"; st.rerun()
-
-# --- ТЕЙБЛ ТАЙМ ---
-elif menu == "Тейбл Тайм":
-    st.title("🎲 Тейбл Тайм")
-    st.write("Выберите игру, чтобы прочитать правила.")
+    # Фильтрация
+    filtered_games = {k: v for k, v in GAMES_DB.items() if selected_type == "Все" or v["type"] == selected_type}
     
+    # Вывод в виде сетки (3 колонки)
+    cols = st.columns(3)
+    for i, (name, data) in enumerate(filtered_games.items()):
+        with cols[i % 3]:
+            st.markdown(f"""
+            <div class="game-card">
+                <div class="game-icon">{data['icon']}</div>
+                <h4>{name}</h4>
+                <p>{data['type']} • {data['req']}</p>
+            </div>
+            """, unsafe_allow_html=True)
+            if st.button("Подробнее", key=f"btn_{name}"):
+                st.session_state.selected_game = name
+                st.rerun()
+
+# --- ЭКРАН ПРАВИЛ ---
+else:
+    game = st.session_state.selected_game
+    data = GAMES_DB[game]
+    
+    if st.button("← Назад к списку"):
+        st.session_state.selected_game = None
+        st.rerun()
+        
+    st.title(f"{data['icon']} {game}")
+    st.markdown(f"**Тип:** {data['type']} | **Реквизит:** {data['req']}")
     st.divider()
-
-    # Список игр
-    games = [
-        "Бонжур, мадам!",
-        "Сундучки",
-        "Яцзы",
-        "Крокодил",
-        "Мафия",
-        "Импродор",
-        "Пароль",
-        "Контакт",
-        "Бум"
-    ]
-
-    selected_game = st.selectbox("Выберите игру из сборника:", games)
-
-    st.divider()
-
-    # Вывод правил
-    if selected_game == "Бонжур, мадам!":
-        st.markdown("### 🃏 Бонжур, мадам!")
-        st.write("""
-        **Что нужно:** Колода карт.
-        
-        **Как играть:**
-        1. Раздайте карты поровну. Игроки по очереди выкладывают одну карту в центр.
-        2. Реагируйте на карты:
-           *   **Король** — отдать честь.
-           *   **Туз** — хлопнуть по столу.
-           *   **Дама** — крикнуть «Бонжур, мадам!».
-           *   **Валет** — крикнуть «Пардон, месье!».
-        3. Кто ошибся или замешкался — забирает все карты из центра.
-        4. Побеждает тот, кто первым избавится от всех карт.
-        """)
-    elif selected_game == "Сундучки":
-        st.markdown("### 🧰 Сундучки")
-        st.write("""
-        **Что нужно:** Колода карт.
-        
-        **Как играть:**
-        1. Раздайте по 4 карты. Игроки по очереди спрашивают у соперника карту определенного достоинства.
-        2. Если у соперника есть такая карта — он отдает её. Если нет — вы берете карту из колоды.
-        3. Соберите 4 карты одного достоинства — это «сундучок» (уберите его).
-        4. Побеждает тот, кто соберет больше сундучков.
-        """)
-    elif selected_game == "Яцзы":
-        st.markdown("### 🎲 Яцзы")
-        st.write("""
-        **Что нужно:** 5 кубиков, бумага и карандаш.
-        
-        **Как играть:**
-        1. Каждый игрок бросает 5 кубиков (до 3 раз за ход, оставляя нужные).
-        2. Результат записывается в таблицу (сумма единиц, двоек... каре, фулл-хаус, стрит).
-        3. Побеждает тот, кто наберет больше всех очков после заполнения таблицы.
-        """)
+    
+    st.markdown("### 📜 Правила")
+    st.info(data["rules"])
+    
+    # Для Яцзы добавим генератор
+    if game == "Яцзы":
         if st.button("🎲 Бросить кубики"):
             import random
             dice = [random.randint(1, 6) for _ in range(5)]
-            st.markdown(f"<h1 style='text-align: center; color: #e63946;'>{' '.join(str(d) for d in dice)}</h1>", unsafe_allow_html=True)
-    elif selected_game == "Крокодил":
-        st.markdown("### 🐊 Крокодил")
-        st.write("""
-        **Что нужно:** Бумага, карандаш, таймер.
-        
-        **Как играть:**
-        1. Один игрок вытягивает слово и рисует его на бумаге.
-        2. Остальные пытаются угадать слово.
-        3. Нельзя писать буквы, цифры или произносить звуки.
-        """)
-    elif selected_game == "Мафия":
-        st.markdown("### 🕵️ Мафия")
-        st.write("""
-        **Что нужно:** Колода карт (или бумажки с ролями).
-        
-        **Как играть:**
-        1. Ведущий раздает роли: Мирные, Мафия, Комиссар.
-        2. Ночью мафия «убивает» игрока, Комиссар проверяет.
-        3. Днем все обсуждают и голосуют, кого казнить.
-        4. Побеждает команда, которая уничтожит противников.
-        """)
-    else:
-        st.markdown(f"### {selected_game}")
-        st.info("Правила этой игры пока в разработке. Я могу добавить их, если ты подскажешь точную механику!")
+            st.markdown(f"<h1 style='text-align: center; color: #7b2cbf;'>{' '.join(str(d) for d in dice)}</h1>", unsafe_allow_html=True)
