@@ -51,16 +51,56 @@ st.markdown(f"""
     .stSlider {{ color: {current_theme['color']}; }}
     
     section[data-testid="stSidebar"] {{ background-color: rgba(0,0,0,0.4); backdrop-filter: blur(10px); }}
+
+<style>
+    /* Убираем лишние отступы и делаем красивые шрифты */
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');
+    html, body, [class*="css"] { font-family: 'Montserrat', sans-serif; }
+    
+    /* Красивые карточки (Glassmorphism) */
+    div[data-testid="stVerticalBlock"] > div > div > div > div {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 16px;
+        padding: 20px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Красивые чекбоксы (инвентарь) */
+    .stCheckbox > label {
+        background: #1e2129;
+        padding: 10px 15px;
+        border-radius: 10px;
+        border: 1px solid #333;
+        transition: 0.3s;
+    }
+    .stCheckbox > label:hover {
+        border-color: #ffb703;
+        background: #2a2d37;
+    }
+    
+    /* Кнопки */
+    .stButton > button {
+        border-radius: 12px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        font-size: 14px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+</style>
+
 </style>
 """, unsafe_allow_html=True)
 
 # --- ГЛАВНАЯ ---
 if menu == "Главная":
-    st.title("Добро пожаловать в Игровой Компаньон!")
-    st.write("Выбери игру, чтобы начать. Или воспользуйся меню слева.")
+    st.title("🎲 Игровой Компаньон")
+    st.write("Твой стильный помощник для настольных вечеров.")
     
     # Создаем сетку для карточек (3 колонки)
-    col1, col2, col3, col4 = st.columns(4)
+    col1, col2, col3 = st.columns(3)
     
     # Карточки игр (используем markdown с HTML для красоты)
     with col1:
@@ -71,7 +111,7 @@ if menu == "Главная":
             <p style="font-size: 14px; color: #aaa;">Трекер ресурсов и фаз</p>
         </div>
         """, unsafe_allow_html=True)
-        if st.button("Открыть", key="btn_ew"):
+        if st.button("🎮 Играть", key="btn_ew", use_container_width=True):
             st.session_state.menu_choice = "Вечная зима"
             st.rerun()
             
@@ -83,7 +123,7 @@ if menu == "Главная":
             <p style="font-size: 14px; color: #aaa;">Трекер здоровья и морали</p>
         </div>
         """, unsafe_allow_html=True)
-        if st.button("Открыть", key="btn_r"):
+        if st.button("🎮 Играть", key="btn_r", use_container_width=True):
             st.session_state.menu_choice = "Робинзон Крузо"
             st.rerun()
             
@@ -95,7 +135,7 @@ if menu == "Главная":
             <p style="font-size: 14px; color: #aaa;">Мини-игры на вечер</p>
         </div>
         """, unsafe_allow_html=True)
-        if st.button("Открыть", key="btn_t"):
+        if st.button("🎮 Играть", key="btn_t", use_container_width=True):
             st.session_state.menu_choice = "Тейбл Тайм"
             st.rerun()
             
@@ -197,65 +237,66 @@ elif menu == "Робинзон Крузо":
     with col1: st.session_state.r_health = st.slider("Здоровье (Жизни)", 0, 20, st.session_state.r_health)
     with col2: st.session_state.r_morale = st.slider("Моральный дух", 0, 10, st.session_state.r_morale)
 
-# --- ТЕЙБЛ ТАЙМ (С ИНВЕНТАРЕМ) ---
+# --- ТЕЙБЛ ТАЙМ ---
 elif menu == "Тейбл Тайм":
     st.title("🎲 Тейбл Тайм")
-    st.write("Выберите, что у вас есть под рукой, и мы подскажем, во что можно сыграть.")
-
-    # 1. ВЫБОР РЕКВИЗИТА
-    st.markdown("### 🎒 Что у вас есть?")
+    st.write("Соберите свой набор для вечеринки. Выберите сезон и отметьте, что у вас есть.")
+    
+    st.divider()
+    
+    # Сезоны в виде красивых радио-кнопок
+    season = st.radio("Сезон:", ["Сезон 1: Классика", "Сезон 2: Вечеринка", "Сезон 3: Хардкор"], horizontal=True)
+    
+    st.write("---")
+    
+    st.markdown("### 🎒 Инвентарь")
     col1, col2, col3, col4 = st.columns(4)
-    with col1: has_cards = st.checkbox("🃏 Колода карт")
-    with col2: has_dice = st.checkbox("🎲 Кубики (5 шт.)")
-    with col3: has_paper = st.checkbox("✏️ Бумага и карандаш")
+    with col1: has_cards = st.checkbox("🃏 Карты")
+    with col2: has_dice = st.checkbox("🎲 Кубики")
+    with col3: has_paper = st.checkbox("✏️ Бумага")
     with col4: has_timer = st.checkbox("⏱️ Таймер")
 
     st.divider()
 
-    # 2. БАЗА ИГР (с фильтрацией)
-    # Формат: Название: (Требуемый реквизит, Правила)
+    # База игр по сезонам
     GAMES_DB = {
-        "Яцзы (Покер на костях)": {
-            "req": ["dice", "paper"],
-            "rules": """**Правила:**
-1. Каждый игрок бросает 5 кубиков (до 3 раз за ход, оставляя нужные).
-2. Результат записывается в таблицу (сумма единиц, двоек... каре, фулл-хаус, стрит).
-3. Побеждает тот, кто наберет больше всех очков после заполнения таблицы."""
+        "Сезон 1: Классика": {
+            "Яцзы (Покер на костях)": {
+                "req": ["dice", "paper"],
+                "rules": "Бросайте 5 кубиков до 3 раз. Записывайте комбинации в таблицу. Побеждает тот, у кого больше очков."
+            },
+            "Бонжур, мадам!": {
+                "req": ["cards"],
+                "rules": "Реагируйте на карты: Король - честь, Туз - хлопок, Дама - 'Бонжур', Валет - 'Пардон'. Кто ошибся - забирает карты."
+            },
+            "Сундучки": {
+                "req": ["cards"],
+                "rules": "Собирайте 4 карты одного достоинства. Спрашивайте карты у других игроков. Кто соберет больше 'сундучков' - победил."
+            }
         },
-        "Бонжур, мадам!": {
-            "req": ["cards"],
-            "rules": """**Правила:**
-1. Раздайте карты поровну. Игроки по очереди выкладывают одну карту в центр.
-2. Реагируйте на карты:
-   *   **Король** — отдать честь.
-   *   **Туз** — хлопнуть по столу.
-   *   **Дама** — крикнуть «Бонжур, мадам!».
-   *   **Валет** — крикнуть «Пардон, месье!».
-3. Кто ошибся или замешкался — забирает все карты из центра.
-4. Побеждает тот, кто первым избавится от всех карт."""
+        "Сезон 2: Вечеринка": {
+            "Импродор (Импровизация)": {
+                "req": ["timer"],
+                "rules": "Ведущий задает сцену. Игроки импровизируют. Используйте кубик для проверки успеха действий (чет/нечет)."
+            },
+            "Крокодил": {
+                "req": ["paper", "timer"],
+                "rules": "Один игрок рисует слово, остальные угадывают. Нельзя писать буквы и цифры."
+            }
         },
-        "Сундучки": {
-            "req": ["cards"],
-            "rules": """**Правила:**
-1. Раздайте по 4 карты. Игроки по очереди спрашивают у соперника карту определенного достоинства.
-2. Если у соперника есть такая карта — он отдает её. Если нет — вы берете карту из колоды.
-3. Соберите 4 карты одного достоинства — это «сундучок» (уберите его).
-4. Побеждает тот, кто соберет больше сундучков."""
-        },
-        "Импродор (Импровизация)": {
-            "req": ["timer"],
-            "rules": """**Правила:**
-1. Ведущий (или игрок) задает сцену и раздает роли.
-2. Игроки должны импровизировать, отыгрывая своих персонажей.
-3. Если у вас есть D&D-кубики или просто кубик — можно использовать его для проверки успеха действий (чет/нечет).
-4. Главное — веселье и актерская игра."""
+        "Сезон 3: Хардкор": {
+            "Мафия": {
+                "req": ["cards"],
+                "rules": "Раздайте роли (Мирные, Мафия, Комиссар). Ночью мафия убивает, днем все голосуют. Побеждает команда, которая уничтожит противников."
+            }
         }
     }
 
-    # 3. ФИЛЬТРАЦИЯ И ВЫВОД
+    current_season_games = GAMES_DB.get(season, {})
+    
+    # Фильтрация
     available_games = []
-    for name, data in GAMES_DB.items():
-        # Проверяем, есть ли у нас всё необходимое
+    for name, data in current_season_games.items():
         can_play = True
         if "cards" in data["req"] and not has_cards: can_play = False
         if "dice" in data["req"] and not has_dice: can_play = False
@@ -265,18 +306,19 @@ elif menu == "Тейбл Тайм":
         if can_play:
             available_games.append(name)
 
+    st.markdown(f"### Игры для {season}")
     if not available_games:
-        st.warning("Пока не хватает реквизита. Отметьте галочки выше, чтобы увидеть доступные игры.")
+        st.warning("Нет доступных игр. Добавьте нужный реквизит!")
     else:
-        st.success(f"Доступно игр: {len(available_games)}")
-        selected_game = st.selectbox("Выберите игру:", available_games)
-        
-        if selected_game:
-            st.info(GAMES_DB[selected_game]["rules"])
-            
-            # Для Яцзы добавим генератор кубиков
-            if "Яцзы" in selected_game:
-                if st.button("🎲 Бросить кубики"):
-                    import random
-                    dice = [random.randint(1, 6) for _ in range(5)]
-                    st.markdown(f"<h1 style='text-align: center; color: #ffb703;'>{' '.join(str(d) for d in dice)}</h1>", unsafe_allow_html=True)
+        # Красивые карточки игр
+        for game in available_games:
+            with st.container():
+                st.markdown(f"#### {game}")
+                st.info(current_season_games[game]["rules"])
+                
+                # Для Яцзы добавим генератор кубиков
+                if "Яцзы" in game:
+                    if st.button("🎲 Бросить кубики", key=f"btn_{game}"):
+                        import random
+                        dice = [random.randint(1, 6) for _ in range(5)]
+                        st.markdown(f"<h1 style='text-align: center; color: #ffb703;'>{' '.join(str(d) for d in dice)}</h1>", unsafe_allow_html=True)
