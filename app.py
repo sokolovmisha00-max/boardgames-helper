@@ -45,12 +45,81 @@ if menu == "Главная":
 # --- ВЕЧНАЯ ЗИМА ---
 elif menu == "Вечная зима":
     st.title("🏔️ Вечная зима: Палеоиндейцы")
-    st.write("Трекер ресурсов и фаз (в разработке).")
+    
+    if 'ew_round' not in st.session_state: st.session_state.ew_round = 1
+    if 'ew_phase' not in st.session_state: st.session_state.ew_phase = 1
+    
+    st.markdown(f"### 📅 Раунд: {st.session_state.ew_round} | Фаза: {st.session_state.ew_phase}/4")
+    st.progress(st.session_state.ew_phase / 4)
+    
+    if st.button("Следующая фаза ➡️"):
+        if st.session_state.ew_phase < 4:
+            st.session_state.ew_phase += 1
+        else:
+            st.session_state.ew_phase = 1
+            st.session_state.ew_round += 1
+        st.rerun()
+
+    ew_phases = {
+        1: ("🌲 Размещение рабочих", "Отправьте рабочих на гексы для сбора ресурсов. Стоимость размещения зависит от трека холода."),
+        2: ("🔥 Добыча и действия", "Активируйте эффекты гексов, разожгите костры, постройте здания и принесите подношения."),
+        3: ("🌑 Подготовка к затмению", "Все игроки подсчитывают влияние на треках. Сбросьте рабочих."),
+        4: ("✨ Затмение", "Подсчитайте очки почитания за идолов и подношения. Проверьте условия конца игры.")
+    }
+    st.info(f"**{ew_phases[st.session_state.ew_phase][0]}**\n\n{ew_phases[st.session_state.ew_phase][1]}")
+    
+    st.divider()
+    st.markdown("### 👥 Игроки и ресурсы")
+    
+    num_players = st.number_input("Сколько игроков?", 1, 4, 2)
+    cols = st.columns(num_players)
+    
+    for i, col in enumerate(cols):
+        with col:
+            st.markdown(f"**Игрок {i+1}**")
+            st.selectbox("Племя", ["Тундра", "Леса", "Степь", "Побережье"], key=f"ew_tribe_{i}")
+            st.number_input("🍖 Еда", 0, 50, 5, key=f"ew_food_{i}")
+            st.number_input("🛠️ Орудия", 0, 50, 3, key=f"ew_tools_{i}")
 
 # --- РОБИНЗОН КРУЗО ---
 elif menu == "Робинзон Крузо":
     st.title("🏝️ Робинзон Крузо")
-    st.write("Гид по выживанию (в разработке).")
+    
+    # Инициализация
+    if 'r_round' not in st.session_state: st.session_state.r_round = 1
+    if 'r_phase' not in st.session_state: st.session_state.r_phase = 1
+    
+    st.markdown(f"### 📅 Раунд: {st.session_state.r_round} | Фаза: {st.session_state.r_phase}/6")
+    st.progress(st.session_state.r_phase / 6)
+    
+    # Кнопка фазы
+    if st.button("Выполнить фазу и перейти к следующей ➡️"):
+        if st.session_state.r_phase < 6:
+            st.session_state.r_phase += 1
+        else:
+            st.session_state.r_phase = 1
+            st.session_state.r_round += 1
+        st.rerun()
+
+    # Подсказка по текущей фазе
+    r_phases = {
+        1: ("🃏 1. События", "Возьмите верхнюю карту Событий и примените её эффект. Проверьте особые правила сценария."),
+        2: ("🌧️ 2. Погода", "Бросьте кубик погоды. Примените эффект (дождь, шторм и т.д.)."),
+        3: ("🪵 3. Добыча", "Разместите фигурки на клетках добычи. Соберите дерево, еду и меха."),
+        4: ("🛠️ 4. Действия", "Используйте лагерь и выполняйте действия (строительство, исследование, охота)."),
+        5: ("🍖 5. Ночь", "Покормите лагерь. Если не хватит еды — потеряйте здоровье. Проверьте моральный дух."),
+        6: ("☀️ 6. Новый день", "Сбросьте маркеры, передвиньте фигурки обратно в лагерь. Подготовьтесь к новому раунду.")
+    }
+    st.info(f"**{r_phases[st.session_state.r_phase][0]}**\n\n{r_phases[st.session_state.r_phase][1]}")
+    
+    st.divider()
+    
+    st.markdown("### ❤️ Состояние лагеря")
+    col1, col2 = st.columns(2)
+    with col1: 
+        st.session_state.r_health = st.slider("Здоровье", 0, 20, st.session_state.r_health)
+    with col2: 
+        st.session_state.r_morale = st.slider("Мораль", 0, 10, st.session_state.r_morale)
 
 # --- ТЕЙБЛ ТАЙМ ---
 elif menu == "Тейбл Тайм":
