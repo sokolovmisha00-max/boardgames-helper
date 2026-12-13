@@ -1173,11 +1173,12 @@ st.markdown(
 
 
 
+
+
 # --- МОЯ КОЛЛЕКЦИЯ ---
-elif menu == "Моя коллекция":
+if menu == "Моя коллекция":
     st.title("📚 Моя коллекция настолок")
     
-    # Статистика
     st.markdown("### 📊 Итоги коллекции")
     col1, col2, col3 = st.columns(3)
     with col1:
@@ -1190,7 +1191,6 @@ elif menu == "Моя коллекция":
     st.success("Чистая экономия: **54 870 ₽**")
     st.divider()
     
-    # База коллекции
     COLLECTION = {
         "🦸 Unmatched": ["Tom 1", "Робин Гуд Бингфут", "Удивительные приключения", "Удары судьбы", "Шапочка Беовульф", "Дедпул и Брюс Ли", "Tom 3", "Джин и Гудини (подарок)", "Тирекс"],
         "⚔️ Дуэльки": ["Покорение Марса: Экспедиция Арес", "7 Чудес Дуэль (продал за 1700)", "Золотой Век", "Берсерк", "Берсерк: Герои"],
@@ -1204,17 +1204,12 @@ elif menu == "Моя коллекция":
         "✨ Хотелки": ["Эволюция (пока нет)"]
     }
     
-    # Поиск
     search_query = st.text_input("🔍 Поиск по коллекции:", "")
     
-    # Вывод категорий
     for category, games in COLLECTION.items():
-        # Фильтрация по поиску
         filtered_games = [g for g in games if search_query.lower() in g.lower() or search_query == ""]
-        
         if filtered_games:
             st.markdown(f"### {category}")
-            # Выводим игры в виде карточек
             cols = st.columns(3)
             for i, game in enumerate(filtered_games):
                 with cols[i % 3]:
