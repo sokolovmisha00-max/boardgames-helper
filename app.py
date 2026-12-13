@@ -1389,16 +1389,31 @@ if menu == "Моя коллекция":
 # --- ГЕРОИ ---
 if menu == "Герои":
     st.markdown("### 🗺️ Герои: Цифровая настолка")
-    st.markdown("<p style='color: #888; font-size: 14px;'>Стратегия, карта и экономика (в разработке)</p>", unsafe_allow_html=True)
+    st.markdown("<p style='color: #888; font-size: 14px;'>Стратегия, карта и экономика</p>", unsafe_allow_html=True)
     st.write("---")
     
-    st.info("Здесь будет карта 3x3, перемещение и бои. (Код в разработке)")
+    # Красивая карточка с описанием
+    st.markdown("""
+    <div style="background: #151a24; border: 1px solid #2a2e38; border-radius: 16px; padding: 30px; text-align: center; margin-bottom: 20px;">
+        <div style="font-size: 60px; margin-bottom: 15px;">⚔️</div>
+        <h3 style="color: #fff; margin-bottom: 10px;">Добро пожаловать в Героев!</h3>
+        <p style="color: #aaa; font-size: 16px; max-width: 600px; margin: 0 auto;">
+            Исследуйте карту, сражайтесь с монстрами, собирайте ресурсы и развивайте свои фракции. 
+            Полноценная игра уже доступна по кнопке ниже.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
     
+    # Кнопка перехода в игру
+    st.link_button(
+        "🚀 Открыть игру «Герои»", 
+        "https://heroes-game-ipfnjx2x6z8gxg3v8wbpzf.streamlit.app/", 
+        use_container_width=True
+    )
+    
+    st.write("---")
+    st.markdown("#### 📊 Ресурсы (превью)")
     col1, col2, col3 = st.columns(3)
     with col1: st.metric("Золото", "5")
     with col2: st.metric("Дерево", "5")
     with col3: st.metric("Железо", "5")
-    
-    st.write("---")
-    st.markdown("#### 📍 Карта")
-    st.write("(Карта будет добавлена после интеграции кода из проекта heroes-game)")
