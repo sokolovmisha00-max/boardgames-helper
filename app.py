@@ -1203,6 +1203,8 @@ st.markdown(
 
 
 
+
+
 # --- МОЯ КОЛЛЕКЦИЯ ---
 if menu == "Моя коллекция":
     st.markdown("### 📚 Моя коллекция настолок")
@@ -1275,7 +1277,7 @@ if menu == "Моя коллекция":
                     st.markdown(f"""
                     <div style="background: #151a24; border: 1px solid #2a2e38; border-radius: 10px; padding: 15px; margin-bottom: 10px;">
                         <div style="font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 5px;">{game}</div>
-                        <div style="font-size: 12px; color: #888;">Правила доступны</div>
+                        <div style="font-size: 12px; color: #2ecc71;">📖 Правила есть</div>
                     </div>
                     """, unsafe_allow_html=True)
                     if st.button("📖 Открыть правила", key=f"rules_{game}_{i}", use_container_width=True):
@@ -1353,11 +1355,19 @@ if menu == "Моя коллекция":
                                 st.toast(f"Правила для '{game}' пока не добавлены.")
                 st.write("")
 
-    # Модальное окно с краткими правилами
+    # Модальное окно с краткими правилами (в стиле Тейбл Тайм)
     if "show_quick_rules" in st.session_state and st.session_state.show_quick_rules:
         @st.dialog(st.session_state.show_quick_rules_title)
         def show_rules_modal():
-            st.markdown(st.session_state.show_quick_rules)
+            # Стилизованный блок с правилами
+            st.markdown(f"""
+            <div style="background: #151a24; border: 1px solid #2a2e38; border-radius: 12px; padding: 20px;">
+                <h3 style="color: #ffb703; margin-top: 0;">{st.session_state.show_quick_rules_title}</h3>
+                <div style="font-size: 16px; line-height: 1.6; color: #e0e0e0;">
+                    {st.session_state.show_quick_rules.replace(chr(10), '<br>')}
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
             st.divider()
             if st.button("Понятно", use_container_width=True):
                 st.session_state.show_quick_rules = None
