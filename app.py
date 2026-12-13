@@ -1,230 +1,1166 @@
-import streamlit as st
 import random
 
-st.set_page_config(page_title="Игровой Компаньон", page_icon="🎲", layout="wide")
+import streamlit as st
 
-# --- ИНИЦИАЛИЗАЦИЯ ВСЕХ ПЕРЕМЕННЫХ (ЗАЩИТА ОТ KEYERROR) ---
-if 'r_health' not in st.session_state: st.session_state.r_health = 10
-if 'r_morale' not in st.session_state: st.session_state.r_morale = 5
-if 'r_round' not in st.session_state: st.session_state.r_round = 1
-if 'r_phase' not in st.session_state: st.session_state.r_phase = 1
+st.set_page_config(
+    page_title="Игровой Компаньон",
+    page_icon="🎲",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
 
-if 'ew_round' not in st.session_state: st.session_state.ew_round = 1
-if 'ew_phase' not in st.session_state: st.session_state.ew_phase = 1
+# ---------------------------------------------------------------------------
+# ДАННЫЕ ПРИЛОЖЕНИЯ
+# ---------------------------------------------------------------------------
 
-if 'menu_choice' not in st.session_state: st.session_state.menu_choice = "Главная"
-if 'selected_game' not in st.session_state: st.session_state.selected_game = None
-if 'current_filter' not in st.session_state: st.session_state.current_filter = "Все"
+MENU = ["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм"]
 
-# --- CSS ---
-st.markdown('''
+NAV_ICONS = {
+    "Главная": "🏠",
+    "Вечная зима": "🏔️",
+    "Робинзон Крузо": "🏝️",
+    "Тейбл Тайм": "🎲",
+}
+
+THEMES = {
+    "Главная": {
+        "accent": "#7b2cbf",
+        "accent2": "#c77dff",
+        "rgb": "123,44,191",
+        "on_accent": "#ffffff",
+        "bg": "#0b0e14",
+        "bg_top": "#0d1018",
+    },
+    "Вечная зима": {
+        "accent": "#8ecae6",
+        "accent2": "#4ea8de",
+        "rgb": "142,202,230",
+        "on_accent": "#04121c",
+        "bg": "#0a111a",
+        "bg_top": "#0c1825",
+    },
+    "Робинзон Крузо": {
+        "accent": "#d4a373",
+        "accent2": "#e9c46a",
+        "rgb": "212,163,115",
+        "on_accent": "#1c130a",
+        "bg": "#120e0a",
+        "bg_top": "#181109",
+    },
+    "Тейбл Тайм": {
+        "accent": "#ffb703",
+        "accent2": "#fb8500",
+        "rgb": "255,183,3",
+        "on_accent": "#1a1400",
+        "bg": "#100d06",
+        "bg_top": "#171106",
+    },
+}
+
+HOME_GAMES = [
+    {
+        "key": "ew",
+        "icon": "🏔️",
+        "title": "Вечная зима",
+        "desc": "Веди племя сквозь холод: ресурсы, фазы и раунды в одном трекере.",
+        "tags": ["Ресурсы", "Фазы"],
+        "menu": "Вечная зима",
+    },
+    {
+        "key": "rc",
+        "icon": "🏝️",
+        "title": "Робинзон Крузо",
+        "desc": "Выживание на острове: события, погода, добыча и ночёвки в лагере.",
+        "tags": ["6 фаз", "Лагерь"],
+        "menu": "Робинзон Крузо",
+    },
+    {
+        "key": "tt",
+        "icon": "🎲",
+        "title": "Тейбл Тайм",
+        "desc": "Мини-игры на вечер: сезоны, серии и правила всегда под рукой.",
+        "tags": ["4 сезона", "Правила"],
+        "menu": "Тейбл Тайм",
+    },
+]
+
+TRIBES = ["Тундра", "Леса", "Степь", "Побережье"]
+
+EW_PHASES = {
+    1: ("🌲", "Размещение рабочих", "Отправьте рабочих на гексы для сбора ресурсов. Стоимость размещения зависит от трека холода."),
+    2: ("🔥", "Добыча и действия", "Активируйте эффекты гексов, разожгите костры, постройте здания и принесите подношения."),
+    3: ("🌑", "Подготовка к затмению", "Все игроки подсчитывают влияние на треках. Сбросьте рабочих."),
+    4: ("✨", "Затмение", "Подсчитайте очки почитания за идолов и подношения. Проверьте условия конца игры."),
+}
+
+R_PHASES = {
+    1: ("🃏", "События", "Возьмите верхнюю карту Событий и примените её эффект. Проверьте особые правила сценария."),
+    2: ("🌧️", "Погода", "Бросьте кубик погоды. Примените эффект (дождь, шторм и т.д.)."),
+    3: ("🪵", "Добыча", "Разместите фигурки на клетках добычи. Соберите дерево, еду и меха."),
+    4: ("🛠️", "Действия", "Используйте лагерь и выполняйте действия (строительство, исследование, охота)."),
+    5: ("🍖", "Ночь", "Покормите лагерь. Если не хватит еды — потеряйте здоровье. Проверьте моральный дух."),
+    6: ("☀️", "Новый день", "Сбросьте маркеры, передвиньте фигурки обратно в лагерь. Подготовьтесь к новому раунду."),
+}
+
+EPISODES = {
+    "Сезон 1": [
+        "Бонжур, мадам! - Пардон, мсье!", "Шляпа", "Перудо", "Лото", "Пароль", "Верю - Не верю", "Кубики", "Чапаев"
+    ],
+    "Сезон 2": [
+        "Звуковая викторина", "Мемо", "Пуговки", "Король - Говно", "Контакт", "Пальма", "Шагай наадан", "Чёт - Нечёт"
+    ],
+    "Сезон 3": [
+        "Сад магнитов", "Сундучки", "На ощупь", "Нарисуй фильм", "Карточки", "От 1 до 12", "На букву", "Гора камней"
+    ],
+    "Сезон 4": [
+        "Четыре вопроса", "Сто клеток", "Куча мала", "Два слова", "Найди число", "Не крестики, не нолики", "Скачки", "Коалиция"
+    ],
+}
+
+RULES = {
+    "Бонжур, мадам!": "Реагируйте на карты: Король — честь, Туз — хлопок, Дама — «Бонжур», Валет — «Пардон». Кто ошибся — забирает карты из центра.",
+    "Сундучки": "Собирайте 4 карты одного достоинства, спрашивая их у других игроков. Побеждает тот, кто соберёт больше сундучков.",
+    "Яцзы": "Бросайте 5 кубиков до 3 раз. Записывайте комбинации в таблицу. Побеждает тот, у кого больше очков.",
+    "Крокодил": "Один игрок рисует слово, остальные угадывают. Нельзя писать буквы и цифры.",
+    "Мафия": "Раздайте роли. Ночью мафия убивает, днём все голосуют.",
+    "Импродор": "Ведущий задаёт сцену. Игроки импровизируют.",
+    "Пароль": "Один игрок объясняет слово, не называя однокоренных. Остальные угадывают.",
+    "Контакт": "Ведущий загадывает слово. Игроки подсказывают ассоциации и ловят контакт с другими игроками.",
+    "Лото": "Игроки получают карточки с числами. Ведущий вытягивает бочонки. Кто первым закроет все числа — победил.",
+    "Шляпа": "Игроки объясняют слова, используя разные ограничения (например, только жесты или только синонимы).",
+}
+
+GAME_ICONS = {
+    "Бонжур, мадам! - Пардон, мсье!": "🎩",
+    "Шляпа": "👒",
+    "Перудо": "🎲",
+    "Лото": "🎟️",
+    "Пароль": "🔤",
+    "Верю - Не верю": "🤥",
+    "Кубики": "⚄",
+    "Чапаев": "⚪",
+    "Звуковая викторина": "🎵",
+    "Мемо": "🃏",
+    "Пуговки": "🔘",
+    "Король - Говно": "👑",
+    "Контакт": "🤝",
+    "Пальма": "🌴",
+    "Шагай наадан": "🦴",
+    "Чёт - Нечёт": "🔢",
+    "Сад магнитов": "🧲",
+    "Сундучки": "📦",
+    "На ощупь": "✋",
+    "Нарисуй фильм": "🎬",
+    "Карточки": "🃏",
+    "От 1 до 12": "🔢",
+    "На букву": "🔤",
+    "Гора камней": "🪨",
+    "Четыре вопроса": "❓",
+    "Сто клеток": "🔲",
+    "Куча мала": "🗂️",
+    "Два слова": "💬",
+    "Найди число": "🔍",
+    "Не крестики, не нолики": "⭕",
+    "Скачки": "🐎",
+    "Коалиция": "🤝",
+}
+
+FALLBACK_ICONS = ["🎯", "🃏", "🎲", "🧩", "🏆", "🕹️"]
+
+# ---------------------------------------------------------------------------
+# СОСТОЯНИЕ СЕССИИ
+# ---------------------------------------------------------------------------
+
+DEFAULTS = {
+    "r_health": 10,
+    "r_morale": 5,
+    "r_round": 1,
+    "r_phase": 1,
+    "ew_round": 1,
+    "ew_phase": 1,
+    "menu_choice": "Главная",
+    "selected_game": None,
+    "current_filter": "Все",
+    "current_season": "Сезон 1",
+}
+
+for _key, _value in DEFAULTS.items():
+    if _key not in st.session_state:
+        st.session_state[_key] = _value
+
+if st.session_state.menu_choice not in MENU:
+    st.session_state.menu_choice = "Главная"
+if st.session_state.current_season not in EPISODES:
+    st.session_state.current_season = "Сезон 1"
+
+
+# ---------------------------------------------------------------------------
+# CALLBACKS
+# ---------------------------------------------------------------------------
+
+def go_to(menu_name: str) -> None:
+    st.session_state.menu_choice = menu_name
+    st.session_state.selected_game = None
+
+
+def open_game(game_name: str) -> None:
+    st.session_state.selected_game = game_name
+
+
+def close_game() -> None:
+    st.session_state.selected_game = None
+
+
+def next_ew_phase() -> None:
+    if st.session_state.ew_phase < 4:
+        st.session_state.ew_phase += 1
+    else:
+        st.session_state.ew_phase = 1
+        st.session_state.ew_round += 1
+
+
+def next_r_phase() -> None:
+    if st.session_state.r_phase < 6:
+        st.session_state.r_phase += 1
+    else:
+        st.session_state.r_phase = 1
+        st.session_state.r_round += 1
+
+
+# ---------------------------------------------------------------------------
+# HTML-ПОМОЩНИКИ
+# ---------------------------------------------------------------------------
+
+def page_hero(icon: str, title: str, subtitle: str, kicker: str) -> None:
+    st.markdown(
+        f"""
+        <div class="page-hero">
+            <div class="page-icon">{icon}</div>
+            <div>
+                <div class="page-kicker">{kicker}</div>
+                <h1 class="page-title">{title}</h1>
+                <p class="page-sub">{subtitle}</p>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def progress_block(value: int, total: int, title: str, dots: bool = True) -> None:
+    percent = max(0.0, min(100.0, value / total * 100))
+    dot_html = ""
+    if dots:
+        items = []
+        for index in range(1, total + 1):
+            css = "active" if index == value else "done" if index < value else ""
+            items.append(f'<span class="dot {css}"></span>')
+        dot_html = f'<div class="progress-dots">{"".join(items)}</div>'
+
+    st.markdown(
+        f"""
+        <div class="progress-card">
+            <div class="progress-head">
+                <span>{title}</span>
+                <span><b>Фаза {value}</b> / {total}</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" style="width:{percent:.1f}%"></div>
+            </div>
+            {dot_html}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def game_icon(game_name: str) -> str:
+    if game_name in GAME_ICONS:
+        return GAME_ICONS[game_name]
+    return FALLBACK_ICONS[sum(ord(ch) for ch in game_name) % len(FALLBACK_ICONS)]
+
+
+def rules_for(game_name: str):
+    if game_name in RULES:
+        return RULES[game_name]
+    for known_name, text in RULES.items():
+        if game_name.startswith(known_name):
+            return text
+    return None
+
+
+def slider_style(block_key: str, value: int, maximum: int, color: str, rgb: str) -> str:
+    percent = value / maximum * 100 if maximum else 0
+    return f"""
+    <style>
+        .st-key-{block_key} [data-testid="stSlider"] [role="group"] > div > div:first-child {{
+            background: linear-gradient(to right,
+                {color} 0%, {color} {percent:.1f}%,
+                rgba(255,255,255,.10) {percent:.1f}%,
+                rgba(255,255,255,.10) 100%) !important;
+            box-shadow: 0 0 16px rgba({rgb}, .25) !important;
+        }}
+        .st-key-{block_key} [data-testid="stSlider"] [role="group"] > div > div:nth-child(2) {{
+            background: {color} !important;
+            border: 2px solid #0b0e14 !important;
+            width: 22px !important;
+            height: 22px !important;
+            box-shadow: 0 0 0 4px rgba({rgb}, .18), 0 4px 14px rgba({rgb}, .55) !important;
+        }}
+    </style>
+    """
+
+
+CSS_TEMPLATE = """
 <style>
-    header {visibility: hidden;}
-    .block-container { padding-top: 2rem; max-width: 1200px; }
-    .stApp { background-color: #0b0e14; color: #e0e0e0; font-family: sans-serif; }
-    h1, h2, h3 { color: #ffffff !important; font-weight: 700; }
-    .stButton > button { background-color: #7b2cbf; color: white; border-radius: 8px; border: none; padding: 8px 16px; font-weight: 600; }
-    .stButton > button:hover { background-color: #9d4edd; }
-    section[data-testid="stSidebar"] { background-color: #121620; border-right: 1px solid #1f2533; }
-    
-    .game-card {
-        background: #151a24; border: 1px solid #222a38; border-radius: 12px;
-        padding: 15px; text-align: center; height: 220px; 
-        display: flex; flex-direction: column; justify-content: space-between;
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --accent: __ACCENT__;
+    --accent-2: __ACCENT2__;
+    --accent-rgb: __RGB__;
+    --on-accent: __ON_ACCENT__;
+    --bg: __BG__;
+    --bg-top: __BG_TOP__;
+    --text: #e9ecf5;
+    --muted: #97a0b5;
+    --line: rgba(255,255,255,.08);
+    --glass: rgba(255,255,255,.035);
+}
+
+html, body, .stApp, .stApp * {
+    font-family: 'Montserrat', 'Segoe UI', system-ui, sans-serif !important;
+}
+
+header, header[data-testid="stHeader"] { display: none !important; height: 0 !important; }
+[data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"],
+#MainMenu, footer, [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {
+    display: none !important;
+}
+
+.stApp {
+    color: var(--text);
+    background:
+        radial-gradient(1100px 620px at 8% -8%, rgba(var(--accent-rgb), .20), transparent 62%),
+        radial-gradient(900px 520px at 105% 4%, rgba(var(--accent-rgb), .10), transparent 58%),
+        radial-gradient(800px 520px at 50% 112%, rgba(var(--accent-rgb), .07), transparent 60%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 48%, #07090e 100%);
+    background-attachment: fixed;
+}
+
+.block-container {
+    padding-top: 1.1rem !important;
+    padding-bottom: 4rem !important;
+    max-width: 1180px !important;
+}
+
+h1, h2, h3, h4, h5, h6 { color: #fff !important; font-weight: 800 !important; letter-spacing: -.02em; }
+a { color: var(--accent) !important; }
+hr { border-color: var(--line) !important; }
+.stMarkdown p { color: inherit; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #0a0d13; }
+::-webkit-scrollbar-thumb { background: #232a3a; border-radius: 999px; border: 2px solid #0a0d13; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+.brandbar { display: flex; align-items: center; gap: .75rem; padding: .35rem 0 1rem; }
+.brand-logo {
+    width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; background: linear-gradient(135deg, rgba(var(--accent-rgb), .30), rgba(var(--accent-rgb), .06));
+    border: 1px solid rgba(var(--accent-rgb), .35); box-shadow: 0 10px 26px -14px rgba(var(--accent-rgb), .9);
+}
+.brand-name { font-weight: 800; font-size: 1rem; color: #fff; line-height: 1.1; }
+.brand-tag { font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-top: .2rem; }
+.brand-spacer { flex: 1; }
+.brand-pill { font-size: .68rem; padding: .32rem .65rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--glass); white-space: nowrap; }
+
+div[data-testid="stButtonGroup"] { gap: .5rem !important; max-width: 100%; }
+button[data-variant="pills"] {
+    background: var(--glass) !important;
+    border: 1px solid var(--line) !important;
+    color: #aeb6c9 !important;
+    border-radius: 999px !important;
+    padding: .52rem 1rem !important;
+    min-height: 0 !important;
+    font-size: .84rem !important;
+    font-weight: 600 !important;
+    transition: transform .18s ease, background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease !important;
+}
+button[data-variant="pills"]:hover {
+    background: rgba(var(--accent-rgb), .10) !important;
+    border-color: rgba(var(--accent-rgb), .55) !important;
+    color: #fff !important;
+    transform: translateY(-1px);
+}
+button[data-variant="pills"][data-selected],
+button[data-variant="pills"][data-selected]:hover,
+button[data-testid="stBaseButton-pillsActive"],
+button[data-testid="stBaseButton-pillsActive"]:hover {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2)) !important;
+    border-color: transparent !important;
+    color: var(--on-accent) !important;
+    box-shadow: 0 8px 24px -6px rgba(var(--accent-rgb), .55) !important;
+    transform: none;
+}
+button[data-variant="pills"][data-selected] *,
+button[data-testid="stBaseButton-pillsActive"] * { color: var(--on-accent) !important; }
+
+.stButton > button, .stDownloadButton > button {
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+    font-size: .86rem !important;
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease, filter .18s ease !important;
+}
+button[data-testid="stBaseButton-secondary"] {
+    background: var(--glass) !important;
+    border: 1px solid var(--line) !important;
+    color: #dfe3ee !important;
+}
+button[data-testid="stBaseButton-secondary"]:hover {
+    background: rgba(var(--accent-rgb), .08) !important;
+    border-color: rgba(var(--accent-rgb), .55) !important;
+    color: #fff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px -14px rgba(var(--accent-rgb), .8);
+}
+button[data-testid="stBaseButton-primary"] {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2)) !important;
+    border: none !important;
+    color: var(--on-accent) !important;
+    box-shadow: 0 10px 26px -8px rgba(var(--accent-rgb), .65) !important;
+}
+button[data-testid="stBaseButton-primary"]:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 14px 34px -8px rgba(var(--accent-rgb), .85) !important;
+}
+button[data-testid="stBaseButton-primary"] * { color: var(--on-accent) !important; }
+button:focus-visible { outline: 2px solid var(--accent) !important; outline-offset: 2px; }
+
+[data-baseweb="input"], [data-baseweb="select"] > div, [data-baseweb="base-input"] {
+    background: rgba(255,255,255,.04) !important;
+    border-color: var(--line) !important;
+    border-radius: 12px !important;
+    color: var(--text) !important;
+}
+[data-baseweb="input"]:focus-within, [data-baseweb="select"] > div:focus-within {
+    border-color: rgba(var(--accent-rgb), .7) !important;
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .14) !important;
+}
+[data-baseweb="input"] input, [data-baseweb="select"] div, [data-baseweb="select"] span { color: var(--text) !important; }
+[data-testid="stNumberInput"] input { color: #fff !important; font-weight: 700 !important; }
+[data-testid="stNumberInput"] button { background: transparent !important; border: none !important; color: var(--accent) !important; }
+[data-testid="stWidgetLabel"] p { color: #b9c0d1 !important; font-size: .78rem !important; font-weight: 600 !important; }
+[data-baseweb="popover"] [data-baseweb="menu"] { background: #121722 !important; border: 1px solid var(--line) !important; }
+[data-baseweb="popover"] li { color: var(--text) !important; }
+
+.hero { padding: .8rem 0 1.6rem; }
+.hero-badge {
+    display: inline-flex; align-items: center; gap: .45rem; padding: .38rem .8rem; border-radius: 999px;
+    background: rgba(var(--accent-rgb), .08); border: 1px solid rgba(var(--accent-rgb), .32);
+    color: var(--accent); font-size: .68rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+}
+h1.hero-title { font-size: clamp(2rem, 5.2vw, 3.5rem) !important; line-height: 1.04; margin: .9rem 0 .6rem; }
+.hero-title span { color: var(--accent); text-shadow: 0 0 40px rgba(var(--accent-rgb), .35); }
+.hero-sub { color: var(--muted); font-size: clamp(.9rem, 1.6vw, 1.05rem); line-height: 1.65; max-width: 44rem; margin: 0; }
+
+.page-hero { display: flex; align-items: center; gap: 1rem; padding: .9rem 0 1.2rem; }
+.page-icon {
+    width: 66px; height: 66px; flex: 0 0 66px; border-radius: 20px; display: flex; align-items: center; justify-content: center;
+    font-size: 32px; background: linear-gradient(140deg, rgba(var(--accent-rgb), .30), rgba(var(--accent-rgb), .05));
+    border: 1px solid rgba(var(--accent-rgb), .35); box-shadow: 0 16px 36px -20px rgba(var(--accent-rgb), 1);
+}
+.page-kicker { font-size: .66rem; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: .22rem; }
+h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !important; line-height: 1.08; }
+.page-sub { color: var(--muted); margin: .35rem 0 0; font-size: .88rem; line-height: 1.5; }
+
+.section-title { font-size: 1.05rem; font-weight: 800; color: #fff; margin: 1.1rem 0 .15rem; }
+.section-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .8rem; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 1.2rem 0 .7rem; }
+.section-head .section-title { margin: 0; }
+
+.stat-row { display: flex; gap: .7rem; flex-wrap: wrap; margin: .2rem 0 .9rem; }
+.stat-card {
+    flex: 1 1 140px; position: relative; overflow: hidden; border-radius: 16px; padding: .8rem 1rem;
+    background: linear-gradient(150deg, rgba(255,255,255,.055), rgba(255,255,255,.015)); border: 1px solid var(--line);
+}
+.stat-card::after {
+    content: ""; position: absolute; right: -30px; bottom: -40px; width: 100px; height: 100px;
+    background: radial-gradient(circle, rgba(var(--accent-rgb), .22), transparent 70%);
+}
+.stat-label { display: block; font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.stat-value { display: block; font-size: 1.5rem; font-weight: 800; color: #fff; line-height: 1.25; margin-top: .15rem; }
+.stat-value small { font-size: .9rem; color: var(--muted); font-weight: 600; }
+
+.progress-card {
+    background: linear-gradient(150deg, rgba(255,255,255,.055), rgba(255,255,255,.015));
+    border: 1px solid var(--line); border-radius: 18px; padding: .95rem 1.1rem; margin: .15rem 0 1rem;
+}
+.progress-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: .6rem;
+    font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700;
+}
+.progress-head b { color: #fff; font-size: .9rem; }
+.progress-track { height: 10px; border-radius: 999px; background: rgba(255,255,255,.075); overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,.4); }
+.progress-fill {
+    height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    box-shadow: 0 0 18px rgba(var(--accent-rgb), .55); transition: width .45s cubic-bezier(.2,.7,.2,1);
+}
+.progress-dots { display: flex; gap: .35rem; margin-top: .65rem; }
+.dot { flex: 1 1 0; height: 4px; border-radius: 999px; background: rgba(255,255,255,.08); }
+.dot.done { background: var(--accent); opacity: .5; }
+.dot.active { background: var(--accent); box-shadow: 0 0 10px rgba(var(--accent-rgb), .8); }
+
+.phase-box {
+    display: flex; gap: 1rem; align-items: flex-start; padding: 1.1rem 1.2rem; margin-bottom: 1rem;
+    border-radius: 18px; background: linear-gradient(135deg, rgba(var(--accent-rgb), .12), rgba(255,255,255,.02));
+    border: 1px solid rgba(var(--accent-rgb), .22); backdrop-filter: blur(16px);
+}
+.phase-emoji {
+    width: 52px; height: 52px; flex: 0 0 52px; border-radius: 15px; display: flex; align-items: center; justify-content: center;
+    font-size: 26px; background: rgba(var(--accent-rgb), .12); border: 1px solid rgba(var(--accent-rgb), .28);
+}
+.phase-title { color: #fff; font-weight: 800; font-size: 1rem; margin-bottom: .25rem; }
+.phase-text { color: #aeb6c9; font-size: .86rem; line-height: 1.6; }
+
+.phase-hero {
+    text-align: center; padding: 1.5rem 1rem 1.4rem; border-radius: 22px; margin-bottom: 1rem;
+    border: 1px solid rgba(var(--accent-rgb), .22);
+    background:
+        radial-gradient(circle at 50% -20%, rgba(var(--accent-rgb), .22), transparent 65%),
+        linear-gradient(160deg, rgba(255,255,255,.045), rgba(255,255,255,.012));
+}
+.phase-hero-icon { font-size: 44px; line-height: 1; filter: drop-shadow(0 8px 20px rgba(var(--accent-rgb), .4)); }
+.phase-hero-num { margin-top: .5rem; font-size: .66rem; letter-spacing: .24em; text-transform: uppercase; color: var(--accent); font-weight: 800; }
+.phase-hero-title { font-size: clamp(1.6rem, 4.4vw, 2.4rem); font-weight: 800; color: #fff; margin: .25rem 0 .45rem; line-height: 1.1; }
+.phase-hero-text { color: #aeb6c9; font-size: .9rem; line-height: 1.65; max-width: 38rem; margin: 0 auto; }
+
+[class*="st-key-home_card_"] {
+    --card-accent: var(--accent); --card-rgb: var(--accent-rgb);
+    position: relative; overflow: hidden; min-height: 315px; padding: 1.35rem 1.35rem 1.15rem !important;
+    border-radius: 24px; border: 1px solid rgba(255,255,255,.085);
+    background: linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.012));
+    backdrop-filter: blur(18px); box-shadow: 0 24px 50px -34px #000;
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+    display: flex; flex-direction: column;
+}
+[class*="st-key-home_card_"]::before {
+    content: ""; position: absolute; top: -90px; right: -80px; width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(var(--card-rgb), .22), transparent 68%); pointer-events: none;
+}
+[class*="st-key-home_card_"]:hover {
+    transform: translateY(-6px); border-color: rgba(var(--card-rgb), .55);
+    box-shadow: 0 30px 60px -30px rgba(var(--card-rgb), .55);
+}
+[class*="st-key-home_card_"] [data-testid="stVerticalBlock"] { gap: .45rem; flex: 1 1 auto; }
+[class*="st-key-home_card_"] .stButton { margin-top: auto; }
+.st-key-home_card_ew { --card-accent: #8ecae6; --card-rgb: 142,202,230; }
+.st-key-home_card_rc { --card-accent: #d4a373; --card-rgb: 212,163,115; }
+.st-key-home_card_tt { --card-accent: #ffb703; --card-rgb: 255,183,3; }
+.card-icon-wrap {
+    width: 64px; height: 64px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+    font-size: 31px; background: linear-gradient(140deg, rgba(var(--card-rgb), .28), rgba(var(--card-rgb), .05));
+    border: 1px solid rgba(var(--card-rgb), .38); box-shadow: 0 12px 28px -18px rgba(var(--card-rgb), 1); margin-bottom: .9rem;
+}
+.card-title { font-size: 1.18rem; font-weight: 800; color: #fff; line-height: 1.2; margin-bottom: .35rem; }
+.card-desc { font-size: .82rem; line-height: 1.55; color: #9fa8bc; margin-bottom: .75rem; flex: 1 1 auto; }
+.card-tags { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .9rem; }
+.card-tags span {
+    font-size: .64rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; color: var(--card-accent);
+    background: rgba(var(--card-rgb), .09); border: 1px solid rgba(var(--card-rgb), .22); padding: .28rem .55rem; border-radius: 999px;
+}
+
+[class*="st-key-ew_player_"] {
+    background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.012));
+    border: 1px solid var(--line); border-radius: 20px; padding: 1rem !important; height: 100%; backdrop-filter: blur(16px);
+}
+.player-head {
+    display: flex; align-items: center; gap: .5rem; font-size: .78rem; letter-spacing: .12em;
+    text-transform: uppercase; font-weight: 800; color: #fff; margin: .1rem 0 .55rem;
+}
+.player-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px rgba(var(--accent-rgb), .9); }
+
+[class*="st-key-ew_res_"] {
+    background: rgba(255,255,255,.032); border: 1px solid var(--line); border-radius: 14px;
+    padding: .6rem .5rem .35rem !important; text-align: center; height: 100%;
+}
+[class*="st-key-ew_res_"] [data-testid="stVerticalBlock"] { gap: .15rem; }
+.res-ico { font-size: 1.15rem; line-height: 1.1; }
+.res-name { font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; color: var(--muted); margin: .1rem 0 .3rem; }
+[class*="st-key-ew_res_"] [data-testid="stNumberInput"] { min-width: 0; }
+[class*="st-key-ew_res_"] [data-baseweb="input"] { border-radius: 10px !important; }
+[class*="st-key-ew_res_"] [data-testid="stNumberInput"] input {
+    text-align: center; font-size: .9rem !important; padding-left: .1rem !important; padding-right: .1rem !important;
+}
+[class*="st-key-ew_res_"] [data-testid="stNumberInput"] button { display: none; }
+
+.st-key-health_card, .st-key-morale_card {
+    background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.012));
+    border: 1px solid var(--line); border-radius: 20px; padding: 1rem 1.1rem .5rem !important; height: 100%;
+}
+.slider-head { display: flex; align-items: center; gap: .7rem; margin-bottom: .35rem; }
+.slider-ico {
+    width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; background: rgba(255,255,255,.05); border: 1px solid var(--line);
+}
+.slider-name { font-size: .9rem; font-weight: 800; color: #fff; }
+.slider-hint { font-size: .7rem; color: var(--muted); margin-top: .1rem; }
+.st-key-health_card [data-testid="stSliderThumbValue"] { color: #ef476f !important; font-weight: 800 !important; }
+.st-key-morale_card [data-testid="stSliderThumbValue"] { color: #4cc9f0 !important; font-weight: 800 !important; }
+[data-testid="stSlider"] [role="group"] > div > div:first-child { border-radius: 999px !important; height: 8px !important; }
+
+[class*="st-key-tt_card_"] {
+    background: linear-gradient(160deg, rgba(255,255,255,.045), rgba(255,255,255,.012));
+    border: 1px solid var(--line); border-radius: 18px; padding: .9rem 1rem .8rem !important; height: 100%;
+    transition: transform .2s ease, border-color .2s ease, background .2s ease;
+}
+[class*="st-key-tt_card_"]:hover {
+    transform: translateY(-3px); border-color: rgba(var(--accent-rgb), .5);
+    background: linear-gradient(160deg, rgba(var(--accent-rgb), .09), rgba(255,255,255,.012));
+}
+[class*="st-key-tt_card_"] [data-testid="stVerticalBlock"] { gap: .45rem; }
+.game-card-head { display: flex; align-items: center; gap: .7rem; min-height: 42px; }
+.game-card-ico {
+    width: 42px; height: 42px; flex: 0 0 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; background: rgba(var(--accent-rgb), .12); border: 1px solid rgba(var(--accent-rgb), .24);
+}
+.game-card-name { font-size: .9rem; font-weight: 700; color: #fff; line-height: 1.3; }
+
+.rules-box {
+    background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.015));
+    border: 1px solid rgba(var(--accent-rgb), .22); border-radius: 22px; padding: 1.3rem 1.4rem;
+    backdrop-filter: blur(18px); box-shadow: 0 24px 60px -40px #000;
+}
+.rules-label {
+    display: flex; align-items: center; gap: .45rem; font-size: .66rem; letter-spacing: .2em;
+    text-transform: uppercase; font-weight: 800; color: var(--accent); margin-bottom: .7rem;
+}
+.rules-text { color: #d6dbe7; font-size: .95rem; line-height: 1.75; margin: 0; }
+.rules-empty .rules-text { color: var(--muted); }
+
+.tip {
+    display: flex; gap: .6rem; align-items: flex-start; padding: .8rem .95rem; border-radius: 14px;
+    background: rgba(var(--accent-rgb), .06); border: 1px solid rgba(var(--accent-rgb), .18);
+    color: #b8c0d2; font-size: .78rem; line-height: 1.55; margin-top: 1rem;
+}
+.footnote { text-align: center; color: #596174; font-size: .65rem; letter-spacing: .12em; text-transform: uppercase; margin-top: 2rem; }
+
+@media (max-width: 640px) {
+    .block-container { padding-left: .85rem !important; padding-right: .85rem !important; padding-top: .8rem !important; }
+    [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; }
+    [data-testid="stColumn"] { flex: 1 1 100% !important; width: 100% !important; min-width: 100% !important; }
+    .hero { padding-top: .4rem; }
+    .hero-title { margin-top: .7rem; }
+    [class*="st-key-home_card_"] { min-height: 0; }
+    .stat-row { gap: .5rem; }
+    .stat-card { flex: 1 1 calc(50% - .5rem); padding: .7rem .8rem; }
+    .stat-value { font-size: 1.3rem; }
+    button[data-variant="pills"] { padding: .46rem .8rem !important; font-size: .78rem !important; }
+    div[data-testid="stButtonGroup"] { max-width: 100%; }
+    .phase-hero { padding: 1.2rem .9rem; }
+    .page-icon { width: 54px; height: 54px; flex-basis: 54px; border-radius: 16px; font-size: 26px; }
+    .page-hero { gap: .75rem; }
+    .phase-box { padding: .95rem; gap: .75rem; }
+    .phase-emoji { width: 44px; height: 44px; flex-basis: 44px; font-size: 22px; border-radius: 13px; }
+    [class*="st-key-ew_player_"] [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap: .3rem !important; }
+    [class*="st-key-ew_player_"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+        flex: 1 1 0 !important; width: auto !important; min-width: 0 !important;
     }
-    .game-card:hover { border-color: #7b2cbf; transform: translateY(-3px); }
-    .game-card h4 { margin: 0; font-size: 16px; color: #fff; }
-    .game-card p { margin: 0; font-size: 12px; color: #888; }
-    .game-icon { font-size: 40px; margin-bottom: 10px; }
+    [class*="st-key-ew_res_"] { padding: .45rem .25rem .25rem !important; }
+    [class*="st-key-ew_res_"] [data-testid="stNumberInput"] { min-width: 0 !important; width: 100% !important; }
+    [class*="st-key-ew_res_"] input { padding: 0 !important; }
+}
+
+@media (max-width: 380px) {
+    .block-container { padding-left: .7rem !important; padding-right: .7rem !important; }
+    .brand-name { font-size: .9rem; }
+    .brand-pill { display: none; }
+}
+
+
 </style>
-''', unsafe_allow_html=True)
+"""
 
-# --- ИНИЦИАЛИЗАЦИЯ ---
-if 'menu_choice' not in st.session_state: st.session_state.menu_choice = "Главная"
-if 'selected_game' not in st.session_state: st.session_state.selected_game = None
+def inject_css(theme: dict) -> None:
+    css = CSS_TEMPLATE
+    replacements = {
+        "__ACCENT__": theme["accent"],
+        "__ACCENT2__": theme["accent2"],
+        "__RGB__": theme["rgb"],
+        "__ON_ACCENT__": theme["on_accent"],
+        "__BG__": theme["bg"],
+        "__BG_TOP__": theme["bg_top"],
+    }
+    for token, value in replacements.items():
+        css = css.replace(token, value)
+    st.markdown(css, unsafe_allow_html=True)
 
-# --- БОКОВОЕ МЕНЮ ---
-st.sidebar.title("🎲 Компаньон")
-menu = st.sidebar.radio("Навигация:", ["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм"], index=["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм"].index(st.session_state.menu_choice))
+
+menu = st.session_state.menu_choice
+inject_css(THEMES[menu])
+
+st.markdown(
+    f"""
+    <div class="brandbar">
+        <div class="brand-logo">🎲</div>
+        <div>
+            <div class="brand-name">Игровой Компаньон</div>
+            <div class="brand-tag">настольный помощник</div>
+        </div>
+        <div class="brand-spacer"></div>
+        <div class="brand-pill">{NAV_ICONS[menu]} {menu}</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+nav_value = st.pills(
+    "Навигация",
+    MENU,
+    selection_mode="single",
+    required=True,
+    format_func=lambda item: f"{NAV_ICONS[item]} {item}",
+    key="menu_choice",
+    label_visibility="collapsed",
+    width="stretch",
+)
+if isinstance(nav_value, list):
+    nav_value = nav_value[0] if nav_value else None
+menu = nav_value or st.session_state.menu_choice
 
 if menu != "Тейбл Тайм":
     st.session_state.selected_game = None
 
-# --- ГЛАВНАЯ ---
+# ---------------------------------------------------------------------------
+# ГЛАВНАЯ
+# ---------------------------------------------------------------------------
+
 if menu == "Главная":
-    st.title("Игровой Компаньон")
-    st.write("Выберите раздел в меню слева или нажмите на карточку ниже.")
-    st.write("---")
-    
-    col1, col2, col3 = st.columns(3)
-    with col1:
-        st.markdown("### 🏔️ Вечная зима")
-        st.write("Трекер ресурсов и фаз.")
-        if st.button("Открыть", key="btn_ew"): 
-            st.session_state.menu_choice = "Вечная зима"
-            st.rerun()
-    with col2:
-        st.markdown("### 🏝️ Робинзон Крузо")
-        st.write("Гид по выживанию.")
-        if st.button("Открыть", key="btn_r"): 
-            st.session_state.menu_choice = "Робинзон Крузо"
-            st.rerun()
-    with col3:
-        st.markdown("### 🎲 Тейбл Тайм")
-        st.write("Мини-игры на вечер.")
-        if st.button("Открыть", key="btn_t"): 
-            st.session_state.menu_choice = "Тейбл Тайм"
-            st.rerun()
+    st.markdown(
+        """
+        <div class="hero">
+            <div class="hero-badge">🎲 Настольные игры · Компаньон</div>
+            <h1 class="hero-title">Игровой <span>Компаньон</span></h1>
+            <p class="hero-sub">Один помощник для всей игровой полки: следи за ресурсами, фазами и раундами,
+            открывай правила любимых мини-игр и не теряй темп вечера.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-# --- ВЕЧНАЯ ЗИМА ---
+    st.markdown(
+        """
+        <div class="section-head">
+            <div>
+                <div class="section-title">Выбери игру</div>
+                <div class="section-sub">Три режима для одной отличной вечеринки</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    home_cols = st.columns(3, gap="medium")
+    for column, game in zip(home_cols, HOME_GAMES):
+        with column:
+            with st.container(key=f"home_card_{game['key']}"):
+                tags = "".join(f"<span>{tag}</span>" for tag in game["tags"])
+                st.markdown(
+                    f"""
+                    <div class="card-icon-wrap">{game['icon']}</div>
+                    <div class="card-title">{game['title']}</div>
+                    <div class="card-desc">{game['desc']}</div>
+                    <div class="card-tags">{tags}</div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                st.button(
+                    "Открыть  →",
+                    key=f"home_open_{game['key']}",
+                    on_click=go_to,
+                    args=(game["menu"],),
+                    width="stretch",
+                )
+
+    st.markdown(
+        """
+        <div class="tip">
+            <span>💡</span>
+            <span>Совет: начни с «Тейбл Тайм», чтобы выбрать серию на вечер, а трекеры открой,
+            когда партия уже на столе.</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+# ---------------------------------------------------------------------------
+# ВЕЧНАЯ ЗИМА
+# ---------------------------------------------------------------------------
+
 elif menu == "Вечная зима":
-    st.title("🏔️ Вечная зима: Палеоиндейцы")
-    
-    if 'ew_round' not in st.session_state: st.session_state.ew_round = 1
-    if 'ew_phase' not in st.session_state: st.session_state.ew_phase = 1
-    
-    st.markdown(f"### 📅 Раунд: {st.session_state.ew_round} | Фаза: {st.session_state.ew_phase}/4")
-    st.progress(st.session_state.ew_phase / 4)
-    
-    if st.button("Следующая фаза ➡️"):
-        if st.session_state.ew_phase < 4:
-            st.session_state.ew_phase += 1
-        else:
-            st.session_state.ew_phase = 1
-            st.session_state.ew_round += 1
-        st.rerun()
+    phase = st.session_state.ew_phase
+    round_no = st.session_state.ew_round
+    phase_icon, phase_title, phase_text = EW_PHASES[phase]
 
-    ew_phases = {
-        1: ("🌲 Размещение рабочих", "Отправьте рабочих на гексы для сбора ресурсов. Стоимость размещения зависит от трека холода."),
-        2: ("🔥 Добыча и действия", "Активируйте эффекты гексов, разожгите костры, постройте здания и принесите подношения."),
-        3: ("🌑 Подготовка к затмению", "Все игроки подсчитывают влияние на треках. Сбросьте рабочих."),
-        4: ("✨ Затмение", "Подсчитайте очки почитания за идолов и подношения. Проверьте условия конца игры.")
-    }
-    st.info(f"**{ew_phases[st.session_state.ew_phase][0]}**\n\n{ew_phases[st.session_state.ew_phase][1]}")
-    
-    st.divider()
-    st.markdown("### 👥 Игроки и ресурсы")
-    
-    num_players = st.number_input("Сколько игроков?", 1, 4, 2)
-    cols = st.columns(num_players)
-    
-    for i, col in enumerate(cols):
-        with col:
-            st.markdown(f"**Игрок {i+1}**")
-            st.selectbox("Племя", ["Тундра", "Леса", "Степь", "Побережье"], key=f"ew_tribe_{i}")
-            st.number_input("🍖 Еда", 0, 50, 5, key=f"ew_food_{i}")
-            st.number_input("🛠️ Орудия", 0, 50, 3, key=f"ew_tools_{i}")
+    page_hero(
+        "🏔️",
+        "Вечная зима",
+        "Палеоиндейцы · ресурсы, фазы и раунды",
+        "Режим племени",
+    )
 
-# --- РОБИНЗОН КРУЗО ---
+    st.markdown(
+        f"""
+        <div class="stat-row">
+            <div class="stat-card">
+                <span class="stat-label">Раунд</span>
+                <span class="stat-value">{round_no}</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Текущая фаза</span>
+                <span class="stat-value">{phase}<small> / 4</small></span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    progress_block(phase, 4, "Прогресс раунда")
+
+    st.markdown(
+        f"""
+        <div class="phase-box">
+            <div class="phase-emoji">{phase_icon}</div>
+            <div>
+                <div class="phase-title">{phase_title}</div>
+                <div class="phase-text">{phase_text}</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.button(
+        "Следующая фаза  →",
+        key="ew_next_phase",
+        on_click=next_ew_phase,
+        type="primary",
+        width="stretch",
+    )
+
+    st.markdown(
+        """
+        <div class="section-title">Игроки и ресурсы</div>
+        <div class="section-sub">Отмечайте запасы каждого племени после фазы добычи</div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    num_players = st.number_input(
+        "Сколько игроков?",
+        min_value=1,
+        max_value=4,
+        value=2,
+        step=1,
+        key="ew_num_players",
+    )
+
+    resources = [
+        ("food", "🍖", "Еда", 5),
+        ("tools", "🛠️", "Орудия", 3),
+        ("labor", "💪", "Труд", 4),
+    ]
+
+    player_columns = st.columns(min(num_players, 2), gap="medium")
+    for player_index in range(num_players):
+        with player_columns[player_index % len(player_columns)]:
+            with st.container(key=f"ew_player_{player_index}"):
+                st.markdown(
+                    f'<div class="player-head"><span class="player-dot"></span>Игрок {player_index + 1}</div>',
+                    unsafe_allow_html=True,
+                )
+                st.selectbox(
+                    "Племя",
+                    TRIBES,
+                    key=f"ew_tribe_{player_index}",
+                )
+
+                resource_columns = st.columns(3, gap="small")
+                for resource_column, (slug, icon, label, default_value) in zip(resource_columns, resources):
+                    with resource_column:
+                        with st.container(key=f"ew_res_{slug}_{player_index}"):
+                            st.markdown(
+                                f'<div class="res-ico">{icon}</div><div class="res-name">{label}</div>',
+                                unsafe_allow_html=True,
+                            )
+                            st.number_input(
+                                label,
+                                min_value=0,
+                                max_value=50,
+                                value=default_value,
+                                key=f"ew_{slug}_{player_index}",
+                                label_visibility="collapsed",
+                            )
+
+# ---------------------------------------------------------------------------
+# РОБИНЗОН КРУЗО
+# ---------------------------------------------------------------------------
+
 elif menu == "Робинзон Крузо":
-    st.title("🏝️ Робинзон Крузо")
-    
-    # Инициализация
-    if 'r_round' not in st.session_state: st.session_state.r_round = 1
-    if 'r_phase' not in st.session_state: st.session_state.r_phase = 1
-    
-    st.markdown(f"### 📅 Раунд: {st.session_state.r_round} | Фаза: {st.session_state.r_phase}/6")
-    st.progress(st.session_state.r_phase / 6)
-    
-    # Кнопка фазы
-    if st.button("Выполнить фазу и перейти к следующей ➡️"):
-        if st.session_state.r_phase < 6:
-            st.session_state.r_phase += 1
-        else:
-            st.session_state.r_phase = 1
-            st.session_state.r_round += 1
-        st.rerun()
+    phase = st.session_state.r_phase
+    round_no = st.session_state.r_round
+    phase_icon, phase_title, phase_text = R_PHASES[phase]
 
-    # Подсказка по текущей фазе
-    r_phases = {
-        1: ("🃏 1. События", "Возьмите верхнюю карту Событий и примените её эффект. Проверьте особые правила сценария."),
-        2: ("🌧️ 2. Погода", "Бросьте кубик погоды. Примените эффект (дождь, шторм и т.д.)."),
-        3: ("🪵 3. Добыча", "Разместите фигурки на клетках добычи. Соберите дерево, еду и меха."),
-        4: ("🛠️ 4. Действия", "Используйте лагерь и выполняйте действия (строительство, исследование, охота)."),
-        5: ("🍖 5. Ночь", "Покормите лагерь. Если не хватит еды — потеряйте здоровье. Проверьте моральный дух."),
-        6: ("☀️ 6. Новый день", "Сбросьте маркеры, передвиньте фигурки обратно в лагерь. Подготовьтесь к новому раунду.")
-    }
-    st.info(f"**{r_phases[st.session_state.r_phase][0]}**\n\n{r_phases[st.session_state.r_phase][1]}")
-    
-    st.divider()
-    
-    st.markdown("### ❤️ Состояние лагеря")
-    col1, col2 = st.columns(2)
-    with col1: 
-        st.session_state.r_health = st.slider("Здоровье", 0, 20, st.session_state.r_health)
-    with col2: 
-        st.session_state.r_morale = st.slider("Мораль", 0, 10, st.session_state.r_morale)
+    page_hero(
+        "🏝️",
+        "Робинзон Крузо",
+        "Выживание на необитаемом острове · шесть фаз дня",
+        "Дневник выжившего",
+    )
 
-# --- ТЕЙБЛ ТАЙМ ---
+    st.markdown(
+        f"""
+        <div class="stat-row">
+            <div class="stat-card">
+                <span class="stat-label">Раунд</span>
+                <span class="stat-value">{round_no}</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Фаза дня</span>
+                <span class="stat-value">{phase}<small> / 6</small></span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    progress_block(phase, 6, "Прогресс фаз")
+
+    st.markdown(
+        f"""
+        <div class="phase-hero">
+            <div class="phase-hero-icon">{phase_icon}</div>
+            <div class="phase-hero-num">Фаза {phase} из 6</div>
+            <div class="phase-hero-title">{phase_title}</div>
+            <p class="phase-hero-text">{phase_text}</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.button(
+        "Выполнить фазу и перейти к следующей  →",
+        key="r_next_phase",
+        on_click=next_r_phase,
+        type="primary",
+        width="stretch",
+    )
+
+    st.markdown(
+        """
+        <div class="section-title">Состояние лагеря</div>
+        <div class="section-sub">Следи за силами команды — от них зависит исход партии</div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    state_columns = st.columns(2, gap="medium")
+
+    with state_columns[0]:
+        with st.container(key="health_card"):
+            st.markdown(
+                """
+                <div class="slider-head">
+                    <div class="slider-ico">❤️</div>
+                    <div>
+                        <div class="slider-name">Здоровье</div>
+                        <div class="slider-hint">0 — критично · 20 — отлично</div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            health_value = st.slider(
+                "Здоровье",
+                min_value=0,
+                max_value=20,
+                value=st.session_state.r_health,
+                label_visibility="collapsed",
+            )
+            st.session_state.r_health = health_value
+            st.markdown(
+                slider_style("health_card", health_value, 20, "#ef476f", "239,71,111"),
+                unsafe_allow_html=True,
+            )
+
+    with state_columns[1]:
+        with st.container(key="morale_card"):
+            st.markdown(
+                """
+                <div class="slider-head">
+                    <div class="slider-ico">🌤️</div>
+                    <div>
+                        <div class="slider-name">Мораль</div>
+                        <div class="slider-hint">0 — паника · 10 — боевой дух</div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            morale_value = st.slider(
+                "Мораль",
+                min_value=0,
+                max_value=10,
+                value=st.session_state.r_morale,
+                label_visibility="collapsed",
+            )
+            st.session_state.r_morale = morale_value
+            st.markdown(
+                slider_style("morale_card", morale_value, 10, "#4cc9f0", "76,201,240"),
+                unsafe_allow_html=True,
+            )
+
+    st.markdown(
+        """
+        <div class="tip">
+            <span>🧭</span>
+            <span>Не забывай про ночь: если еды не хватило, здоровье падает, а низкая мораль
+            усложняет действия всего лагеря.</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+# ---------------------------------------------------------------------------
+# ТЕЙБЛ ТАЙМ
+# ---------------------------------------------------------------------------
+
 elif menu == "Тейбл Тайм":
-    st.title("🎲 Тейбл Тайм")
-    
-    if 'selected_game' not in st.session_state: st.session_state.selected_game = None
-    if 'current_season' not in st.session_state: st.session_state.current_season = "Сезон 1"
-    
-    if st.session_state.selected_game:
-        # Экран правил
-        game = st.session_state.selected_game
-        if st.button("← Назад к списку"):
-            st.session_state.selected_game = None
-            st.rerun()
-            
-        st.title(f"🎲 {game}")
-        st.divider()
-        
-        # База правил
-        RULES = {
-            "Бонжур, мадам!": "Реагируйте на карты: Король - честь, Туз - хлопок, Дама - 'Бонжур', Валет - 'Пардон'. Кто ошибся - забирает карты из центра.",
-            "Сундучки": "Собирайте 4 карты одного достоинства, спрашивая их у других игроков. Побеждает тот, кто соберет больше сундучков.",
-            "Яцзы": "Бросайте 5 кубиков до 3 раз. Записывайте комбинации в таблицу. Побеждает тот, у кого больше очков.",
-            "Крокодил": "Один игрок рисует слово, остальные угадывают. Нельзя писать буквы и цифры.",
-            "Мафия": "Раздайте роли. Ночью мафия убивает, днем все голосуют.",
-            "Импродор": "Ведущий задает сцену. Игроки импровизируют.",
-            "Пароль": "Один игрок объясняет слово, не называя однокоренных. Остальные угадывают.",
-            "Контакт": "Ведущий загадывает слово. Игроки подсказывают ассоциации.",
-            "Лото": "Игроки получают карточки с числами. Ведущий вытягивает бочонки. Кто первым закроет все числа - победил.",
-            "Шляпа": "Игроки объясняют слова, используя разные ограничения (например, только жесты или только синонимы)."
-        }
-        
-        if game in RULES:
-            st.info(RULES[game])
+    selected_game = st.session_state.selected_game
+
+    if selected_game:
+        game_season = next(
+            (season_name for season_name, games in EPISODES.items() if selected_game in games),
+            "Сезон 1",
+        )
+        game_number = EPISODES[game_season].index(selected_game) + 1
+
+        st.button(
+            "← Назад к сериям",
+            key="tt_back",
+            on_click=close_game,
+        )
+
+        page_hero(
+            game_icon(selected_game),
+            selected_game,
+            f"{game_season} · Серия {game_number}",
+            "Правила серии",
+        )
+
+        rules_text = rules_for(selected_game)
+        if rules_text:
+            st.markdown(
+                f"""
+                <div class="rules-box">
+                    <div class="rules-label">📖 Правила</div>
+                    <p class="rules-text">{rules_text}</p>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
         else:
-            st.warning("Правила для этой игры пока не добавлены. Напиши в чат, и мы их внесем!")
-            
+            st.markdown(
+                """
+                <div class="rules-box rules-empty">
+                    <div class="rules-label">📖 Правила</div>
+                    <p class="rules-text">Правила этой серии пока не добавлены — скоро здесь появится
+                    подробный гайд. А пока можно смело импровизировать!</p>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
     else:
-        # Экран списка серий
-        # Сезоны (пока 4)
-        seasons = ["Сезон 1", "Сезон 2", "Сезон 3", "Сезон 4"]
-        selected_season = st.radio("Выберите сезон:", seasons, horizontal=True, index=seasons.index(st.session_state.current_season))
-        st.session_state.current_season = selected_season
-        
-        st.write("---")
-        
-        # База серий по сезонам
-        EPISODES = {
-            "Сезон 1": [
-                "Бонжур, мадам! - Пардон, мсье!", "Шляпа", "Перудо", "Лото", "Пароль", "Верю - Не верю", "Кубики", "Чапаев"
-            ],
-            "Сезон 2": [
-                "Звуковая викторина", "Мемо", "Пуговки", "Король - Говно", "Контакт", "Пальма", "Шагай наадан", "Чёт - Нечёт"
-            ],
-            "Сезон 3": [
-                "Сад магнитов", "Сундучки", "На ощупь", "Нарисуй фильм", "Карточки", "От 1 до 12", "На букву", "Гора камней"
-            ],
-            "Сезон 4": [
-                "Четыре вопроса", "Сто клеток", "Куча мала", "Два слова", "Найди число", "Не крестики, не нолики", "Скачки", "Коалиция"
-            ]
-        }
-        
-        current_episodes = EPISODES.get(selected_season, [])
-        
-        # Вывод списка серий
-        st.markdown(f"### Список серий ({selected_season})")
-        for i, episode in enumerate(current_episodes):
-            col1, col2 = st.columns([3, 1])
-            with col1:
-                st.write(f"**Серия {i+1}:** {episode}")
-            with col2:
-                if st.button("Подробнее", key=f"btn_{selected_season}_{i}"):
-                    st.session_state.selected_game = episode
-                    st.rerun()
+        page_hero(
+            "🎲",
+            "Тейбл Тайм",
+            "Сезоны, серии и правила мини-игр",
+            "Игровой вечер",
+        )
+
+        st.markdown(
+            """
+            <div class="section-title">Сезон</div>
+            <div class="section-sub">Выбери сезон — и переходи к списку серий</div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        seasons = list(EPISODES.keys())
+        season = st.pills(
+            "Сезон",
+            seasons,
+            selection_mode="single",
+            required=True,
+            default=st.session_state.current_season,
+            format_func=lambda item: f"🎬 {item}",
+            key="current_season",
+            label_visibility="collapsed",
+        )
+        if isinstance(season, list):
+            season = season[0] if season else None
+        season = season or st.session_state.current_season
+        season_index = seasons.index(season)
+
+        st.markdown(
+            f"""
+            <div class="section-head">
+                <div>
+                    <div class="section-title">Серии · {season}</div>
+                    <div class="section-sub">{len(EPISODES[season])} игр в сезоне</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        episode_columns = st.columns(2, gap="medium")
+        for episode_index, episode in enumerate(EPISODES[season]):
+            with episode_columns[episode_index % len(episode_columns)]:
+                with st.container(key=f"tt_card_{season_index}_{episode_index}"):
+                    st.markdown(
+                        f"""
+                        <div class="game-card-head">
+                            <div class="game-card-ico">{game_icon(episode)}</div>
+                            <div class="game-card-name">{episode}</div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+                    st.button(
+                        "Подробнее",
+                        key=f"tt_open_{season_index}_{episode_index}",
+                        on_click=open_game,
+                        args=(episode,),
+                        width="stretch",
+                    )
+
+        st.button(
+            "🎲 Случайная серия",
+            key="tt_random_episode",
+            on_click=open_game,
+            args=(random.choice(EPISODES[season]),),
+            width="stretch",
+        )
+
+st.markdown(
+    '<div class="footnote">Игровой Компаньон · всегда под рукой</div>',
+    unsafe_allow_html=True,
+)
+
+
+
+
+
