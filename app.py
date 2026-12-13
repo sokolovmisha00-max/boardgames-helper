@@ -1197,6 +1197,8 @@ st.markdown(
 
 
 
+
+
 # --- МОЯ КОЛЛЕКЦИЯ ---
 if menu == "Моя коллекция":
     st.markdown("### 📚 Моя коллекция настолок")
@@ -1206,12 +1208,9 @@ if menu == "Моя коллекция":
     # Статистика
     st.markdown("#### 📊 Итоги коллекции")
     col1, col2, col3 = st.columns(3)
-    with col1:
-        st.metric("Всего позиций", "46")
-    with col2:
-        st.metric("Потрачено", "38 884 ₽")
-    with col3:
-        st.metric("Текущая стоимость", "93 754 ₽")
+    with col1: st.metric("Всего позиций", "46")
+    with col2: st.metric("Потрачено", "38 884 ₽")
+    with col3: st.metric("Текущая стоимость", "93 754 ₽")
     
     st.success("💰 Чистая экономия: **54 870 ₽**")
     st.write("---")
@@ -1219,22 +1218,16 @@ if menu == "Моя коллекция":
     # Поиск
     search_query = st.text_input("🔍 Поиск по коллекции:", "")
 
-    # База ссылок на правила (для игр, где мы нашли PDF)
-    RULES_LINKS = {
-        "Вечная зима": "https://gaga.ru/game/vechnaya-zima-paleoindejcy/",
-        "Робинзон Крузо": "https://hobbygames.ru/robinzon-kruzo-prikljuchenija-na-tainstvennom-ostrove-vtoraja-redakcija/rules",
-        "Карточный Ужас Аркхема": "https://tesera.ru/game/arkham-horror-the-card-game/files/all/all/",
-        "Запретный остров": "https://gaga.ru/game/forbidden-island/",
-        "Кинфайр: Предания": "https://gaga.ru/game/kinfire-chronicles/",
-        "Unmatched": "https://tesera.ru/game/Unmatched-Battle-of-Legends-Volume-1/files/",
-        "Робин Гуд Бингфут": "https://tesera.ru/game/Unmatched-Battle-of-Legends-Volume-1/files/",
-        "Удивительные приключения": "https://tesera.ru/game/unmatched-adventures-tales-to-amaze/files/",
-        "Шапочка Беовульф": "https://tesera.ru/game/unmatched-little-red-riding-hood-vs-beowulf/files/file",
-        "Бонжур, мадам!": "https://hobbygames.ru/tejbl-tajm-3",
-        "Сундучки": "https://hobbygames.ru/tejbl-tajm-3",
-        "Яцзы": "https://hobbygames.ru/tejbl-tajm-3",
-        "Контакт": "https://hobbygames.ru/tejbl-tajm-3",
-        "Пароль": "https://hobbygames.ru/tejbl-tajm-3",
+    # База КРАТКИХ правил (текстом)
+    QUICK_RULES = {
+        "Вечная зима": "**Цель:** Набрать больше всех очков почитания.\n**Ход:** Размещайте рабочих на гексах для сбора ресурсов, стройте здания, приносите подношения идолам.\n**Конец:** Игра длится 4 раунда, затем подсчёт очков.",
+        "Робинзон Крузо": "**Цель:** Выжить и выполнить цель сценария.\n**Ход:** 6 фаз (События, Погода, Добыча, Действия, Ночь, Новый день).\n**Важно:** Следите за здоровьем и моралью. Не хватит еды — потеряете здоровье.",
+        "Карточный Ужас Аркхема": "**Цель:** Пройти сценарий, не сойдя с ума.\n**Ход:** Исследуйте локации, сражайтесь с монстрами, проходите проверки навыков.\n**Важно:** Колода хаоса решает исход проверок.",
+        "Пандемия": "**Цель:** Вылечить все 4 болезни до того, как вспышки уничтожат мир.\n**Ход:** Перемещайтесь по миру, лечите людей, обменивайтесь картами для создания лекарств.",
+        "Запретный остров": "**Цель:** Собрать 4 сокровища и сбежать с острова, который уходит под воду.\n**Ход:** Перемещайтесь, укрепляйте плитки, собирайте сокровища.\n**Важно:** Остров тонет после каждого хода.",
+        "Манчкин": "**Цель:** Первым достичь 10 уровня.\n**Ход:** Убивайте монстров, собирайте шмотки, предавайте друзей.\n**Важно:** Помощь в бою стоит денег!",
+        "Крокодил": "**Цель:** Угадать как можно больше слов.\n**Ход:** Один игрок рисует слово, остальные угадывают. Нельзя писать буквы и цифры.",
+        "Яцзы": "**Цель:** Набрать больше всех очков за 13 раундов.\n**Ход:** Бросайте 5 кубиков до 3 раз, выбирайте комбинацию для записи в таблицу."
     }
 
     # База коллекции
@@ -1259,35 +1252,34 @@ if menu == "Моя коллекция":
             cols = st.columns(3)
             for i, game in enumerate(filtered_games):
                 with cols[i % 3]:
-                    # Если у игры есть ссылка на правила, показываем кнопку с иконкой 📖
-                    has_rules = any(key in game for key in RULES_LINKS.keys())
-                    btn_label = f"📖 {game}" if has_rules else game
+                    # Проверяем, есть ли краткие правила для этой игры
+                    has_quick_rules = any(key in game for key in QUICK_RULES.keys())
+                    btn_label = f"📖 {game}" if has_quick_rules else game
                     
                     if st.button(btn_label, key=f"coll_{category}_{game}_{i}", use_container_width=True):
-                        # Находим ссылку для этой игры
-                        link = None
-                        for key, url in RULES_LINKS.items():
+                        # Ищем правила
+                        rules_text = None
+                        for key, text in QUICK_RULES.items():
                             if key in game:
-                                link = url
+                                rules_text = text
                                 break
                         
-                        if link:
-                            st.session_state["show_rules_link"] = link
-                            st.session_state["show_rules_game"] = game
+                        if rules_text:
+                            st.session_state["show_quick_rules"] = rules_text
+                            st.session_state["show_quick_rules_title"] = game
                         else:
-                            st.toast(f"Правила для '{game}' пока не добавлены в базу.")
+                            st.toast(f"Краткие правила для '{game}' пока не добавлены.")
             st.write("")
 
-    # Модальное окно с правилами
-    if "show_rules_link" in st.session_state and st.session_state.show_rules_link:
-        @st.dialog(st.session_state.show_rules_game)
+    # Модальное окно с краткими правилами
+    if "show_quick_rules" in st.session_state and st.session_state.show_quick_rules:
+        @st.dialog(st.session_state.show_quick_rules_title)
         def show_rules_modal():
-            st.markdown(f"**Правила для игры:** {st.session_state.show_rules_game}")
-            st.markdown("Нажмите кнопку ниже, чтобы открыть официальные правила (PDF или страницу игры).")
-            st.link_button("📄 Открыть правила", st.session_state.show_rules_link, use_container_width=True)
-            if st.button("Закрыть", use_container_width=True):
-                st.session_state.show_rules_link = None
-                st.session_state.show_rules_game = None
+            st.markdown(st.session_state.show_quick_rules)
+            st.divider()
+            if st.button("Понятно", use_container_width=True):
+                st.session_state.show_quick_rules = None
+                st.session_state.show_quick_rules_title = None
                 st.rerun()
         
         show_rules_modal()
