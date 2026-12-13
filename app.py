@@ -1183,22 +1183,51 @@ st.markdown(
 
 
 
+
+
 # --- МОЯ КОЛЛЕКЦИЯ ---
 if menu == "Моя коллекция":
-    st.title("📚 Моя коллекция настолок")
-    
-    st.markdown("### 📊 Итоги коллекции")
+    st.markdown("### 📚 Моя коллекция настолок")
+    st.markdown("<p style='color: #888; font-size: 14px;'>Личная библиотека: статистика, поиск и категории</p>", unsafe_allow_html=True)
+    st.write("---")
+
+    # Статистика в стиле "Робинзона"
+    st.markdown("#### 📊 Итоги коллекции")
     col1, col2, col3 = st.columns(3)
     with col1:
-        st.metric("Всего позиций", "46")
+        st.markdown("""
+        <div style="background: #151a24; border: 1px solid #222a38; border-radius: 12px; padding: 20px; text-align: center;">
+            <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px;">Всего позиций</div>
+            <div style="font-size: 32px; font-weight: 700; color: #fff;">46</div>
+        </div>
+        """, unsafe_allow_html=True)
     with col2:
-        st.metric("Потрачено", "38 884 ₽")
+        st.markdown("""
+        <div style="background: #151a24; border: 1px solid #222a38; border-radius: 12px; padding: 20px; text-align: center;">
+            <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px;">Потрачено</div>
+            <div style="font-size: 32px; font-weight: 700; color: #fff;">38 884 ₽</div>
+        </div>
+        """, unsafe_allow_html=True)
     with col3:
-        st.metric("Текущая стоимость", "93 754 ₽")
+        st.markdown("""
+        <div style="background: #151a24; border: 1px solid #222a38; border-radius: 12px; padding: 20px; text-align: center;">
+            <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px;">Текущая стоимость</div>
+            <div style="font-size: 32px; font-weight: 700; color: #fff;">93 754 ₽</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("""
+    <div style="background: rgba(46, 204, 113, 0.1); border: 1px solid #2ecc71; border-radius: 8px; padding: 15px; margin-top: 15px; text-align: center; color: #2ecc71; font-weight: 600;">
+        💰 Чистая экономия: 54 870 ₽
+    </div>
+    """, unsafe_allow_html=True)
     
-    st.success("Чистая экономия: **54 870 ₽**")
-    st.divider()
-    
+    st.write("---")
+
+    # Поиск
+    search_query = st.text_input("🔍 Поиск по коллекции:", "")
+
+    # База коллекции
     COLLECTION = {
         "🦸 Unmatched": ["Tom 1", "Робин Гуд Бингфут", "Удивительные приключения", "Удары судьбы", "Шапочка Беовульф", "Дедпул и Брюс Ли", "Tom 3", "Джин и Гудини (подарок)", "Тирекс"],
         "⚔️ Дуэльки": ["Покорение Марса: Экспедиция Арес", "7 Чудес Дуэль (продал за 1700)", "Золотой Век", "Берсерк", "Берсерк: Герои"],
@@ -1212,14 +1241,18 @@ if menu == "Моя коллекция":
         "✨ Хотелки": ["Эволюция (пока нет)"]
     }
     
-    search_query = st.text_input("🔍 Поиск по коллекции:", "")
-    
+    # Вывод категорий
     for category, games in COLLECTION.items():
         filtered_games = [g for g in games if search_query.lower() in g.lower() or search_query == ""]
         if filtered_games:
-            st.markdown(f"### {category}")
+            st.markdown(f"#### {category}")
+            # Выводим в виде красивых плиток
             cols = st.columns(3)
             for i, game in enumerate(filtered_games):
                 with cols[i % 3]:
-                    st.info(game)
-            st.divider()
+                    st.markdown(f"""
+                    <div style="background: #151a24; border: 1px solid #222a38; border-radius: 8px; padding: 12px; margin-bottom: 10px; color: #e0e0e0; font-size: 14px;">
+                        {game}
+                    </div>
+                    """, unsafe_allow_html=True)
+            st.write("")
