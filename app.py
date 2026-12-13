@@ -1195,13 +1195,15 @@ st.markdown(
 
 
 
+
+
 # --- МОЯ КОЛЛЕКЦИЯ ---
 if menu == "Моя коллекция":
     st.markdown("### 📚 Моя коллекция настолок")
     st.markdown("<p style='color: #888; font-size: 14px;'>Личная библиотека: статистика, поиск и категории</p>", unsafe_allow_html=True)
     st.write("---")
 
-    # Статистика (используем st.metric, как в Робинзоне)
+    # Статистика
     st.markdown("#### 📊 Итоги коллекции")
     col1, col2, col3 = st.columns(3)
     with col1:
@@ -1211,13 +1213,25 @@ if menu == "Моя коллекция":
     with col3:
         st.metric("Текущая стоимость", "93 754 ₽")
     
-    # Плашка экономии
     st.success("💰 Чистая экономия: **54 870 ₽**")
-    
     st.write("---")
 
     # Поиск
     search_query = st.text_input("🔍 Поиск по коллекции:", "")
+
+    # База ссылок на правила (для игр, где мы нашли PDF)
+    RULES_LINKS = {
+        "Вечная зима": "https://gaga.ru/game/vechnaya-zima-paleoindejcy/",
+        "Робинзон Крузо": "https://hobbygames.ru/robinzon-kruzo-prikljuchenija-na-tainstvennom-ostrove-vtoraja-redakcija/rules",
+        "Карточный Ужас Аркхема": "https://gaga.ru/game/arkham-horror-card-game/",
+        "Пандемия": "https://ru.wikipedia.org/wiki/Пандемия_(настольная_игра)",
+        "Unmatched": "https://hobbygames.ru/download/rules/Spravochnik_Unmatched.pdf",
+        "Бонжур, мадам!": "https://hobbygames.ru/tejbl-tajm-3",
+        "Сундучки": "https://hobbygames.ru/tejbl-tajm-3",
+        "Яцзы": "https://hobbygames.ru/tejbl-tajm-3",
+        "Контакт": "https://hobbygames.ru/tejbl-tajm-3",
+        "Пароль": "https://hobbygames.ru/tejbl-tajm-3",
+    }
 
     # База коллекции
     COLLECTION = {
@@ -1238,10 +1252,38 @@ if menu == "Моя коллекция":
         filtered_games = [g for g in games if search_query.lower() in g.lower() or search_query == ""]
         if filtered_games:
             st.markdown(f"#### {category}")
-            
-            # Выводим игры в виде кнопок (они уже стилизованы в CSS)
             cols = st.columns(3)
             for i, game in enumerate(filtered_games):
                 with cols[i % 3]:
-                    st.button(game, key=f"coll_{category}_{game}_{i}", use_container_width=True)
+                    # Если у игры есть ссылка на правила, показываем кнопку с иконкой 📖
+                    has_rules = any(key in game for key in RULES_LINKS.keys())
+                    btn_label = f"📖 {game}" if has_rules else game
+                    
+                    if st.button(btn_label, key=f"coll_{category}_{game}_{i}", use_container_width=True):
+                        # Находим ссылку для этой игры
+                        link = None
+                        for key, url in RULES_LINKS.items():
+                            if key in game:
+                                link = url
+                                break
+                        
+                        if link:
+                            st.session_state["show_rules_link"] = link
+                            st.session_state["show_rules_game"] = game
+                        else:
+                            st.toast(f"Правила для '{game}' пока не добавлены в базу.")
             st.write("")
+
+    # Модальное окно с правилами
+    if "show_rules_link" in st.session_state and st.session_state.show_rules_link:
+        @st.dialog(st.session_state.show_rules_game)
+        def show_rules_modal():
+            st.markdown(f"**Правила для игры:** {st.session_state.show_rules_game}")
+            st.markdown("Нажмите кнопку ниже, чтобы открыть официальные правила (PDF или страницу игры).")
+            st.link_button("📄 Открыть правила", st.session_state.show_rules_link, use_container_width=True)
+            if st.button("Закрыть", use_container_width=True):
+                st.session_state.show_rules_link = None
+                st.session_state.show_rules_game = None
+                st.rerun()
+        
+        show_rules_modal()
