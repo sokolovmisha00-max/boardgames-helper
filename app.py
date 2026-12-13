@@ -1199,6 +1199,8 @@ st.markdown(
 
 
 
+
+
 # --- МОЯ КОЛЛЕКЦИЯ ---
 if menu == "Моя коллекция":
     st.markdown("### 📚 Моя коллекция настолок")
@@ -1215,9 +1217,6 @@ if menu == "Моя коллекция":
     st.success("💰 Чистая экономия: **54 870 ₽**")
     st.write("---")
 
-    # Поиск
-    search_query = st.text_input("🔍 Поиск по коллекции:", "")
-
     # База КРАТКИХ правил (текстом)
     QUICK_RULES = {
         "Вечная зима": "**Цель:** Набрать больше всех очков почитания.\n**Ход:** Размещайте рабочих на гексах для сбора ресурсов, стройте здания, приносите подношения идолам.\n**Конец:** Игра длится 4 раунда, затем подсчёт очков.",
@@ -1227,7 +1226,11 @@ if menu == "Моя коллекция":
         "Запретный остров": "**Цель:** Собрать 4 сокровища и сбежать с острова, который уходит под воду.\n**Ход:** Перемещайтесь, укрепляйте плитки, собирайте сокровища.\n**Важно:** Остров тонет после каждого хода.",
         "Манчкин": "**Цель:** Первым достичь 10 уровня.\n**Ход:** Убивайте монстров, собирайте шмотки, предавайте друзей.\n**Важно:** Помощь в бою стоит денег!",
         "Крокодил": "**Цель:** Угадать как можно больше слов.\n**Ход:** Один игрок рисует слово, остальные угадывают. Нельзя писать буквы и цифры.",
-        "Яцзы": "**Цель:** Набрать больше всех очков за 13 раундов.\n**Ход:** Бросайте 5 кубиков до 3 раз, выбирайте комбинацию для записи в таблицу."
+        "Яцзы": "**Цель:** Набрать больше всех очков за 13 раундов.\n**Ход:** Бросайте 5 кубиков до 3 раз, выбирайте комбинацию для записи в таблицу.",
+        "Бонжур, мадам!": "**Цель:** Избавиться от всех карт.\n**Ход:** Выкладывайте карты и реагируйте на них (Король - честь, Туз - хлопок, Дама - 'Бонжур', Валет - 'Пардон'). Кто ошибся - забирает карты.",
+        "Сундучки": "**Цель:** Собрать больше всех сундучков (4 карты одного достоинства).\n**Ход:** Спрашивайте карты у других игроков, собирайте сеты.",
+        "Контакт": "**Цель:** Угадать слово ведущего.\n**Ход:** Ведущий загадывает слово, игроки подсказывают ассоциации.",
+        "Пароль": "**Цель:** Угадать слово, которое объясняет игрок.\n**Ход:** Один игрок объясняет слово, не называя однокоренных, остальные угадывают."
     }
 
     # База коллекции
@@ -1243,33 +1246,98 @@ if menu == "Моя коллекция":
         "🎲 Допы": ["Путь в Каркозу", "Картавентура 2 Винланд (подарок)", "Протекторы Кинфайр"],
         "✨ Хотелки": ["Эволюция (пока нет)"]
     }
-    
-    # Вывод категорий
-    for category, games in COLLECTION.items():
-        filtered_games = [g for g in games if search_query.lower() in g.lower() or search_query == ""]
-        if filtered_games:
-            st.markdown(f"#### {category}")
+
+    # Панель фильтров и сортировки
+    col_search, col_sort = st.columns([3, 1])
+    with col_search:
+        search_query = st.text_input("🔍 Поиск по коллекции:", "")
+    with col_sort:
+        sort_option = st.selectbox("Сортировка:", ["По категориям", "По алфавиту", "Только с правилами"])
+
+    st.write("---")
+
+    # Логика сортировки и фильтрации
+    if sort_option == "Только с правилами":
+        # Собираем все игры с правилами в плоский список
+        games_with_rules = []
+        for category, games in COLLECTION.items():
+            for game in games:
+                if any(key in game for key in QUICK_RULES.keys()):
+                    if search_query.lower() in game.lower() or search_query == "":
+                        games_with_rules.append((category, game))
+        
+        if games_with_rules:
+            st.markdown(f"#### 📖 Игры с правилами")
             cols = st.columns(3)
-            for i, game in enumerate(filtered_games):
+            for i, (category, game) in enumerate(games_with_rules):
                 with cols[i % 3]:
-                    # Проверяем, есть ли краткие правила для этой игры
-                    has_quick_rules = any(key in game for key in QUICK_RULES.keys())
-                    btn_label = f"📖 {game}" if has_quick_rules else game
-                    
-                    if st.button(btn_label, key=f"coll_{category}_{game}_{i}", use_container_width=True):
-                        # Ищем правила
+                    if st.button(f"📖 {game}", key=f"rules_{game}_{i}", use_container_width=True):
                         rules_text = None
                         for key, text in QUICK_RULES.items():
                             if key in game:
                                 rules_text = text
                                 break
-                        
                         if rules_text:
                             st.session_state["show_quick_rules"] = rules_text
                             st.session_state["show_quick_rules_title"] = game
+        else:
+            st.info("Игры с правилами не найдены.")
+
+    elif sort_option == "По алфавиту":
+        # Собираем все игры в один список и сортируем
+        all_games = []
+        for category, games in COLLECTION.items():
+            for game in games:
+                if search_query.lower() in game.lower() or search_query == "":
+                    all_games.append(game)
+        
+        all_games.sort()
+        
+        if all_games:
+            st.markdown(f"#### 🔤 Все игры (по алфавиту)")
+            cols = st.columns(3)
+            for i, game in enumerate(all_games):
+                with cols[i % 3]:
+                    has_rules = any(key in game for key in QUICK_RULES.keys())
+                    btn_label = f"📖 {game}" if has_rules else game
+                    
+                    if st.button(btn_label, key=f"alpha_{game}_{i}", use_container_width=True):
+                        if has_rules:
+                            rules_text = None
+                            for key, text in QUICK_RULES.items():
+                                if key in game:
+                                    rules_text = text
+                                    break
+                            st.session_state["show_quick_rules"] = rules_text
+                            st.session_state["show_quick_rules_title"] = game
                         else:
-                            st.toast(f"Краткие правила для '{game}' пока не добавлены.")
-            st.write("")
+                            st.toast(f"Правила для '{game}' пока не добавлены.")
+        else:
+            st.info("Игры не найдены.")
+
+    else: # По категориям
+        for category, games in COLLECTION.items():
+            filtered_games = [g for g in games if search_query.lower() in g.lower() or search_query == ""]
+            if filtered_games:
+                st.markdown(f"#### {category}")
+                cols = st.columns(3)
+                for i, game in enumerate(filtered_games):
+                    with cols[i % 3]:
+                        has_rules = any(key in game for key in QUICK_RULES.keys())
+                        btn_label = f"📖 {game}" if has_rules else game
+                        
+                        if st.button(btn_label, key=f"coll_{category}_{game}_{i}", use_container_width=True):
+                            if has_rules:
+                                rules_text = None
+                                for key, text in QUICK_RULES.items():
+                                    if key in game:
+                                        rules_text = text
+                                        break
+                                st.session_state["show_quick_rules"] = rules_text
+                                st.session_state["show_quick_rules_title"] = game
+                            else:
+                                st.toast(f"Правила для '{game}' пока не добавлены.")
+                st.write("")
 
     # Модальное окно с краткими правилами
     if "show_quick_rules" in st.session_state and st.session_state.show_quick_rules:
