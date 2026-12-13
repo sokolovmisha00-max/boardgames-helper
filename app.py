@@ -1193,43 +1193,26 @@ st.markdown(
 
 
 
+
+
 # --- МОЯ КОЛЛЕКЦИЯ ---
 if menu == "Моя коллекция":
-    # Заголовок
     st.markdown("### 📚 Моя коллекция настолок")
     st.markdown("<p style='color: #888; font-size: 14px;'>Личная библиотека: статистика, поиск и категории</p>", unsafe_allow_html=True)
     st.write("---")
 
-    # Статистика
+    # Статистика (используем st.metric, как в Робинзоне)
     st.markdown("#### 📊 Итоги коллекции")
     col1, col2, col3 = st.columns(3)
     with col1:
-        st.markdown("""
-        <div style="background: #151a24; border: 1px solid #222a38; border-radius: 12px; padding: 20px; text-align: center;">
-            <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px;">Всего позиций</div>
-            <div style="font-size: 36px; font-weight: 800; color: #fff; margin-top: 5px;">46</div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.metric("Всего позиций", "46")
     with col2:
-        st.markdown("""
-        <div style="background: #151a24; border: 1px solid #222a38; border-radius: 12px; padding: 20px; text-align: center;">
-            <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px;">Потрачено</div>
-            <div style="font-size: 36px; font-weight: 800; color: #fff; margin-top: 5px;">38 884 ₽</div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.metric("Потрачено", "38 884 ₽")
     with col3:
-        st.markdown("""
-        <div style="background: #151a24; border: 1px solid #222a38; border-radius: 12px; padding: 20px; text-align: center;">
-            <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px;">Текущая стоимость</div>
-            <div style="font-size: 36px; font-weight: 800; color: #fff; margin-top: 5px;">93 754 ₽</div>
-        </div>
-        """, unsafe_allow_html=True)
-
-    st.markdown("""
-    <div style="background: rgba(46, 204, 113, 0.1); border: 1px solid #2ecc71; border-radius: 8px; padding: 15px; margin-top: 15px; text-align: center; color: #2ecc71; font-weight: 600; font-size: 16px;">
-        💰 Чистая экономия: 54 870 ₽
-    </div>
-    """, unsafe_allow_html=True)
+        st.metric("Текущая стоимость", "93 754 ₽")
+    
+    # Плашка экономии
+    st.success("💰 Чистая экономия: **54 870 ₽**")
     
     st.write("---")
 
@@ -1255,12 +1238,10 @@ if menu == "Моя коллекция":
         filtered_games = [g for g in games if search_query.lower() in g.lower() or search_query == ""]
         if filtered_games:
             st.markdown(f"#### {category}")
+            
+            # Выводим игры в виде кнопок (они уже стилизованы в CSS)
             cols = st.columns(3)
             for i, game in enumerate(filtered_games):
                 with cols[i % 3]:
-                    st.markdown(f"""
-                    <div style="background: #151a24; border: 1px solid #222a38; border-radius: 8px; padding: 12px 15px; margin-bottom: 10px; color: #e0e0e0; font-size: 14px; transition: 0.3s; cursor: default;">
-                        {game}
-                    </div>
-                    """, unsafe_allow_html=True)
+                    st.button(game, key=f"coll_{category}_{game}_{i}", use_container_width=True)
             st.write("")
