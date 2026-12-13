@@ -813,6 +813,12 @@ if menu == "Главная":
 # ВЕЧНАЯ ЗИМА
 # ---------------------------------------------------------------------------
 
+
+    st.write("---")
+    st.markdown("### 🎲 Хочешь сыграть в детектива?")
+    st.markdown("Попробуй нашу социальную игру **«Зачарованные»** — скрытые роли, QR-коды и расследования.")
+    st.link_button("🕵️ Открыть Зачарованных", "https://hantise-test.streamlit.app/", use_container_width=True)
+
 elif menu == "Вечная зима":
     phase = st.session_state.ew_phase
     round_no = st.session_state.ew_round
