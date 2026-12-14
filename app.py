@@ -823,9 +823,15 @@ if menu == "Главная":
 # ---------------------------------------------------------------------------
 
 
-    st.write("---")
-    st.markdown("### 🎲 Хочешь сыграть в детектива?")
-    st.markdown("Попробуй нашу социальную игру **«Зачарованные»** — скрытые роли, QR-коды и расследования.")
+    st.markdown(
+        """
+        <div class="note-card" style="margin-top:18px;">
+            <div class="note-title">🎲 Хочешь сыграть в детектива?</div>
+            <div class="note-text">Попробуй нашу социальную игру <b>«Зачарованные»</b> — скрытые роли, QR-коды и расследования.</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
     st.link_button("🕵️ Открыть Зачарованных", "https://hantise-test.streamlit.app/", use_container_width=True)
 
 elif menu == "Вечная зима":
@@ -1216,19 +1222,35 @@ st.markdown(
 
 # --- МОЯ КОЛЛЕКЦИЯ ---
 if menu == "Моя коллекция":
-    st.markdown("### 📚 Моя коллекция настолок")
-    st.markdown("<p style='color: #888; font-size: 14px;'>Личная библиотека: статистика, поиск и категории</p>", unsafe_allow_html=True)
-    st.write("---")
+    page_hero("📚", "Моя коллекция", "Личная библиотека: статистика, поиск и категории", "Коллекция")
 
     # Статистика
-    st.markdown("#### 📊 Итоги коллекции")
-    col1, col2, col3 = st.columns(3)
-    with col1: st.metric("Всего позиций", "46")
-    with col2: st.metric("Потрачено", "38 884 ₽")
-    with col3: st.metric("Текущая стоимость", "93 754 ₽")
-    
-    st.success("💰 Чистая экономия: **54 870 ₽**")
-    st.write("---")
+    st.markdown(
+        """
+        <div class="section-head">
+            <div>
+                <div class="section-title">Итоги коллекции</div>
+                <div class="section-sub">Краткая сводка по библиотеке</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        """
+        <div class="stat-grid" style="margin-bottom:10px;">
+            <div class="stat-card"><div class="stat-value">46</div><div class="stat-label">Всего позиций</div></div>
+            <div class="stat-card"><div class="stat-value">38 884 ₽</div><div class="stat-label">Потрачено</div></div>
+            <div class="stat-card"><div class="stat-value">93 754 ₽</div><div class="stat-label">Текущая стоимость</div></div>
+        </div>
+        <div class="note-card" style="margin-top:0;">
+            <div class="note-title">Чистая экономия</div>
+            <div class="note-text"><span style="color:#8ff0a8; font-weight:800; font-size:20px;">54 870 ₽</span></div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.write("")
 
     # База КРАТКИХ правил
     QUICK_RULES = {
@@ -1279,17 +1301,27 @@ if menu == "Моя коллекция":
                         games_with_rules.append(game)
         
         if games_with_rules:
-            st.markdown(f"#### 📖 Игры с правилами")
-            cols = st.columns(3)
-            for i, game in enumerate(games_with_rules):
-                with cols[i % 3]:
-                    st.markdown(f"""
-                    <div style="background: #151a24; border: 1px solid #2a2e38; border-radius: 10px; padding: 15px; margin-bottom: 10px;">
-                        <div style="font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 5px;">{game}</div>
-                        <div style="font-size: 12px; color: #2ecc71;">📖 Правила есть</div>
+            st.markdown(
+                """
+                <div class="section-head">
+                    <div>
+                        <div class="section-title">Игры с правилами</div>
+                        <div class="section-sub">Можно открыть краткие правила</div>
                     </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            for i, game in enumerate(games_with_rules):
+                with st.container(key=f"coll_rules_card_{game}_{i}"):
+                    st.markdown(f"""
+                    <div class="game-card-head">
+                        <div class="game-card-ico">📖</div>
+                        <div class="game-card-name">{game}</div>
+                    </div>
+                    <div class="game-card-meta" style="margin-bottom:8px;">Правила доступны</div>
                     """, unsafe_allow_html=True)
-                    if st.button("📖 Открыть правила", key=f"rules_{game}_{i}", use_container_width=True):
+                    if st.button("Открыть правила", key=f"rules_{game}_{i}", use_container_width=True):
                         rules_text = None
                         for key, text in QUICK_RULES.items():
                             if key in game:
@@ -1312,15 +1344,15 @@ if menu == "Моя коллекция":
         
         if all_games:
             st.markdown(f"#### 🔤 Все игры (по алфавиту)")
-            cols = st.columns(3)
             for i, game in enumerate(all_games):
-                with cols[i % 3]:
-                    has_rules = any(key in game for key in QUICK_RULES.keys())
+                has_rules = any(key in game for key in QUICK_RULES.keys())
+                with st.container(key=f"coll_alpha_card_{i}"):
                     st.markdown(f"""
-                    <div style="background: #151a24; border: 1px solid #2a2e38; border-radius: 10px; padding: 15px; margin-bottom: 10px;">
-                        <div style="font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 5px;">{game}</div>
-                        <div style="font-size: 12px; color: {'#2ecc71' if has_rules else '#888'};">{'📖 Правила есть' if has_rules else 'Без правил'}</div>
+                    <div class="game-card-head">
+                        <div class="game-card-ico">🎲</div>
+                        <div class="game-card-name">{game}</div>
                     </div>
+                    <div class="game-card-meta" style="margin-bottom:8px;">{'Правила доступны' if has_rules else 'Без правил'}</div>
                     """, unsafe_allow_html=True)
                     if st.button("Подробнее", key=f"alpha_{game}_{i}", use_container_width=True):
                         if has_rules:
@@ -1340,16 +1372,26 @@ if menu == "Моя коллекция":
         for category, games in COLLECTION.items():
             filtered_games = [g for g in games if search_query.lower() in g.lower() or search_query == ""]
             if filtered_games:
-                st.markdown(f"#### {category}")
-                cols = st.columns(3)
-                for i, game in enumerate(filtered_games):
-                    with cols[i % 3]:
-                        has_rules = any(key in game for key in QUICK_RULES.keys())
-                        st.markdown(f"""
-                        <div style="background: #151a24; border: 1px solid #2a2e38; border-radius: 10px; padding: 15px; margin-bottom: 10px;">
-                            <div style="font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 5px;">{game}</div>
-                            <div style="font-size: 12px; color: {'#2ecc71' if has_rules else '#888'};">{'📖 Правила есть' if has_rules else 'Без правил'}</div>
+                st.markdown(
+                    f"""
+                    <div class="section-head">
+                        <div>
+                            <div class="section-title">{category}</div>
+                            <div class="section-sub">{len(filtered_games)} игр</div>
                         </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                for i, game in enumerate(filtered_games):
+                    has_rules = any(key in game for key in QUICK_RULES.keys())
+                    with st.container(key=f"coll_cat_{category}_{i}"):
+                        st.markdown(f"""
+                        <div class="game-card-head">
+                            <div class="game-card-ico">🎲</div>
+                            <div class="game-card-name">{game}</div>
+                        </div>
+                        <div class="game-card-meta" style="margin-bottom:8px;">{'Правила доступны' if has_rules else 'Без правил'}</div>
                         """, unsafe_allow_html=True)
                         if st.button("Подробнее", key=f"coll_{category}_{game}_{i}", use_container_width=True):
                             if has_rules:
@@ -1388,32 +1430,46 @@ if menu == "Моя коллекция":
 
 # --- ГЕРОИ ---
 if menu == "Герои":
-    st.markdown("### 🗺️ Герои: Цифровая настолка")
-    st.markdown("<p style='color: #888; font-size: 14px;'>Стратегия, карта и экономика</p>", unsafe_allow_html=True)
-    st.write("---")
-    
-    # Красивая карточка с описанием
-    st.markdown("""
-    <div style="background: #151a24; border: 1px solid #2a2e38; border-radius: 16px; padding: 30px; text-align: center; margin-bottom: 20px;">
-        <div style="font-size: 60px; margin-bottom: 15px;">⚔️</div>
-        <h3 style="color: #fff; margin-bottom: 10px;">Добро пожаловать в Героев!</h3>
-        <p style="color: #aaa; font-size: 16px; max-width: 600px; margin: 0 auto;">
-            Исследуйте карту, сражайтесь с монстрами, собирайте ресурсы и развивайте свои фракции. 
-            Полноценная игра уже доступна по кнопке ниже.
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
-    
-    # Кнопка перехода в игру
-    st.link_button(
-        "🚀 Открыть игру «Герои»", 
-        "https://heroes-game-ipfnjx2x6z8gxg3v8wbpzf.streamlit.app/", 
-        use_container_width=True
+    page_hero("🗺️", "Герои", "Цифровая настолка: стратегия, карта и экономика", "Приключение")
+
+    st.markdown(
+        """
+        <div class="note-card" style="margin-bottom:14px; text-align:center;">
+            <div style="font-size:56px; line-height:1; margin-bottom:12px;">⚔️</div>
+            <div class="note-title" style="font-size:24px; margin-bottom:8px;">Добро пожаловать в Героев!</div>
+            <div class="note-text" style="max-width:640px; margin:0 auto;">
+                Исследуйте карту, сражайтесь с монстрами, собирайте ресурсы и развивайте свои фракции.
+                Полноценная игра уже доступна по кнопке ниже.
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
-    
-    st.write("---")
-    st.markdown("#### 📊 Ресурсы (превью)")
-    col1, col2, col3 = st.columns(3)
-    with col1: st.metric("Золото", "5")
-    with col2: st.metric("Дерево", "5")
-    with col3: st.metric("Железо", "5")
+
+    st.link_button(
+        "🚀 Открыть игру «Герои»",
+        "https://heroes-game-ipfnjx2x6z8gxg3v8wbpzf.streamlit.app/",
+        use_container_width=True,
+    )
+
+    st.markdown(
+        """
+        <div class="section-head" style="margin-top:18px;">
+            <div>
+                <div class="section-title">Ресурсы (превью)</div>
+                <div class="section-sub">Стартовые значения</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        """
+        <div class="stat-grid">
+            <div class="stat-card"><div class="stat-value">5</div><div class="stat-label">Золото</div></div>
+            <div class="stat-card"><div class="stat-value">5</div><div class="stat-label">Дерево</div></div>
+            <div class="stat-card"><div class="stat-value">5</div><div class="stat-label">Железо</div></div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
