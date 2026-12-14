@@ -656,6 +656,24 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
     background: linear-gradient(160deg, rgba(var(--accent-rgb), .09), rgba(255,255,255,.012));
 }
 [class*="st-key-tt_card_"] [data-testid="stVerticalBlock"] { gap: .45rem; }
+.game-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.34); }
+.game-card {
+    display: block;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 18px;
+    padding: .9rem 1rem;
+    color: inherit;
+    text-decoration: none;
+    transition: transform .25s ease, box-shadow .25s ease;
+    margin-bottom: .7rem;
+    box-sizing: border-box;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.28);
+}
 .game-card-head { display: flex; align-items: center; gap: .7rem; min-height: 42px; }
 .game-card-ico {
     width: 42px; height: 42px; flex: 0 0 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
