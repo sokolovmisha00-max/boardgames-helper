@@ -365,11 +365,17 @@ header, header[data-testid="stHeader"] { display: none !important; height: 0 !im
 .stApp {
     color: var(--text);
     background:
-        radial-gradient(1100px 620px at 8% -8%, rgba(var(--accent-rgb), .20), transparent 62%),
-        radial-gradient(900px 520px at 105% 4%, rgba(var(--accent-rgb), .10), transparent 58%),
-        radial-gradient(800px 520px at 50% 112%, rgba(var(--accent-rgb), .07), transparent 60%),
-        linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 48%, #07090e 100%);
-    background-attachment: fixed;
+        radial-gradient(1100px 620px at 8% -8%, rgba(var(--accent-rgb), .14), transparent 62%),
+        radial-gradient(900px 520px at 105% 4%, rgba(80, 60, 140, .10), transparent 58%),
+        radial-gradient(800px 520px at 50% 112%, rgba(var(--accent-rgb), .10), transparent 68%),
+        linear-gradient(120deg, #090d14 0%, #141228 40%, #0c1020 70%, #080b11 100%);
+    background-size: 140% 140%, 140% 140%, 140% 140%, 220% 220%;
+    animation: appGradientShift 22s ease-in-out infinite;
+}
+@keyframes appGradientShift {
+    0% { background-position: 0% 0%, 100% 0%, 50% 100%, 0% 50%; }
+    50% { background-position: 20% 10%, 80% 10%, 40% 90%, 100% 50%; }
+    100% { background-position: 0% 0%, 100% 0%, 50% 100%, 0% 50%; }
 }
 
 .block-container {
@@ -505,9 +511,15 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
 .section-head .section-title { margin: 0; }
 
 .stat-row { display: flex; gap: .7rem; flex-wrap: wrap; margin: .2rem 0 .9rem; }
+.stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.34); }
 .stat-card {
     flex: 1 1 140px; position: relative; overflow: hidden; border-radius: 16px; padding: .8rem 1rem;
-    background: linear-gradient(150deg, rgba(255,255,255,.055), rgba(255,255,255,.015)); border: 1px solid var(--line);
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.10);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.28);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 .stat-card::after {
     content: ""; position: absolute; right: -30px; bottom: -40px; width: 100px; height: 100px;
