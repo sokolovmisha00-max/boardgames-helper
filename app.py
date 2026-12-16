@@ -1,4 +1,7 @@
+import json
 import random
+from datetime import date, datetime
+from pathlib import Path
 
 import streamlit as st
 
@@ -13,13 +16,14 @@ st.set_page_config(
 # ДАННЫЕ ПРИЛОЖЕНИЯ
 # ---------------------------------------------------------------------------
 
-MENU = ["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм", "Моя коллекция", "Герои"]
+MENU = ["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм", "Журнал партий", "Моя коллекция", "Герои"]
 
 NAV_ICONS = {
     "Главная": "🏠",
     "Вечная зима": "🏔️",
     "Робинзон Крузо": "🏝️",
     "Тейбл Тайм": "🎲",
+    "Журнал партий": "📅",
     "Моя коллекция": "📚",
     "Герои": "🗺️"
 }
@@ -57,7 +61,14 @@ THEMES = {
         "bg": "#100d06",
         "bg_top": "#171106",
     },
-
+    "Журнал партий": {
+        "accent": "#2ec4b6",
+        "accent2": "#7ee8d8",
+        "rgb": "46,196,182",
+        "on_accent": "#041412",
+        "bg": "#091311",
+        "bg_top": "#0d1a18",
+    },
     "Моя коллекция": {
         "accent": "#ffb703",
         "accent2": "#ffd166",
@@ -73,7 +84,8 @@ THEMES = {
         "on_accent": "#ffffff",
         "bg": "#0b0e14",
         "bg_top": "#0d1018",
-    },}
+    },
+}
 
 HOME_GAMES = [
     {
@@ -190,6 +202,60 @@ GAME_ICONS = {
 }
 
 FALLBACK_ICONS = ["🎯", "🃏", "🎲", "🧩", "🏆", "🕹️"]
+
+# База коллекции (используется во вкладках "Моя коллекция" и "Журнал партий")
+# База коллекции
+COLLECTION = {
+    "🦸 Unmatched": ["Tom 1", "Робин Гуд Бингфут", "Удивительные приключения", "Удары судьбы", "Шапочка Беовульф", "Дедпул и Брюс Ли", "Tom 3", "Джин и Гудини (подарок)", "Тирекс"],
+    "⚔️ Дуэльки": ["Покорение Марса: Экспедиция Арес", "7 Чудес Дуэль (продал за 1700)", "Золотой Век", "Берсерк", "Берсерк: Герои"],
+    "🎭 Пати / Вечеринки": ["Манипуляции (подарок)", "Крокодил (подарок)", "ТимТоп", "Остров сокровищ (ПНП)"],
+    "🌍 Кооперативные": ["Карточный Ужас Аркхема", "Запретный остров", "Кинфайр: Предания", "Пандемия", "Крутое пике", "Робинзон Крузо"],
+    "🏛️ Абстракты": ["Добро пожаловать на Луну", "Акрополис (продал за 1400)", "Тайники", "Бумажные кварталы"],
+    "🌌 Евро": ["Покорение Марса: Экспедиция Арес", "Вечная зима"],
+    "🃏 Соло": ["Картавентура", "Исторический детектив", "Ещё 1 без названия"],
+    "⚔️ Побиться": ["Звёздные империи: Фронтир", "Нуар. Майор Гром", "Манчкин Русский (подарок)", "За бортом", "Кольт Экспресс"],
+    "🎲 Допы": ["Путь в Каркозу", "Картавентура 2 Винланд (подарок)", "Протекторы Кинфайр"],
+    "✨ Хотелки": ["Эволюция (пока нет)"]
+}
+
+COLLECTION_GAMES = sorted({g for games in COLLECTION.values() for g in games})
+
+
+JOURNAL_FILE = Path(__file__).resolve().parent / "games_journal.json"
+
+
+def load_journal() -> list[dict]:
+    """Загружает журнал партий из JSON-файла в папке проекта."""
+    if "game_journal" not in st.session_state:
+        entries: list[dict] = []
+        try:
+            if JOURNAL_FILE.exists():
+                data = json.loads(JOURNAL_FILE.read_text(encoding="utf-8"))
+                if isinstance(data, list):
+                    entries = [item for item in data if isinstance(item, dict)]
+        except (OSError, ValueError):
+            entries = []
+        st.session_state.game_journal = entries
+    return st.session_state.game_journal
+
+
+def save_journal(entries: list[dict]) -> None:
+    """Сохраняет журнал и в session_state, и в JSON-файл."""
+    st.session_state.game_journal = entries
+    try:
+        JOURNAL_FILE.write_text(
+            json.dumps(entries, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+    except OSError:
+        st.warning("Не удалось записать журнал в файл — данные сохранены только в этой сессии.")
+
+
+def games_journal_options() -> list[str]:
+    base = list(COLLECTION_GAMES)
+    custom = [str(e.get("game", "")).strip() for e in load_journal()]
+    custom = [g for g in custom if g and g not in base]
+    options = base + sorted(set(custom))
+    return options + ["Другая игра (ввести вручную)"]
 
 # ---------------------------------------------------------------------------
 # СОСТОЯНИЕ СЕССИИ
@@ -700,6 +766,19 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
 }
 .footnote { text-align: center; color: #596174; font-size: .65rem; letter-spacing: .12em; text-transform: uppercase; margin-top: 2rem; }
 
+.journal-entry {
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+}
+.journal-entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.journal-entry-game { color: var(--text); font-weight: 800; font-size: 1.05rem; }
+.journal-entry-date { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+.journal-entry-meta { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: .82rem; margin-top: 6px; }
+.journal-entry-notes { color: var(--text); opacity: .82; font-size: .86rem; margin-top: 8px; white-space: pre-wrap; }
+
 @media (max-width: 640px) {
     .block-container { padding-left: .85rem !important; padding-right: .85rem !important; padding-top: .8rem !important; }
     [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; }
@@ -848,11 +927,6 @@ if menu == "Главная":
         unsafe_allow_html=True,
     )
 
-# ---------------------------------------------------------------------------
-# ВЕЧНАЯ ЗИМА
-# ---------------------------------------------------------------------------
-
-
     st.markdown(
         """
         <div class="note-card" style="margin-top:18px;">
@@ -863,6 +937,10 @@ if menu == "Главная":
         unsafe_allow_html=True,
     )
     st.link_button("🕵️ Открыть Зачарованных", "https://hantise-test.streamlit.app/", use_container_width=True)
+
+# ---------------------------------------------------------------------------
+# ВЕЧНАЯ ЗИМА
+# ---------------------------------------------------------------------------
 
 elif menu == "Вечная зима":
     phase = st.session_state.ew_phase
@@ -1221,34 +1299,153 @@ elif menu == "Тейбл Тайм":
             width="stretch",
         )
 
-st.markdown(
-    '<div class="footnote">Игровой Компаньон · всегда под рукой</div>',
-    unsafe_allow_html=True,
-)
+# ---------------------------------------------------------------------------
+# ЖУРНАЛ ПАРТИЙ
+# ---------------------------------------------------------------------------
 
+elif menu == "Журнал партий":
+    page_hero(
+        "📅",
+        "Журнал партий",
+        "Записывай сыгранные партии, победителей и заметки — чтобы не потерять историю вечеров",
+        "История игр",
+    )
 
+    entries = load_journal()
 
+    # Статистика
+    total_games = len(entries)
+    if entries:
+        from collections import Counter
 
+        game_counts = Counter(str(e.get("game", "")).strip() for e in entries if str(e.get("game", "")).strip())
+        winner_counts = Counter(str(e.get("winner", "")).strip() for e in entries if str(e.get("winner", "")).strip())
+        most_game, most_game_n = game_counts.most_common(1)[0] if game_counts else ("—", 0)
+        most_winner, most_winner_n = winner_counts.most_common(1)[0] if winner_counts else ("—", 0)
+        win_game_counts = Counter(
+            f"{str(e.get('game', '')).strip()} — {str(e.get('winner', '')).strip()}"
+            for e in entries
+            if str(e.get("game", "")).strip() and str(e.get("winner", "")).strip()
+        )
+        most_win_game, most_win_game_n = win_game_counts.most_common(1)[0] if win_game_counts else ("—", 0)
+    else:
+        most_game, most_game_n = "—", 0
+        most_winner, most_winner_n = "—", 0
+        most_win_game, most_win_game_n = "—", 0
 
+    st.markdown(
+        f"""
+        <div class="stat-grid" style="margin-bottom:16px;">
+            <div class="stat-card"><div class="stat-value">{total_games}</div><div class="stat-label">Всего партий</div></div>
+            <div class="stat-card"><div class="stat-value" style="font-size:1rem; line-height:1.25;">{most_game}</div><div class="stat-label">Самая частая игра · {most_game_n}</div></div>
+            <div class="stat-card"><div class="stat-value" style="font-size:1rem; line-height:1.25;">{most_winner}</div><div class="stat-label">Частый победитель · {most_winner_n}</div></div>
+            <div class="stat-card"><div class="stat-value" style="font-size:1rem; line-height:1.25;">{most_win_game}</div><div class="stat-label">Частая игра-победитель · {most_win_game_n}</div></div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
+    st.markdown(
+        """
+        <div class="section-head">
+            <div>
+                <div class="section-title">Добавить партию</div>
+                <div class="section-sub">Игру можно выбрать из коллекции или ввести свою</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
+    with st.container(key="journal_add"):
+        c_date, c_players = st.columns([1, 1])
+        with c_date:
+            play_date = st.date_input("Дата партии", value=date.today(), key="journal_date")
+        with c_players:
+            players_count = st.number_input("Количество игроков", min_value=1, max_value=30, value=4, step=1, key="journal_players")
 
+        options = games_journal_options()
+        game_choice = st.selectbox("Игра", options=options, key="journal_game_select")
+        if game_choice == "Другая игра (ввести вручную)":
+            game_name = st.text_input("Название игры", placeholder="Например, свою игру", key="journal_game_manual")
+        else:
+            game_name = game_choice
 
+        c_winner, c_team = st.columns([2, 1])
+        with c_winner:
+            winner_mode = st.radio(
+                "Победитель",
+                ["Игрок", "Команда"],
+                horizontal=True,
+                key="journal_winner_mode",
+            )
+        with c_team:
+            team_name = st.text_input("Название команды", placeholder="Команда", key="journal_team") if winner_mode == "Команда" else ""
 
+        if winner_mode == "Игрок":
+            winner_name = st.text_input("Имя победителя", placeholder="Например, Миша", key="journal_winner")
+        else:
+            winner_name = f"Команда: {team_name.strip()}" if team_name.strip() else "Команда"
 
+        notes = st.text_area("Заметки о партии", placeholder="Счёт, запомнившиеся моменты, события…", key="journal_notes", height=90)
 
+        if st.button("➕ Добавить в журнал", type="primary", width="stretch", key="journal_add_btn"):
+            clean_game = str(game_name).strip() if game_name else ""
+            if not clean_game or clean_game == "Другая игра (ввести вручную)":
+                st.warning("Укажите название игры.")
+            else:
+                entry = {
+                    "id": datetime.now().strftime("%Y%m%d%H%M%S%f"),
+                    "date": play_date.isoformat(),
+                    "game": clean_game,
+                    "players": int(players_count),
+                    "winner": str(winner_name).strip() or "Не записан",
+                    "notes": str(notes).strip(),
+                    "created_at": datetime.now().isoformat(timespec="seconds"),
+                }
+                updated = [entry] + [e for e in entries if str(e.get("id", "")) != entry["id"]]
+                save_journal(updated)
+                st.toast(f"Партия «{clean_game}» добавлена")
+                st.rerun()
 
+    st.markdown(
+        """
+        <div class="section-head" style="margin-top:20px;">
+            <div>
+                <div class="section-title">История партий</div>
+                <div class="section-sub">Последние записи сверху</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-
-
-
-
-
-
-
-
-
-
+    if not entries:
+        st.info("Пока нет записей. Добавьте первую партию выше.")
+    else:
+        for idx, entry in enumerate(entries):
+            entry_id = str(entry.get("id", idx))
+            with st.container(key=f"journal_entry_{idx}"):
+                st.markdown(
+                    f"""
+                    <div class="journal-entry">
+                        <div class="journal-entry-head">
+                            <span class="journal-entry-game">{entry.get("game", "Игра")}</span>
+                            <span class="journal-entry-date">{entry.get("date", "")}</span>
+                        </div>
+                        <div class="journal-entry-meta">
+                            <span>👥 {entry.get("players", "—")} игроков</span>
+                            <span>🏆 {entry.get("winner", "—")}</span>
+                        </div>
+                        <div class="journal-entry-notes">{entry.get("notes", "") or "Без заметок"}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                if st.button("🗑 Удалить", key=f"journal_del_{idx}", use_container_width=True):
+                    save_journal([e for e in entries if str(e.get("id", "")) != entry_id])
+                    st.toast("Запись удалена")
+                    st.rerun()
 
 # --- МОЯ КОЛЛЕКЦИЯ ---
 if menu == "Моя коллекция":
@@ -1298,19 +1495,7 @@ if menu == "Моя коллекция":
         "Пароль": "**Цель:** Угадать слово, которое объясняет игрок.\n**Ход:** Один игрок объясняет слово, не называя однокоренных."
     }
 
-    # База коллекции
-    COLLECTION = {
-        "🦸 Unmatched": ["Tom 1", "Робин Гуд Бингфут", "Удивительные приключения", "Удары судьбы", "Шапочка Беовульф", "Дедпул и Брюс Ли", "Tom 3", "Джин и Гудини (подарок)", "Тирекс"],
-        "⚔️ Дуэльки": ["Покорение Марса: Экспедиция Арес", "7 Чудес Дуэль (продал за 1700)", "Золотой Век", "Берсерк", "Берсерк: Герои"],
-        "🎭 Пати / Вечеринки": ["Манипуляции (подарок)", "Крокодил (подарок)", "ТимТоп", "Остров сокровищ (ПНП)"],
-        "🌍 Кооперативные": ["Карточный Ужас Аркхема", "Запретный остров", "Кинфайр: Предания", "Пандемия", "Крутое пике", "Робинзон Крузо"],
-        "🏛️ Абстракты": ["Добро пожаловать на Луну", "Акрополис (продал за 1400)", "Тайники", "Бумажные кварталы"],
-        "🌌 Евро": ["Покорение Марса: Экспедиция Арес", "Вечная зима"],
-        "🃏 Соло": ["Картавентура", "Исторический детектив", "Ещё 1 без названия"],
-        "⚔️ Побиться": ["Звёздные империи: Фронтир", "Нуар. Майор Гром", "Манчкин Русский (подарок)", "За бортом", "Кольт Экспресс"],
-        "🎲 Допы": ["Путь в Каркозу", "Картавентура 2 Винланд (подарок)", "Протекторы Кинфайр"],
-        "✨ Хотелки": ["Эволюция (пока нет)"]
-    }
+
 
     # Панель фильтров и сортировки
     col_search, col_sort = st.columns([3, 1])
