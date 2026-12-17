@@ -17,7 +17,7 @@ st.set_page_config(
 # ДАННЫЕ ПРИЛОЖЕНИЯ
 # ---------------------------------------------------------------------------
 
-MENU = ["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм", "Журнал партий", "Моя коллекция", "Герои"]
+MENU = ["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм", "Журнал партий", "Профили игроков", "Моя коллекция", "Герои"]
 
 NAV_ICONS = {
     "Главная": "🏠",
@@ -25,6 +25,7 @@ NAV_ICONS = {
     "Робинзон Крузо": "🏝️",
     "Тейбл Тайм": "🎲",
     "Журнал партий": "📅",
+    "Профили игроков": "👥",
     "Моя коллекция": "📚",
     "Герои": "🗺️"
 }
@@ -223,6 +224,8 @@ COLLECTION_GAMES = sorted({g for games in COLLECTION.values() for g in games})
 
 
 JOURNAL_FILE = Path(__file__).resolve().parent / "games_journal.json"
+PLAYERS_FILE = Path(__file__).resolve().parent / "players.json"
+DEFAULT_AVATARS = ["🎲", "🦊", "🐺", "🦉", "🐙", "🐻", "🐼", "🦁", "🐯", "🐸", "🐵", "🦄"]
 
 
 def load_journal() -> list[dict]:
@@ -250,6 +253,89 @@ def save_journal(entries: list[dict]) -> None:
     except OSError:
         st.warning("Не удалось записать журнал в файл — данные сохранены только в этой сессии.")
 
+
+def load_players() -> list[dict]:
+    """Загружает список игроков из отдельного JSON-файла."""
+    if "players_list" not in st.session_state:
+        players: list[dict] = []
+        try:
+            if PLAYERS_FILE.exists():
+                data = json.loads(PLAYERS_FILE.read_text(encoding="utf-8"))
+                if isinstance(data, list):
+                    players = [
+                        {"name": str(p.get("name", "")).strip(), "avatar": str(p.get("avatar", "")).strip() or "🎲"}
+                        for p in data if isinstance(p, dict) and str(p.get("name", "")).strip()
+                    ]
+        except (OSError, ValueError):
+            players = []
+        st.session_state.players_list = players
+    return st.session_state.players_list
+
+
+def save_players(players: list[dict]) -> None:
+    """Сохраняет список игроков в session_state и JSON-файл."""
+    st.session_state.players_list = players
+    try:
+        PLAYERS_FILE.write_text(
+            json.dumps(players, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+    except OSError:
+        st.warning("Не удалось записать список игроков в файл — данные сохранены только в этой сессии.")
+
+
+def player_options(players: list[dict]) -> list[str]:
+    """Варианты игроков для выбора в форме партии."""
+    return [f"{p['avatar']} {p['name']}" for p in players]
+
+
+def avatar_for_player(name: str, players: list[dict]) -> str:
+    """Находит аватар игрока по имени; если его нет — Syllable по названию."""
+    target = str(name).strip()
+    for p in players:
+        if str(p.get("name", "")).strip() == target:
+            return str(p.get("avatar", "")) or "🎲"
+    return "🎲"
+
+
+def achievement_badges(entries: list[dict]) -> list[dict]:
+    """Простые ачивки по журналу партий."""
+    from collections import Counter
+
+    badges: list[dict] = []
+    wins: Counter[str] = Counter()
+    play_counts: Counter[str] = Counter()
+    game_counts: Counter[str] = Counter()
+    for e in entries:
+        winner = str(e.get("winner", "")).strip()
+        if winner and not winner.startswith("Команда:"):
+            wins[winner] += 1
+        game = str(e.get("game", "")).strip()
+        if game:
+            game_counts[game] += 1
+        raw = e.get("participants") or []
+        names = []
+        if isinstance(raw, list):
+            names = [str(n).strip() for n in raw if str(n).strip()]
+        if names:
+            for n in names:
+                play_counts[n] += 1
+        else:
+            for n in [winner] if winner and not winner.startswith("Команда:") else []:
+                play_counts[n] += 1
+    if wins:
+        name, count = wins.most_common(1)[0]
+        if count >= 5:
+            badges.append({"icon": "🏆", "title": "5 побед", "text": f"{name}: {count} побед"})
+        if count >= 10:
+            badges.append({"icon": "👑", "title": "10 побед", "text": f"{name}: {count} побед"})
+    for name, count in play_counts.items():
+        if count >= 10:
+            badges.append({"icon": "🎖️", "title": "10 партий", "text": f"{name}: {count} партий"})
+            break
+    if game_counts:
+        name, count = game_counts.most_common(1)[0]
+        badges.append({"icon": "🎯", "title": "Самая частая игра", "text": f"{name}: {count} партий"})
+    return badges
 
 def games_journal_options() -> list[str]:
     base = list(COLLECTION_GAMES)
@@ -809,6 +895,22 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
     background: rgba(var(--accent-rgb), .07); border: 1px solid rgba(var(--accent-rgb), .28);
     border-radius: 14px; padding: 14px; margin-bottom: 12px;
 }
+.journal-achievements { margin-top: 12px; }
+.journal-achievement-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 0; border-top: 1px solid rgba(255,255,255,.06);
+    color: var(--text); font-size: .85rem;
+}
+.journal-achievement-row:first-of-type { border-top: 0; }
+.journal-achievement-row b { color: var(--accent2); }
+.player-card {
+    background: var(--glass); border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 10px;
+}
+.player-card-head { display: flex; align-items: center; gap: 10px; }
+.player-avatar { font-size: 1.5rem; line-height: 1; }
+.player-name { color: var(--text); font-weight: 800; font-size: 1.05rem; }
+.player-stats { color: var(--muted); font-size: .82rem; margin-top: 6px; }
 
 @media (max-width: 640px) {
     .block-container { padding-left: .85rem !important; padding-right: .85rem !important; padding-top: .8rem !important; }
@@ -1345,6 +1447,7 @@ elif menu == "Журнал партий":
     )
 
     entries = load_journal()
+    players = load_players()
 
     # --- Редактирование записи ---
     edit_id = st.session_state.get("journal_edit_id")
@@ -1415,6 +1518,27 @@ elif menu == "Журнал партий":
                 key="edit_notes", height=90,
             )
 
+            e_saved_names = []
+            raw_saved = editing.get("participants")
+            if isinstance(raw_saved, list):
+                e_saved_names = [str(n).strip() for n in raw_saved if str(n).strip()]
+            if not e_saved_names:
+                saved_winner = str(editing.get("winner", "")).strip()
+                if saved_winner and not saved_winner.startswith("Команда:"):
+                    e_saved_names = [saved_winner]
+            if players:
+                e_selected_players = st.multiselect(
+                    "Игроки в партии", options=player_options(players),
+                    default=e_saved_names, key="edit_participants",
+                )
+                e_participants = [str(x).split(" ", 1)[-1] for x in e_selected_players]
+            else:
+                e_names_raw = st.text_input(
+                    "Игроки в партии (через запятую)",
+                    value=", ".join(e_saved_names), key="edit_participants_manual",
+                )
+                e_participants = [x.strip() for x in e_names_raw.split(",") if x.strip()]
+
             c_save, c_cancel = st.columns([1, 1])
             with c_save:
                 if st.button("💾 Сохранить изменения", type="primary", width="stretch", key="edit_save_btn"):
@@ -1428,6 +1552,7 @@ elif menu == "Журнал партий":
                             "players": int(e_players_input),
                             "winner": str(e_winner_name).strip() or "Не записан",
                             "notes": str(e_notes).strip(),
+                            "participants": e_participants,
                         }
                         updated_entries = []
                         for item in entries:
@@ -1454,6 +1579,12 @@ elif menu == "Журнал партий":
     winner_counts = Counter(
         str(e.get("winner", "")).strip() for e in entries if str(e.get("winner", "")).strip()
     )
+    player_win_counts = Counter(
+        str(e.get("winner", "")).strip()
+        for e in entries
+        if str(e.get("winner", "")).strip() and not str(e.get("winner", "")).strip().startswith("Команда:")
+    )
+    top_players = player_win_counts.most_common(5)
     most_game, most_game_n = game_counts.most_common(1)[0] if game_counts else ("—", 0)
     most_winner, most_winner_n = winner_counts.most_common(1)[0] if winner_counts else ("—", 0)
     win_game_counts = Counter(
@@ -1477,7 +1608,7 @@ elif menu == "Журнал партий":
         unsafe_allow_html=True,
     )
 
-    # Топ-3 игр и график по месяцам
+    # Топ-3 игр, топ игроков и график по месяцам
     if entries:
         top3 = game_counts.most_common(3)
         top3_html = "".join(
@@ -1488,6 +1619,27 @@ elif menu == "Журнал партий":
             f'<div class="note-card journal-top3"><div class="note-title">Топ-3 самых частых игр</div>{top3_html}</div>',
             unsafe_allow_html=True,
         )
+
+        if top_players:
+            top_players_html = "".join(
+                f'<div class="journal-top3-row"><span>{avatar_for_player(name, players)} {html.escape(name)}</span><b>{count} побед</b></div>'
+                for name, count in top_players
+            )
+            st.markdown(
+                f'<div class="note-card journal-top3"><div class="note-title">Топ игроков по победам</div>{top_players_html}</div>',
+                unsafe_allow_html=True,
+            )
+
+        badges = achievement_badges(entries)
+        if badges:
+            badges_html = "".join(
+                f'<div class="journal-achievement-row"><span>{b["icon"]} <b>{html.escape(b["title"])}</b> — {html.escape(b["text"])}</span></div>'
+                for b in badges
+            )
+            st.markdown(
+                f'<div class="note-card journal-achievements"><div class="note-title">Ачивки</div>{badges_html}</div>',
+                unsafe_allow_html=True,
+            )
 
         month_counts = Counter()
         for entry in entries:
@@ -1541,9 +1693,27 @@ elif menu == "Журнал партий":
             team_name = st.text_input("Название команды", placeholder="Команда", key="journal_team") if winner_mode == "Команда" else ""
 
         if winner_mode == "Игрок":
-            winner_name = st.text_input("Имя победителя", placeholder="Например, Миша", key="journal_winner")
+            if players:
+                winner_pick = st.selectbox("Победитель (из профилей)", options=["— не выбран —"] + player_options(players), key="journal_winner_select")
+                manual_winner = st.text_input("Или имя вручную", placeholder="Например, Миша", key="journal_winner_manual")
+                if manual_winner.strip():
+                    winner_name = manual_winner.strip()
+                elif winner_pick != "— не выбран —":
+                    winner_name = str(winner_pick).split(" ", 1)[-1]
+                else:
+                    winner_name = ""
+            else:
+                winner_name = st.text_input("Имя победителя", placeholder="Например, Миша", key="journal_winner")
         else:
             winner_name = f"Команда: {team_name.strip()}" if team_name.strip() else "Команда"
+
+        selected_participants = []
+        if players:
+            selected = st.multiselect("Игроки в партии (из профилей)", options=player_options(players), key="journal_participants")
+            selected_participants = [str(x).split(" ", 1)[-1] for x in selected]
+        else:
+            raw_names = st.text_input("Игроки в партии (через запятую)", placeholder="Миша, Аня, Олег", key="journal_participants_manual")
+            selected_participants = [x.strip() for x in raw_names.split(",") if x.strip()]
 
         notes = st.text_area("Заметки о партии", placeholder="Счёт, запомнившиеся моменты, события…", key="journal_notes", height=90)
 
@@ -1559,12 +1729,63 @@ elif menu == "Журнал партий":
                     "players": int(players_count),
                     "winner": str(winner_name).strip() or "Не записан",
                     "notes": str(notes).strip(),
+                    "participants": selected_participants,
                     "created_at": datetime.now().isoformat(timespec="seconds"),
                 }
                 updated = [entry] + [e for e in entries if str(e.get("id", "")) != entry["id"]]
                 save_journal(updated)
                 st.toast(f"Партия «{clean_game}» добавлена")
                 st.rerun()
+
+    # Экспорт / импорт
+    st.markdown(
+        """
+        <div class="section-head" style="margin-top:20px;">
+            <div>
+                <div class="section-title">Экспорт и импорт</div>
+                <div class="section-sub">Можно сохранить журнал в JSON и загрузить его обратно</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    ex_col, im_col = st.columns([1, 2])
+    with ex_col:
+        st.download_button(
+            "⬇️ Экспортировать журнал (JSON)",
+            data=json.dumps(entries, ensure_ascii=False, indent=2),
+            file_name="games_journal.json",
+            mime="application/json",
+            use_container_width=True,
+            key="journal_export_btn",
+        )
+    with im_col:
+        import_file = st.file_uploader("Импортировать журнал (JSON)", type=["json"], key="journal_import_file")
+        import_mode = st.radio("Режим импорта", ["Добавить к текущему", "Заменить текущий"], horizontal=True, key="journal_import_mode")
+        if st.button("Импортировать", key="journal_import_btn"):
+            if not import_file:
+                st.warning("Выберите JSON-файл для импорта.")
+            else:
+                try:
+                    payload = json.loads(import_file.getvalue().decode("utf-8"))
+                    imported = payload if isinstance(payload, list) else []
+                    imported = [x for x in imported if isinstance(x, dict)]
+                    if import_mode == "Заменить текущий":
+                        merged = imported
+                    else:
+                        seen = {str(e.get("id", "")) for e in entries}
+                        merged = list(entries)
+                        for item in imported:
+                            item_id = str(item.get("id", "")).strip() or datetime.now().strftime("%Y%m%d%H%M%S%f")
+                            item["id"] = item_id
+                            if item_id not in seen:
+                                merged.append(item)
+                                seen.add(item_id)
+                    save_journal(merged)
+                    st.toast("Журнал импортирован")
+                    st.rerun()
+                except Exception:
+                    st.warning("Не удалось прочитать файл. Проверьте, что это корректный JSON журнала.")
 
     st.markdown(
         """
@@ -1608,6 +1829,11 @@ elif menu == "Журнал партий":
         for idx, entry in enumerate(visible_entries):
             entry_id = str(entry.get("id", idx))
             with st.container(key=f"journal_entry_{idx}"):
+                participants = entry.get("participants") if isinstance(entry.get("participants"), list) else []
+                participants_html = ""
+                if participants:
+                    names = ", ".join(str(x) for x in participants[:8])
+                    participants_html = f'<div class="journal-entry-notes">👤 Игроки: {html.escape(names)}</div>'
                 st.markdown(
                     f"""
                     <div class="journal-entry">
@@ -1619,6 +1845,7 @@ elif menu == "Журнал партий":
                             <span>👥 {html.escape(str(entry.get("players", "—")))} игроков</span>
                             <span>🏆 {html.escape(str(entry.get("winner", "—")))}</span>
                         </div>
+                        {participants_html}
                         <div class="journal-entry-notes">{html.escape(str(entry.get("notes", "") or "Без заметок"))}</div>
                     </div>
                     """,
@@ -1634,6 +1861,93 @@ elif menu == "Журнал партий":
                         save_journal([e for e in entries if str(e.get("id", "")) != entry_id])
                         st.toast("Запись удалена")
                         st.rerun()
+
+# --- ПРОФИЛИ ИГРОКОВ ---
+elif menu == "Профили игроков":
+    from collections import Counter
+
+    page_hero("👥", "Профили игроков", "Сохраняйте игроков с аватаром-эмодзи и выбирайте их при добавлении партий", "Игроки")
+    players = load_players()
+    entries = load_journal()
+    wins = Counter(
+        str(e.get("winner", "")).strip()
+        for e in entries
+        if str(e.get("winner", "")).strip() and not str(e.get("winner", "")).strip().startswith("Команда:")
+    )
+    played = Counter()
+    for e in entries:
+        raw = e.get("participants")
+        if isinstance(raw, list):
+            for n in raw:
+                name = str(n).strip()
+                if name:
+                    played[name] += 1
+
+    st.markdown(
+        """
+        <div class="section-head">
+            <div>
+                <div class="section-title">Добавить игрока</div>
+                <div class="section-sub">Имя и аватар-эмодзи используются в журнале партий</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    with st.container(key="players_add"):
+        c_name, c_avatar = st.columns([2, 1])
+        with c_name:
+            new_name = st.text_input("Имя игрока", placeholder="Например, Миша", key="player_name")
+        with c_avatar:
+            new_avatar = st.selectbox("Аватар", DEFAULT_AVATARS, key="player_avatar")
+        if st.button("➕ Добавить игрока", type="primary", width="stretch", key="player_add_btn"):
+            clean = str(new_name).strip()
+            if not clean:
+                st.warning("Введите имя игрока.")
+            elif any(clean.lower() == str(p.get("name", "")).strip().lower() for p in players):
+                st.warning("Такой игрок уже есть в списке.")
+            else:
+                save_players(players + [{"name": clean, "avatar": new_avatar}])
+                st.toast(f"Игрок {clean} добавлен")
+                st.rerun()
+
+    st.markdown(
+        """
+        <div class="section-head" style="margin-top:20px;">
+            <div>
+                <div class="section-title">Список игроков</div>
+                <div class="section-sub">Победы считаются по журналу партий</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    if not players:
+        st.info("Пока нет профилей. Добавьте игроков выше — потом их можно будет выбирать в журнале.")
+    else:
+        for i, p in enumerate(players):
+            name = str(p.get("name", ""))
+            avatar = str(p.get("avatar", "🎲"))
+            w = wins.get(name, 0)
+            g = played.get(name, 0)
+            with st.container(key=f"player_{i}"):
+                st.markdown(
+                    f"""
+                    <div class="player-card">
+                        <div class="player-card-head">
+                            <span class="player-avatar">{html.escape(avatar)}</span>
+                            <span class="player-name">{html.escape(name)}</span>
+                        </div>
+                        <div class="player-stats">🏆 Побед: {w} · 🎲 Участий (по отметкам): {g}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                if st.button("Удалить игрока", key=f"player_del_{i}"):
+                    save_players([x for j, x in enumerate(players) if j != i])
+                    st.toast("Игрок удалён")
+                    st.rerun()
 
 # --- МОЯ КОЛЛЕКЦИЯ ---
 if menu == "Моя коллекция":
