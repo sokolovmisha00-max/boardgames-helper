@@ -1,3 +1,4 @@
+import html
 import json
 import random
 from datetime import date, datetime
@@ -256,6 +257,15 @@ def games_journal_options() -> list[str]:
     custom = [g for g in custom if g and g not in base]
     options = base + sorted(set(custom))
     return options + ["Другая игра (ввести вручную)"]
+
+
+def journal_entry_date(entry: dict) -> date:
+    """Приводит дату записи к ``date``; для битых значений возвращает минимум."""
+    raw = str(entry.get("date", "") or "").strip()
+    try:
+        return datetime.strptime(raw, "%Y-%m-%d").date()
+    except (ValueError, TypeError):
+        return date.min
 
 # ---------------------------------------------------------------------------
 # СОСТОЯНИЕ СЕССИИ
@@ -778,6 +788,27 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
 .journal-entry-date { color: var(--muted); font-size: .8rem; white-space: nowrap; }
 .journal-entry-meta { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: .82rem; margin-top: 6px; }
 .journal-entry-notes { color: var(--text); opacity: .82; font-size: .86rem; margin-top: 8px; white-space: pre-wrap; }
+.journal-entry-actions { display: flex; gap: .45rem; margin-top: 10px; flex-wrap: wrap; }
+[class*="st-key-journal_chart_box"] {
+    background: var(--glass); border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 14px; margin: 12px 0 0;
+}
+.journal-chart-title {
+    color: var(--accent); font-size: .66rem; letter-spacing: .2em;
+    text-transform: uppercase; font-weight: 800; margin-bottom: .4rem;
+}
+.journal-top3 { margin-top: 12px; }
+.journal-top3-row {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    padding: 5px 0; border-top: 1px solid rgba(255,255,255,.06);
+    color: var(--text); font-size: .85rem;
+}
+.journal-top3-row:first-of-type { border-top: 0; }
+.journal-top3-row b { color: var(--accent2); }
+.journal-edit {
+    background: rgba(var(--accent-rgb), .07); border: 1px solid rgba(var(--accent-rgb), .28);
+    border-radius: 14px; padding: 14px; margin-bottom: 12px;
+}
 
 @media (max-width: 640px) {
     .block-container { padding-left: .85rem !important; padding-right: .85rem !important; padding-top: .8rem !important; }
@@ -1304,6 +1335,8 @@ elif menu == "Тейбл Тайм":
 # ---------------------------------------------------------------------------
 
 elif menu == "Журнал партий":
+    from collections import Counter
+
     page_hero(
         "📅",
         "Журнал партий",
@@ -1313,37 +1346,162 @@ elif menu == "Журнал партий":
 
     entries = load_journal()
 
+    # --- Редактирование записи ---
+    edit_id = st.session_state.get("journal_edit_id")
+    editing = (
+        next((e for e in entries if str(e.get("id", "")) == str(edit_id)), None)
+        if edit_id
+        else None
+    )
+    if editing:
+        with st.container(key="journal_edit"):
+            st.markdown(
+                """
+                <div class="section-head" style="margin-top:0;">
+                    <div>
+                        <div class="section-title">✏️ Редактирование записи</div>
+                        <div class="section-sub">Измените данные партии и сохраните</div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            e_date = journal_entry_date(editing)
+            e_date_value = e_date if e_date != date.min else date.today()
+            e_date_input = st.date_input("Дата партии", value=e_date_value, key="edit_date")
+
+            try:
+                e_players_value = int(editing.get("players") or 4)
+            except (TypeError, ValueError):
+                e_players_value = 4
+            e_players_input = st.number_input(
+                "Количество игроков", min_value=1, max_value=30,
+                value=max(1, min(30, e_players_value)), step=1, key="edit_players",
+            )
+
+            edit_options = games_journal_options()
+            e_game = str(editing.get("game", "")).strip()
+            e_index = edit_options.index(e_game) if e_game in edit_options else len(edit_options) - 1
+            e_game_choice = st.selectbox("Игра", options=edit_options, index=e_index, key="edit_game_select")
+            if e_game_choice == "Другая игра (ввести вручную)":
+                e_game_name = st.text_input(
+                    "Название игры",
+                    value="" if e_game in edit_options else e_game,
+                    key="edit_game_manual",
+                )
+            else:
+                e_game_name = e_game_choice
+
+            e_winner_raw = str(editing.get("winner", "")).strip()
+            e_is_team = e_winner_raw.startswith("Команда:")
+            e_winner_mode = st.radio(
+                "Победитель", ["Игрок", "Команда"], horizontal=True,
+                index=1 if e_is_team else 0, key="edit_winner_mode",
+            )
+            if e_winner_mode == "Игрок":
+                e_winner_name = st.text_input(
+                    "Имя победителя", value="" if e_is_team else e_winner_raw, key="edit_winner"
+                )
+            else:
+                e_team_name = st.text_input(
+                    "Название команды",
+                    value=e_winner_raw.replace("Команда: ", "", 1) if e_is_team else "",
+                    key="edit_team",
+                )
+                e_winner_name = f"Команда: {e_team_name.strip()}" if e_team_name.strip() else "Команда"
+
+            e_notes = st.text_area(
+                "Заметки о партии", value=str(editing.get("notes", "") or ""),
+                key="edit_notes", height=90,
+            )
+
+            c_save, c_cancel = st.columns([1, 1])
+            with c_save:
+                if st.button("💾 Сохранить изменения", type="primary", width="stretch", key="edit_save_btn"):
+                    clean_game = str(e_game_name).strip()
+                    if not clean_game or clean_game == "Другая игра (ввести вручную)":
+                        st.warning("Укажите название игры.")
+                    else:
+                        patch = {
+                            "date": e_date_input.isoformat(),
+                            "game": clean_game,
+                            "players": int(e_players_input),
+                            "winner": str(e_winner_name).strip() or "Не записан",
+                            "notes": str(e_notes).strip(),
+                        }
+                        updated_entries = []
+                        for item in entries:
+                            if str(item.get("id", "")) == str(edit_id):
+                                merged = dict(item)
+                                merged.update(patch)
+                                updated_entries.append(merged)
+                            else:
+                                updated_entries.append(item)
+                        save_journal(updated_entries)
+                        st.session_state.pop("journal_edit_id", None)
+                        st.toast("Запись обновлена")
+                        st.rerun()
+            with c_cancel:
+                if st.button("Отмена", width="stretch", key="edit_cancel_btn"):
+                    st.session_state.pop("journal_edit_id", None)
+                    st.rerun()
+
     # Статистика
     total_games = len(entries)
-    if entries:
-        from collections import Counter
-
-        game_counts = Counter(str(e.get("game", "")).strip() for e in entries if str(e.get("game", "")).strip())
-        winner_counts = Counter(str(e.get("winner", "")).strip() for e in entries if str(e.get("winner", "")).strip())
-        most_game, most_game_n = game_counts.most_common(1)[0] if game_counts else ("—", 0)
-        most_winner, most_winner_n = winner_counts.most_common(1)[0] if winner_counts else ("—", 0)
-        win_game_counts = Counter(
-            f"{str(e.get('game', '')).strip()} — {str(e.get('winner', '')).strip()}"
-            for e in entries
-            if str(e.get("game", "")).strip() and str(e.get("winner", "")).strip()
-        )
-        most_win_game, most_win_game_n = win_game_counts.most_common(1)[0] if win_game_counts else ("—", 0)
-    else:
-        most_game, most_game_n = "—", 0
-        most_winner, most_winner_n = "—", 0
-        most_win_game, most_win_game_n = "—", 0
+    game_counts = Counter(
+        str(e.get("game", "")).strip() for e in entries if str(e.get("game", "")).strip()
+    )
+    winner_counts = Counter(
+        str(e.get("winner", "")).strip() for e in entries if str(e.get("winner", "")).strip()
+    )
+    most_game, most_game_n = game_counts.most_common(1)[0] if game_counts else ("—", 0)
+    most_winner, most_winner_n = winner_counts.most_common(1)[0] if winner_counts else ("—", 0)
+    win_game_counts = Counter(
+        f"{str(e.get('game', '')).strip()} — {str(e.get('winner', '')).strip()}"
+        for e in entries
+        if str(e.get("game", "")).strip() and str(e.get("winner", "")).strip()
+    )
+    most_win_game, most_win_game_n = (
+        win_game_counts.most_common(1)[0] if win_game_counts else ("—", 0)
+    )
 
     st.markdown(
         f"""
         <div class="stat-grid" style="margin-bottom:16px;">
             <div class="stat-card"><div class="stat-value">{total_games}</div><div class="stat-label">Всего партий</div></div>
-            <div class="stat-card"><div class="stat-value" style="font-size:1rem; line-height:1.25;">{most_game}</div><div class="stat-label">Самая частая игра · {most_game_n}</div></div>
-            <div class="stat-card"><div class="stat-value" style="font-size:1rem; line-height:1.25;">{most_winner}</div><div class="stat-label">Частый победитель · {most_winner_n}</div></div>
-            <div class="stat-card"><div class="stat-value" style="font-size:1rem; line-height:1.25;">{most_win_game}</div><div class="stat-label">Частая игра-победитель · {most_win_game_n}</div></div>
+            <div class="stat-card"><div class="stat-value" style="font-size:1rem; line-height:1.25;">{html.escape(str(most_game))}</div><div class="stat-label">Самая частая игра · {most_game_n}</div></div>
+            <div class="stat-card"><div class="stat-value" style="font-size:1rem; line-height:1.25;">{html.escape(str(most_winner))}</div><div class="stat-label">Частый победитель · {most_winner_n}</div></div>
+            <div class="stat-card"><div class="stat-value" style="font-size:1rem; line-height:1.25;">{html.escape(str(most_win_game))}</div><div class="stat-label">Частая игра-победитель · {most_win_game_n}</div></div>
         </div>
         """,
         unsafe_allow_html=True,
     )
+
+    # Топ-3 игр и график по месяцам
+    if entries:
+        top3 = game_counts.most_common(3)
+        top3_html = "".join(
+            f'<div class="journal-top3-row"><span>{i + 1}. {html.escape(name)}</span><b>{count}</b></div>'
+            for i, (name, count) in enumerate(top3)
+        )
+        st.markdown(
+            f'<div class="note-card journal-top3"><div class="note-title">Топ-3 самых частых игр</div>{top3_html}</div>',
+            unsafe_allow_html=True,
+        )
+
+        month_counts = Counter()
+        for entry in entries:
+            entry_day = journal_entry_date(entry)
+            if entry_day != date.min:
+                month_counts[entry_day.strftime("%Y-%m")] += 1
+        if month_counts:
+            months = sorted(month_counts)[-6:]
+            with st.container(key="journal_chart_box"):
+                st.markdown(
+                    '<div class="journal-chart-title">Партии по месяцам</div>',
+                    unsafe_allow_html=True,
+                )
+                st.bar_chart({month: month_counts[month] for month in months})
 
     st.markdown(
         """
@@ -1413,39 +1571,69 @@ elif menu == "Журнал партий":
         <div class="section-head" style="margin-top:20px;">
             <div>
                 <div class="section-title">История партий</div>
-                <div class="section-sub">Последние записи сверху</div>
+                <div class="section-sub">Фильтр по игре и сортировка по дате</div>
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    if not entries:
+    col_filter, col_sort = st.columns([2, 1])
+    with col_filter:
+        known_games = sorted({str(e.get("game", "")).strip() for e in entries if str(e.get("game", "")).strip()})
+        game_filter = st.selectbox(
+            "Фильтр по игре", ["Все игры"] + known_games, key="journal_filter"
+        )
+    with col_sort:
+        sort_option = st.selectbox(
+            "Сортировка", ["Сначала новые", "Сначала старые"], key="journal_sort"
+        )
+
+    visible_entries = [
+        e for e in entries
+        if game_filter == "Все игры" or str(e.get("game", "")).strip() == game_filter
+    ]
+    visible_entries.sort(
+        key=lambda e: (
+            journal_entry_date(e),
+            str(e.get("created_at", "") or ""),
+            str(e.get("id", "") or ""),
+        ),
+        reverse=(sort_option == "Сначала новые"),
+    )
+
+    if not visible_entries:
         st.info("Пока нет записей. Добавьте первую партию выше.")
     else:
-        for idx, entry in enumerate(entries):
+        for idx, entry in enumerate(visible_entries):
             entry_id = str(entry.get("id", idx))
             with st.container(key=f"journal_entry_{idx}"):
                 st.markdown(
                     f"""
                     <div class="journal-entry">
                         <div class="journal-entry-head">
-                            <span class="journal-entry-game">{entry.get("game", "Игра")}</span>
-                            <span class="journal-entry-date">{entry.get("date", "")}</span>
+                            <span class="journal-entry-game">{html.escape(str(entry.get("game", "Игра")))}</span>
+                            <span class="journal-entry-date">{html.escape(str(entry.get("date", "")))}</span>
                         </div>
                         <div class="journal-entry-meta">
-                            <span>👥 {entry.get("players", "—")} игроков</span>
-                            <span>🏆 {entry.get("winner", "—")}</span>
+                            <span>👥 {html.escape(str(entry.get("players", "—")))} игроков</span>
+                            <span>🏆 {html.escape(str(entry.get("winner", "—")))}</span>
                         </div>
-                        <div class="journal-entry-notes">{entry.get("notes", "") or "Без заметок"}</div>
+                        <div class="journal-entry-notes">{html.escape(str(entry.get("notes", "") or "Без заметок"))}</div>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
-                if st.button("🗑 Удалить", key=f"journal_del_{idx}", use_container_width=True):
-                    save_journal([e for e in entries if str(e.get("id", "")) != entry_id])
-                    st.toast("Запись удалена")
-                    st.rerun()
+                c_edit, c_del = st.columns([1, 1])
+                with c_edit:
+                    if st.button("✏️ Изменить", key=f"journal_edit_{idx}", use_container_width=True):
+                        st.session_state.journal_edit_id = entry_id
+                        st.rerun()
+                with c_del:
+                    if st.button("🗑 Удалить", key=f"journal_del_{idx}", use_container_width=True):
+                        save_journal([e for e in entries if str(e.get("id", "")) != entry_id])
+                        st.toast("Запись удалена")
+                        st.rerun()
 
 # --- МОЯ КОЛЛЕКЦИЯ ---
 if menu == "Моя коллекция":
