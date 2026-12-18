@@ -178,6 +178,7 @@ GAME_DETAILS = {
             "Ход": "Игроки по очереди открывают карты и реагируют на них: Король — «честь», Туз — хлопок, Дама — «Бонжур, мадам!», Валет — «Пардон, мсье!».",
             "Важно": "Кто ошибся или промедлил — забирает стопку карт себе.",
         },
+        "tip": "Договоритесь о темпе заранее — так игра будет веселее. Ошибки считайте честно: это главная часть веселья."
     },
     "Шляпа": {
         "players": "4–12",
@@ -189,6 +190,7 @@ GAME_DETAILS = {
             "Ход": "Игроки пишут слова и кладут в шляпу. В каждом раунде ведущий объясняет слова: сначала словами, потом одним словом, потом жестами.",
             "Важно": "Нельзя использовать однокоренные слова, буквы и подсказки жестом в словесных раундах.",
         },
+        "tip": "В первом раунде не тратьте время на сложные объяснения. В жестовом раунде заранее договоритесь, можно ли показывать количество слов."
     },
     "Перудо": {
         "players": "2–6",
@@ -200,6 +202,7 @@ GAME_DETAILS = {
             "Ход": "Все одновременно бросают кубики под стаканами. По очереди игроки делают ставки на общее количество значений на столе или сомневаются в предыдущей ставке.",
             "Важно": "Единицы — джокеры. При ошибочной ставке или неверном сомнении игрок теряет кубик.",
         },
+        "tip": "Блефуйте осторожно: иногда выгоднее честная ставка. Следите, сколько кубиков уже вышло из игры."
     },
     "Лото": {
         "players": "2–10",
@@ -211,6 +214,7 @@ GAME_DETAILS = {
             "Ход": "Ведущий вытягивает бочонок и называет число. Игроки отмечают совпадения на своих карточках.",
             "Важно": "Кто первым закрыл карточку — кричит «Лото!» и выигрывает раунд.",
         },
+        "tip": "Проверьте карточки перед началом и договоритесь, играете до первой линии или до полной карточки."
     },
     "Пароль": {
         "players": "4–10",
@@ -222,6 +226,7 @@ GAME_DETAILS = {
             "Ход": "Ведущий видит слово и даёт короткую подсказку. Своя команда пытается угадать слово с одной или нескольких попыток.",
             "Важно": "Нельзя произносить само слово, однокоренные и прямые переводы/части слова.",
         },
+        "tip": "Начинайте с подсказок, которые отсеивают много вариантов. Не используйте слишком очевидные части слова."
     },
     "Верю - Не верю": {
         "players": "2–6",
@@ -233,6 +238,7 @@ GAME_DETAILS = {
             "Ход": "Игрок кладёт карты рубашкой вверх и объявляет их достоинство. Следующий игрок решает: верит или не верит.",
             "Важно": "Если вскрытие показало ложь — забирает карты обманщик; если игрок зря не поверил — забирает он.",
         },
+        "tip": "Кладите правду вперемешку с блефом — так соперникам сложнее читать вас. Следите, какие карты уже вышли."
     },
     "Кубики": {
         "players": "2–6",
@@ -244,6 +250,7 @@ GAME_DETAILS = {
             "Ход": "В свой ход брось кубики до 3 раз, оставляя нужные. Затем запиши результат в одну из комбинаций.",
             "Важно": "Каждую комбинацию можно использовать только один раз — иногда выгодно записать ноль.",
         },
+        "tip": "Не гонитесь за редкой комбинацией, если есть надёжный вариант. Иногда ноль в слабой категории спасает партию."
     },
     "Чапаев": {
         "players": "2",
@@ -255,6 +262,7 @@ GAME_DETAILS = {
             "Ход": "Игроки расставляют шашки на своих крайних линиях и по очереди щелчком выбивают шашки соперника.",
             "Важно": "Побеждает тот, кто очистил доску от шашек соперника. После выигранного раунда победитель продвигается на линию вперёд.",
         },
+        "tip": "Перед щелчком закрепите доску. Бейте так, чтобы своя шашка оставалась в безопасной позиции."
     },
 
     # --- Сезон 2 ---
@@ -268,6 +276,7 @@ GAME_DETAILS = {
             "Ход": "Ведущий включает звук/фрагмент. Игроки или команды пытаются первыми назвать правильный ответ.",
             "Важно": "Договоритесь заранее: считать ли ответ по первому выкрику, по поднятой руке или по очереди.",
         },
+        "tip": "Заранее договоритесь, как фиксировать ответ: кнопка, хлопок или кто первый сказал. Делайте фрагменты короткими."
     },
     "Мемо": {
         "players": "2–6",
@@ -279,6 +288,7 @@ GAME_DETAILS = {
             "Ход": "В свой ход открой две карточки. Если они совпали — забери пару и ходи снова. Если нет — переверни обратно.",
             "Важно": "Запоминай расположение карточек — это главная часть игры.",
         },
+        "tip": "Старайтесь открывать карточки рядом с уже известными. В начале хода проверяйте пары, которые запомнили раньше."
     },
     "Пуговки": {
         "players": "2–5",
@@ -290,6 +300,7 @@ GAME_DETAILS = {
             "Ход": "Игроки по очереди выполняют действие с пуговками по договорённому правилу (щёлкать, подбрасывать, ловить или складывать).",
             "Важно": "Перед началом договоритесь о точных правилах раунда — это домашняя/компанейская игра.",
         },
+        "tip": "Перед стартом чётко договоритесь о правилах раунда и счёте. Лучше играть на ровной поверхности."
     },
     "Король - Говно": {
         "players": "4–8",
@@ -301,6 +312,7 @@ GAME_DETAILS = {
             "Ход": "Игроки разыгрывают карты по кругу по выбранным правилам ранга. После раунда роли перераспределяются: сильные — «короли», слабые — «говно».",
             "Важно": "Это народная игра с вариациями: перед партией зафиксируйте правила обмена и привилегий.",
         },
+        "tip": "Перед игрой зафиксируйте все правила обмена и привилегий. Так будет меньше споров в середине партии."
     },
     "Контакт": {
         "players": "3–8",
@@ -312,6 +324,7 @@ GAME_DETAILS = {
             "Ход": "Ведущий загадывает слово и называет первую букву. Игроки дают друг другу намёки-ассоциации, а ведущий пытается их перехватить.",
             "Важно": "Нельзя называть само слово и однокоренные. «Контакт» засчитывается, когда два игрока одновременно называют одно и то же слово.",
         },
+        "tip": "Давайте ассоциации, понятные вашему партнёру, но не ведущему. Не тяните с ответом, когда контакт уже найден."
     },
     "Пальма": {
         "players": "3–8",
@@ -323,6 +336,7 @@ GAME_DETAILS = {
             "Ход": "Игроки по кругу выполняют действие по правилу раунда (счёт, хлопок, слово). Ошибка выбивает игрока или даёт штраф.",
             "Важно": "Это быстрая компанейская игра: заранее договоритесь о темпе и условии проигрыша.",
         },
+        "tip": "Начните в медленном темпе, а потом ускоряйтесь. Договоритесь заранее, что считается ошибкой."
     },
     "Шагай наадан": {
         "players": "2–6",
@@ -334,6 +348,7 @@ GAME_DETAILS = {
             "Ход": "Игроки по очереди щёлкают/бросают фишку, стараясь попасть по цели или выбить фишку соперника.",
             "Важно": "Это традиционная игра с вариантами правил — перед стартом договоритесь о дистанции и счёте.",
         },
+        "tip": "Потренируйтесь пару бросков перед началом. Договоритесь о дистанции и очках заранее."
     },
     "Чёт - Нечёт": {
         "players": "2–6",
@@ -345,6 +360,7 @@ GAME_DETAILS = {
             "Ход": "Игрок делает ставку «чёт» или «нечёт», затем бросается кубик/показывается число. Угадавший получает очко или фишку.",
             "Важно": "Можно усложнить игру ставками на точное число или сериями.",
         },
+        "tip": "Определите заранее размер ставки и количество раундов. Для азарта можно добавить бонус за серию."
     },
 
     # --- Сезон 3 ---
@@ -358,6 +374,7 @@ GAME_DETAILS = {
             "Ход": "Игроки по очереди аккуратно кладут магнит на поле. Если магниты слиплись, игрок забирает слипшийся кластер.",
             "Важно": "Проигрывает тот, кто первым избавится не от всех магнитов, а наоборот — наберёт их больше (по договорённости).",
         },
+        "tip": "Кладите магнит медленно и держите его параллельно поверхности. Не спешите — один резкий ход может собрать кластер."
     },
     "Сундучки": {
         "players": "2–6",
@@ -369,6 +386,7 @@ GAME_DETAILS = {
             "Ход": "Игрок спрашивает у соперника карты нужного достоинства. Если угадал — берёт и ходит снова, если нет — берёт карту из колоды.",
             "Важно": "Собранный сундучок сразу выкладывается на стол и не участвует дальше.",
         },
+        "tip": "Запоминайте, кто какие карты спрашивал. Это поможет собрать «сундучок» быстрее."
     },
     "На ощупь": {
         "players": "2–8",
@@ -380,6 +398,7 @@ GAME_DETAILS = {
             "Ход": "Игрок засовывает руку в мешок и пытается определить предмет, не подглядывая.",
             "Важно": "Смотреть нельзя. За правильный ответ — очко, за спорные ответы решает компания.",
         },
+        "tip": "Опишите форму и материал про себя, прежде чем отвечать. Договоритесь, засчитывать ли близкие ответы."
     },
     "Нарисуй фильм": {
         "players": "4–10",
@@ -391,6 +410,7 @@ GAME_DETAILS = {
             "Ход": "Один игрок рисует фильм без слов и букв, а команда угадывает за ограниченное время.",
             "Важно": "Нельзя писать буквы, цифры и говорить. Можно показывать части названия символами по договорённости.",
         },
+        "tip": "Начните с жанра или ключевой сцены, а не с деталей. Простые символы работают лучше сложного рисунка."
     },
     "Карточки": {
         "players": "2–8",
@@ -402,6 +422,7 @@ GAME_DETAILS = {
             "Ход": "Игрок берёт карточку и выполняет задание: объяснить, показать, угадать или ответить — в зависимости от режима.",
             "Важно": "Перед игрой выберите один режим, чтобы все играли по одинаковым правилам.",
         },
+        "tip": "Перед партией выберите один режим и время на ответ. Так игра будет динамичнее."
     },
     "От 1 до 12": {
         "players": "2–6",
@@ -413,6 +434,7 @@ GAME_DETAILS = {
             "Ход": "Игрок бросает кубики и закрывает числа, равные сумме или отдельным значениям кубиков.",
             "Важно": "Если ход невозможен, раунд для игрока заканчивается и считается штраф по оставшимся числам.",
         },
+        "tip": "Сначала закрывайте числа, которые труднее получить (7, 8, 9). Не оставляйте большие числа на конец."
     },
     "На букву": {
         "players": "2–8",
@@ -424,6 +446,7 @@ GAME_DETAILS = {
             "Ход": "Ведущий называет букву и категории. За время раунда игроки записывают слова, начинающиеся на эту букву.",
             "Важно": "Одинаковые ответы не засчитываются или дают меньше очков — договоритесь заранее.",
         },
+        "tip": "Выбирайте категории, где легко придумать редкие слова. Одинаковые ответы лучше заранее обнулять."
     },
     "Гора камней": {
         "players": "2–4",
@@ -435,6 +458,7 @@ GAME_DETAILS = {
             "Ход": "Игроки по очереди аккуратно добавляют камень на общую конструкцию или убирают его по договорённому правилу.",
             "Важно": "Кто обрушил гору — проиграл раунд.",
         },
+        "tip": "Ставьте камни ближе к центру тяжести. Не трясите стол — это тоже часть вызова."
     },
 
     # --- Сезон 4 ---
@@ -448,6 +472,7 @@ GAME_DETAILS = {
             "Ход": "Один игрок загадывает объект/персонажа. Остальные задают вопросы и пытаются найти ответ за ограниченное число попыток.",
             "Важно": "Вопросы должны быть понятными и по делу; ведущий отвечает честно.",
         },
+        "tip": "Задавайте вопросы, которые делят варианты пополам. Слушайте ответы других игроков."
     },
     "Сто клеток": {
         "players": "2",
@@ -459,6 +484,7 @@ GAME_DETAILS = {
             "Ход": "Игроки по очереди рисуют линии/фигуры по клеткам, стараясь занять выгодные позиции.",
             "Важно": "Перед игрой выберите режим: захват территории, точки или гонка — и придерживайтесь его.",
         },
+        "tip": "Думайте на 1–2 хода вперёд и не оставляйте сопернику лёгкую большую область."
     },
     "Куча мала": {
         "players": "3–10",
@@ -470,6 +496,7 @@ GAME_DETAILS = {
             "Ход": "В центре лежит общая «куча». По сигналу или по очереди игроки выполняют задание раунда: берут, меняют или сортируют предметы.",
             "Важно": "Главное — скорость и внимание. Спорные моменты решайте до начала раунда.",
         },
+        "tip": "Перед стартом договоритесь, что именно нужно собрать. Играйте быстро, но аккуратно."
     },
     "Два слова": {
         "players": "3–10",
@@ -481,6 +508,7 @@ GAME_DETAILS = {
             "Ход": "Ведущий получает слово и объясняет его ровно двумя словами. Команда пытается угадать.",
             "Важно": "Нельзя использовать однокоренные слова, жесты и части загаданного слова.",
         },
+        "tip": "Выбирайте подсказку по смыслу, а не по звучанию. Избегайте слов, которые уводят в другую тему."
     },
     "Найди число": {
         "players": "2–8",
@@ -492,6 +520,7 @@ GAME_DETAILS = {
             "Ход": "Ведущий называет число или последовательность, а игроки ищут его на общем поле.",
             "Важно": "Можно играть на время или на очки за каждую правильную находку.",
         },
+        "tip": "Ведите взгляд рядами или блоками, а не хаотично. Для честности используйте таймер."
     },
     "Не крестики, не нолики": {
         "players": "2",
@@ -503,6 +532,7 @@ GAME_DETAILS = {
             "Ход": "Игроки по очереди ставят символы на поле, но цель отличается от обычных крестиков-ноликов: например, не собрать линию.",
             "Важно": "Перед игрой договоритесь о варианте: обратные крестики-нолики, запрет линии и т.п.",
         },
+        "tip": "Контролируйте центр и следите за вынужденными ходами. В обратной игре опасно создавать сразу несколько линий."
     },
     "Скачки": {
         "players": "2–6",
@@ -514,6 +544,7 @@ GAME_DETAILS = {
             "Ход": "Игроки бросают кубики и продвигают фишки по треку. Спец-результаты могут давать бонус или паузу.",
             "Важно": "Перед стартом договоритесь, нужны ли ставки и особые события на клетках.",
         },
+        "tip": "Перед стартом решите, играете ли вы с бонусами/штрафами на клетках. Это сильно меняет тактику."
     },
     "Коалиция": {
         "players": "4–8",
@@ -525,6 +556,7 @@ GAME_DETAILS = {
             "Ход": "Игроки обсуждают, объединяются в коалиции и голосуют/выполняют задания раунда. После раунда очки распределяются по условиям союза.",
             "Важно": "Договоры можно менять, но лучше заранее оговорить, когда они считаются финальными.",
         },
+        "tip": "Договоры полезны, но следите за тем, кто лидирует. Иногда выгоднее временный союз, чем борьба в одиночку."
     },
 }
 
@@ -1010,10 +1042,52 @@ def rules_for_game(game: str):
     return None
 
 
+def table_time_details_html(game: str, details: dict) -> str:
+    """Карточка-табло для случайной игры из «Тейбл Тайм»."""
+    icon = html.escape(game_icon(game))
+    title = html.escape(str(game))
+    players = html.escape(str(details.get("players", "—")))
+    time_text = html.escape(str(details.get("time", "—")))
+    props = details.get("props", [])
+    props_text = ", ".join(str(p) for p in props) if isinstance(props, list) else str(props)
+    props_text = html.escape(props_text) if props_text else "—"
+    difficulty = int(details.get("difficulty", 0) or 0)
+    stars = "★" * max(0, min(3, difficulty)) + "☆" * (3 - max(0, min(3, difficulty)))
+    stars_html = (
+        f'<span class="tt-pill tt-pill--muted"><span class="tt-pill-label">Сложность</span> '
+        f'<span class="tt-pill-value tt-stars">{html.escape(stars)}</span></span>'
+        if difficulty else ""
+    )
+    return f"""
+    <div class="tt-scoreboard" style="margin-bottom:12px;">
+        <div class="tt-head">
+            <div class="tt-head-icon">{icon}</div>
+            <div style="min-width:0;">
+                <div class="tt-head-kicker">Тейбл Тайм · мини-игра</div>
+                <div class="tt-head-title">{title}</div>
+            </div>
+        </div>
+        <div class="tt-pills">
+            <span class="tt-pill"><span class="tt-pill-label">Игроки</span> <span class="tt-pill-value">👥 {players}</span></span>
+            <span class="tt-pill"><span class="tt-pill-label">Время</span> <span class="tt-pill-value">⏱ {time_text}</span></span>
+            <span class="tt-pill"><span class="tt-pill-label">Реквизит</span> <span class="tt-pill-value">🎒 {props_text}</span></span>
+            {stars_html}
+        </div>
+    </div>
+    """
+
+
 def open_quick_rules(game: str) -> None:
     """Открывает модалку с правилами или сообщает, что их ещё нет."""
     data = rules_for_game(game)
     if not data:
+        details = GAME_DETAILS.get(str(game))
+        if details:
+            rules = details.get("rules")
+            body = quick_rules_html(game, rules) if isinstance(rules, dict) else '<div class="rules-box rules-empty"><div class="rules-label">📖 Правила</div><p class="rules-text">Правила в разработке</p></div>'
+            st.session_state["show_quick_rules"] = table_time_details_html(game, details) + body
+            st.session_state["show_quick_rules_title"] = game
+            return
         st.toast("Правила пока не добавлены")
         return
     st.session_state["show_quick_rules"] = quick_rules_html(game, data)
@@ -1669,6 +1743,33 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
 .tt-pill-value { font-size: .86rem; font-weight: 700; color: #fff; }
 .tt-pill--muted { border-color: rgba(var(--accent-rgb), .24); background: rgba(var(--accent-rgb), .08); }
 .tt-stars { color: #ffd166; letter-spacing: .08em; }
+.tt-head { display: flex; align-items: flex-start; gap: 14px; }
+.tt-head-icon {
+    width: 62px; height: 62px; flex: 0 0 62px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px; border-radius: 18px;
+    background: rgba(var(--accent-rgb), .16);
+    border: 1px solid rgba(var(--accent-rgb), .35);
+    box-shadow: 0 8px 20px rgba(0,0,0,.22);
+}
+.tt-head-main { min-width: 0; flex: 1 1 auto; }
+.tt-head-kicker { font-size: .64rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.tt-head-title { color: #fff; font-size: 1.35rem; font-weight: 800; line-height: 1.2; margin-bottom: 12px; word-break: break-word; }
+.tt-pills--head { margin-top: 2px; }
+.tt-prop-list { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.tt-prop-item { display: flex; align-items: flex-start; gap: 10px; color: #d6dbe7; font-size: .92rem; line-height: 1.6; }
+.tt-prop-dot { width: 8px; height: 8px; flex: 0 0 8px; margin-top: .45rem; border-radius: 999px; background: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .10); }
+.recent-party { margin-bottom: 10px; }
+.recent-party:last-child { margin-bottom: 0; }
+.recent-party-title { color: #fff; font-weight: 700; font-size: .94rem; margin-bottom: 4px; }
+.recent-party-meta { color: var(--muted); font-size: .8rem; line-height: 1.55; }
+
+@media (max-width: 640px) {
+    .tt-head { gap: 12px; }
+    .tt-head-icon { width: 54px; height: 54px; flex-basis: 54px; font-size: 26px; border-radius: 16px; }
+    .tt-head-title { font-size: 1.12rem; }
+    .tt-pill { padding: 8px 10px; }
+}
 
 .tip {
     display: flex; gap: .6rem; align-items: flex-start; padding: .8rem .95rem; border-radius: 14px;
@@ -1874,6 +1975,123 @@ if menu == "Главная":
         """,
         unsafe_allow_html=True,
     )
+
+    # --- СЛУЧАЙНАЯ ИГРА ---
+    st.markdown(
+        """
+        <div class="section-head">
+            <div>
+                <div class="section-title">🎲 Случайная игра</div>
+                <div class="section-sub">Не знаешь, во что сыграть — выбери случайную</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    if st.button("Показать", key="home_random_game", use_container_width=True):
+        pool = list(dict.fromkeys([*COLLECTION_GAMES, *GAME_DETAILS.keys()]))
+        pick = random.choice(pool) if pool else None
+        if pick:
+            st.session_state["home_random_pick"] = pick
+
+    pick = st.session_state.get("home_random_pick")
+    if pick:
+        pick_name = html.escape(str(pick))
+        pick_icon = html.escape(game_icon(pick))
+        details = GAME_DETAILS.get(str(pick))
+        if details:
+            players = html.escape(str(details.get("players", "—")))
+            time_text = html.escape(str(details.get("time", "—")))
+            props = details.get("props", [])
+            props_text = ", ".join(str(p) for p in props) if isinstance(props, list) else str(props)
+            props_text = html.escape(props_text) if props_text else "—"
+            meta = f"👥 {players} · ⏱ {time_text} · 🎒 {props_text}"
+        else:
+            meta = "Из коллекции"
+        with st.container(key="home_random_pick_card"):
+            st.markdown(
+                f"""
+                <div class="game-card">
+                    <div class="game-card-head">
+                        <div class="game-card-ico">{pick_icon}</div>
+                        <div class="game-card-name">{pick_name}</div>
+                    </div>
+                    <div class="game-card-meta">{meta}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            rc1, rc2 = st.columns(2, gap="small")
+            with rc1:
+                if st.button("📖 Открыть правила", key="home_random_open_rules", use_container_width=True):
+                    open_quick_rules(str(pick))
+            with rc2:
+                if st.button("🎲 Ещё вариант", key="home_random_reroll", use_container_width=True):
+                    pool = [g for g in dict.fromkeys([*COLLECTION_GAMES, *GAME_DETAILS.keys()]) if g != pick]
+                    st.session_state["home_random_pick"] = random.choice(pool or [pick])
+                    st.rerun()
+    else:
+        st.markdown(
+            """
+            <div class="note-card">
+                <div class="note-title">Нужна идея для вечера?</div>
+                <div class="note-text">Нажми кнопку выше — покажу случайную игру из коллекции и «Тейбл Тайм».</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    # --- НЕДАВНИЕ ПАРТИИ ---
+    st.markdown(
+        """
+        <div class="section-head">
+            <div>
+                <div class="section-title">🕓 Недавние партии</div>
+                <div class="section-sub">Последние записи из журнала</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    recent_entries = sorted(
+        load_journal(),
+        key=lambda e: str(e.get("date", "")),
+        reverse=True,
+    )[:3]
+    if recent_entries:
+        recent_html = []
+        for e in recent_entries:
+            game = html.escape(str(e.get("game", "—")))
+            dt = html.escape(str(e.get("date", "—")))
+            winner = html.escape(str(e.get("winner", "")) or "—")
+            players = e.get("participants", [])
+            players_text = ""
+            if isinstance(players, list) and players:
+                players_text = f" · 👥 {html.escape(', '.join(str(p) for p in players[:4]))}"
+                if len(players) > 4:
+                    players_text += "…"
+            recent_html.append(
+                f"""
+                <div class="recent-party">
+                    <div class="recent-party-title">🎲 {game}</div>
+                    <div class="recent-party-meta">📅 {dt} · 🏆 {winner}{players_text}</div>
+                </div>
+                """
+            )
+        st.markdown(
+            '<div class="note-card">' + "".join(recent_html) + '</div>',
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown(
+            """
+            <div class="note-card">
+                <div class="note-title">Пока нет записей</div>
+                <div class="note-text">Сыгранные партии появятся здесь после добавления в «Журнал партий».</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
     # --- ЗАКРЕПЛЁННЫЕ ИГРЫ ---
     st.markdown(
@@ -2205,15 +2423,15 @@ elif menu == "Тейбл Тайм":
         )
 
         details = GAME_DETAILS.get(selected_game)
+        icon = html.escape(game_icon(selected_game))
+        title = html.escape(selected_game)
+
         if details:
             players = html.escape(str(details.get("players", "—")))
             time_text = html.escape(str(details.get("time", "—")))
             props = details.get("props", [])
-            if isinstance(props, list):
-                props_text = ", ".join(str(p) for p in props)
-            else:
-                props_text = str(props)
-            props_text = html.escape(props_text) if props_text else "—"
+            props_list = [str(p) for p in props] if isinstance(props, list) else [str(props)] if props else []
+            props_text = html.escape(", ".join(props_list)) if props_list else "—"
             difficulty = int(details.get("difficulty", 0) or 0)
             stars = "★" * max(0, min(3, difficulty)) + "☆" * (3 - max(0, min(3, difficulty)))
             stars_html = (
@@ -2221,59 +2439,116 @@ elif menu == "Тейбл Тайм":
                 f'<span class="tt-pill-value tt-stars">{html.escape(stars)}</span></span>'
                 if difficulty else ""
             )
+
             st.markdown(
                 f"""
-                <div class="tt-scoreboard">
-                    <div class="tt-scoreboard-title">🎲 Табло игры</div>
-                    <div class="tt-pills">
-                        <span class="tt-pill"><span class="tt-pill-label">Игроки</span> <span class="tt-pill-value">👥 {players}</span></span>
-                        <span class="tt-pill"><span class="tt-pill-label">Время</span> <span class="tt-pill-value">⏱ {time_text}</span></span>
-                        <span class="tt-pill"><span class="tt-pill-label">Реквизит</span> <span class="tt-pill-value">🎒 {props_text}</span></span>
-                        {stars_html}
+                <div class="tt-scoreboard tt-scoreboard--hero">
+                    <div class="tt-head">
+                        <div class="tt-head-icon">{icon}</div>
+                        <div class="tt-head-main">
+                            <div class="tt-head-kicker">{html.escape(game_season)} · Серия {game_number}</div>
+                            <div class="tt-head-title">{title}</div>
+                            <div class="tt-pills tt-pills--head">
+                                <span class="tt-pill"><span class="tt-pill-label">Игроки</span> <span class="tt-pill-value">👥 {players}</span></span>
+                                <span class="tt-pill"><span class="tt-pill-label">Время</span> <span class="tt-pill-value">⏱ {time_text}</span></span>
+                                <span class="tt-pill"><span class="tt-pill-label">Реквизит</span> <span class="tt-pill-value">🎒 {props_text}</span></span>
+                                {stars_html}
+                            </div>
+                        </div>
                     </div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
 
-            rules = details.get("rules")
-            if isinstance(rules, dict):
-                rows = []
-                for label, text in rules.items():
-                    if not text:
-                        continue
-                    emoji, tone = RULE_TAG_META.get(label, ("✦", "default"))
-                    safe_text = html.escape(str(text)).replace("\n", "<br>")
-                    rows.append(
-                        f'<div class="qr-row">'
-                        f'<span class="qr-tag qr-tag--{tone}">{emoji} {html.escape(label)}</span>'
-                        f'<span class="qr-text">{safe_text}</span>'
-                        f'</div>'
+            tab_rules, tab_props, tab_tip = st.tabs(["📖 Правила", "🎒 Реквизит", "💡 Совет"])
+
+            with tab_rules:
+                rules = details.get("rules")
+                if isinstance(rules, dict):
+                    rows = []
+                    for label, text in rules.items():
+                        if not text:
+                            continue
+                        emoji, tone = RULE_TAG_META.get(label, ("✦", "default"))
+                        safe_text = html.escape(str(text)).replace("\n", "<br>")
+                        rows.append(
+                            f'<div class="qr-row">'
+                            f'<span class="qr-tag qr-tag--{tone}">{emoji} {html.escape(label)}</span>'
+                            f'<span class="qr-text">{safe_text}</span>'
+                            f'</div>'
+                        )
+                    st.markdown(
+                        '<div class="rules-box">'
+                        '<div class="rules-label">📖 Краткие правила</div>'
+                        + "".join(rows)
+                        + '</div>',
+                        unsafe_allow_html=True,
                     )
-                st.markdown(
-                    '<div class="rules-box">'
-                    '<div class="rules-label">📖 Правила</div>'
-                    + "".join(rows)
-                    + '</div>',
-                    unsafe_allow_html=True,
-                )
-            else:
-                st.markdown(
-                    """
-                    <div class="rules-box rules-empty">
-                        <div class="rules-label">📖 Правила</div>
-                        <p class="rules-text">Правила в разработке</p>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
+                else:
+                    st.markdown(
+                        """
+                        <div class="rules-box rules-empty">
+                            <div class="rules-label">📖 Правила</div>
+                            <p class="rules-text">Правила в разработке</p>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+
+            with tab_props:
+                if props_list:
+                    items = "".join(
+                        f'<div class="tt-prop-item"><span class="tt-prop-dot"></span><span>{html.escape(item)}</span></div>'
+                        for item in props_list
+                    )
+                    st.markdown(
+                        f"""
+                        <div class="rules-box">
+                            <div class="rules-label">🎒 Что понадобится</div>
+                            <div class="tt-prop-list">{items}</div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+                else:
+                    st.info("Реквизит пока не указан.")
+
+            with tab_tip:
+                tip = str(details.get("tip", "")).strip()
+                if tip:
+                    st.markdown(
+                        f"""
+                        <div class="rules-box">
+                            <div class="rules-label">💡 Совет</div>
+                            <p class="rules-text">{html.escape(tip)}</p>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+                else:
+                    st.markdown(
+                        """
+                        <div class="rules-box rules-empty">
+                            <div class="rules-label">💡 Совет</div>
+                            <p class="rules-text">Совет для этой игры появится позже.</p>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
         else:
             st.markdown(
                 f"""
-                <div class="tt-scoreboard">
-                    <div class="tt-scoreboard-title">🎲 Табло игры</div>
-                    <div class="tt-pills">
-                        <span class="tt-pill tt-pill--muted"><span class="tt-pill-label">Игра</span> <span class="tt-pill-value">{html.escape(selected_game)}</span></span>
+                <div class="tt-scoreboard tt-scoreboard--hero">
+                    <div class="tt-head">
+                        <div class="tt-head-icon">{icon}</div>
+                        <div class="tt-head-main">
+                            <div class="tt-head-kicker">{html.escape(game_season)} · Серия {game_number}</div>
+                            <div class="tt-head-title">{title}</div>
+                            <div class="tt-pills tt-pills--head">
+                                <span class="tt-pill tt-pill--muted"><span class="tt-pill-label">Игра</span> <span class="tt-pill-value">{title}</span></span>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="rules-box rules-empty">
