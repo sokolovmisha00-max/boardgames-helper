@@ -89,6 +89,14 @@ THEMES = {
         "bg": "#0b0e14",
         "bg_top": "#0d1018",
     },
+    "Профили игроков": {
+        "accent": "#6c5ce7",
+        "accent2": "#a29bfe",
+        "rgb": "108,92,231",
+        "on_accent": "#ffffff",
+        "bg": "#0b0e14",
+        "bg_top": "#0d1018",
+    },
 }
 
 HOME_GAMES = [
