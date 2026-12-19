@@ -80,6 +80,12 @@ def _cards_color(done, total, pct):
         return "#ffb703"
     return "#ef476f"
 
+def _attack_colors(attack_type):
+    a = (attack_type or "").strip().lower()
+    if "даль" in a:
+        return ("#4ea8de", "#a9def9")
+    return ("#ff6b35", "#ffb4a2")
+
 def _hero_card_html(s, custom=False):
     name = _esc(s.get("name", "—"))
     hero = _esc(s.get("hero", "—"))
@@ -116,9 +122,17 @@ def _hero_card_html(s, custom=False):
                 f'👟 {_esc(move)}</span>'
             )
         if attack_type:
+            atk_col, atk_col2 = _attack_colors(attack_type)
             custom_pills += (
-                f'<span class="um-pill um-pill-atk" style="border-color:#ffb703; color:#ffe066;">'
+                f'<span class="um-pill um-pill-atk" style="border-color:{atk_col}; color:{atk_col2};">'
                 f'⚔ {_esc(attack_type)}</span>'
+            )
+        minions = s.get("minions")
+        if isinstance(minions, dict) and minions.get("name"):
+            m_count = minions.get("count", "")
+            custom_pills += (
+                f'<span class="um-pill um-pill-minions" style="border-color:#c77dff; color:#e0aaff;">'
+                f'👥 {_esc(minions.get("name"))} ×{_esc(m_count)}</span>'
             )
 
     ability_block = ""
