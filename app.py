@@ -796,11 +796,9 @@ COLLECTION = {
 
 COLLECTION_GAMES = sorted({g for games in COLLECTION.values() for g in games})
 
-
 JOURNAL_FILE = Path(__file__).resolve().parent / "games_journal.json"
 PLAYERS_FILE = Path(__file__).resolve().parent / "players.json"
 DEFAULT_AVATARS = ["🎲", "🦊", "🐺", "🦉", "🐙", "🐻", "🐼", "🦁", "🐯", "🐸", "🐵", "🦄"]
-
 
 def load_journal() -> list[dict]:
     """Загружает журнал партий из JSON-файла в папке проекта."""
@@ -816,7 +814,6 @@ def load_journal() -> list[dict]:
         st.session_state.game_journal = entries
     return st.session_state.game_journal
 
-
 def save_journal(entries: list[dict]) -> None:
     """Сохраняет журнал и в session_state, и в JSON-файл."""
     st.session_state.game_journal = entries
@@ -826,7 +823,6 @@ def save_journal(entries: list[dict]) -> None:
         )
     except OSError:
         st.warning("Не удалось записать журнал в файл — данные сохранены только в этой сессии.")
-
 
 def load_players() -> list[dict]:
     """Загружает список игроков из отдельного JSON-файла."""
@@ -845,7 +841,6 @@ def load_players() -> list[dict]:
         st.session_state.players_list = players
     return st.session_state.players_list
 
-
 def save_players(players: list[dict]) -> None:
     """Сохраняет список игроков в session_state и JSON-файл."""
     st.session_state.players_list = players
@@ -855,7 +850,6 @@ def save_players(players: list[dict]) -> None:
         )
     except OSError:
         st.warning("Не удалось записать список игроков в файл — данные сохранены только в этой сессии.")
-
 
 # База КРАТКИХ правил (Цель / Ход / Важно — в едином стиле сайта)
 QUICK_RULES = {
@@ -1156,7 +1150,6 @@ LOCATION_BADGES = {
 }
 LOCATION_FILTERS = ["Все", "Дома", "На полке", "У друга", "В пути", "Проданы"]
 
-
 def load_collection_locations() -> dict:
     try:
         if COLLECTION_LOCATIONS_FILE.exists():
@@ -1173,7 +1166,6 @@ def load_collection_locations() -> dict:
         pass
     return {}
 
-
 def save_collection_locations(locations: dict) -> None:
     clean = {}
     for k, v in (locations or {}).items():
@@ -1186,12 +1178,10 @@ def save_collection_locations(locations: dict) -> None:
         encoding="utf-8",
     )
 
-
 def get_game_location(name: str) -> str:
     locs = st.session_state.get("collection_locations", {})
     loc = str(locs.get(name, "Дома")).strip()
     return loc if loc in LOCATION_OPTIONS else "Дома"
-
 
 def set_game_location(name: str, location: str) -> None:
     locs = dict(st.session_state.get("collection_locations", {}))
@@ -1201,8 +1191,6 @@ def set_game_location(name: str, location: str) -> None:
     locs[name] = loc
     st.session_state["collection_locations"] = locs
     save_collection_locations(locs)
-
-
 
 def load_pinned_games() -> list[str]:
     """Загружает закреплённые игры из session_state или JSON-файла."""
@@ -1217,7 +1205,6 @@ def load_pinned_games() -> list[str]:
             games = []
         st.session_state.pinned_games = games
     return st.session_state.pinned_games
-
 
 def save_pinned_games(games: list[str]) -> None:
     """Сохраняет закреплённые игры в session_state и JSON-файл."""
@@ -1234,7 +1221,6 @@ def save_pinned_games(games: list[str]) -> None:
     except OSError:
         st.warning("Не удалось записать закреплённые игры в файл — список сохранён только в этой сессии.")
 
-
 def toggle_pin(game: str) -> None:
     """Добавляет или убирает игру в закреплённых."""
     pinned = load_pinned_games()
@@ -1245,7 +1231,6 @@ def toggle_pin(game: str) -> None:
         save_pinned_games(pinned + [game])
         st.toast(f"«{game}» закреплена на главном экране")
 
-
 def pin_toggle_button(game: str, key: str) -> None:
     """Кнопка-переключатель «Закрепить / Открепить» для любой сортировки."""
     pinned = load_pinned_games()
@@ -1253,7 +1238,6 @@ def pin_toggle_button(game: str, key: str) -> None:
     if st.button(label, key=key, use_container_width=True):
         toggle_pin(game)
         st.rerun()
-
 
 def rules_for_game(game: str):
     """Находит краткие правила для игры по названию."""
@@ -1267,7 +1251,6 @@ def rules_for_game(game: str):
     if name in unmatched_names and "Unmatched" in QUICK_RULES:
         return QUICK_RULES["Unmatched"]
     return None
-
 
 def table_time_details_html(game: str, details: dict) -> str:
     """Карточка-табло для случайной игры из «Тейбл Тайм»."""
@@ -1303,7 +1286,6 @@ def table_time_details_html(game: str, details: dict) -> str:
     </div>
     """
 
-
 def rules_plain_text(game: str) -> str:
     """Текст правил для копирования."""
     data = rules_for_game(game)
@@ -1332,7 +1314,6 @@ def rules_plain_text(game: str) -> str:
         return "\n".join(lines)
     return f"{game}\nПравила пока не добавлены"
 
-
 def open_quick_rules(game: str) -> None:
     """Открывает модалку с правилами или сообщает, что их ещё нет."""
     data = rules_for_game(game)
@@ -1350,7 +1331,6 @@ def open_quick_rules(game: str) -> None:
     st.session_state["show_quick_rules"] = quick_rules_html(game, data)
     st.session_state["show_quick_rules_title"] = game
     st.session_state["show_quick_rules_plain"] = rules_plain_text(game)
-
 
 def render_quick_rules_modal() -> None:
     """Общее модальное окно кратких правил (доступно из любой вкладки)."""
@@ -1403,11 +1383,9 @@ def render_quick_rules_modal() -> None:
 
     show_rules_modal()
 
-
 def player_options(players: list[dict]) -> list[str]:
     """Варианты игроков для выбора в форме партии."""
     return [f"{p['avatar']} {p['name']}" for p in players]
-
 
 def avatar_for_player(name: str, players: list[dict]) -> str:
     """Находит аватар игрока по имени; если его нет — стандартный эмодзи."""
@@ -1416,7 +1394,6 @@ def avatar_for_player(name: str, players: list[dict]) -> str:
         if str(p.get("name", "")).strip() == target:
             return str(p.get("avatar", "")) or "🎲"
     return "🎲"
-
 
 def achievement_badges(entries: list[dict]) -> list[dict]:
     """Простые ачивки по журналу партий."""
@@ -1465,7 +1442,6 @@ def games_journal_options() -> list[str]:
     options = base + sorted(set(custom))
     return options + ["Другая игра (ввести вручную)"]
 
-
 def journal_entry_date(entry: dict) -> date:
     """Приводит дату записи к ``date``; для битых значений возвращает минимум."""
     raw = str(entry.get("date", "") or "").strip()
@@ -1500,7 +1476,6 @@ if st.session_state.menu_choice not in MENU:
 if st.session_state.current_season not in EPISODES:
     st.session_state.current_season = "Сезон 1"
 
-
 # ---------------------------------------------------------------------------
 # CALLBACKS
 # ---------------------------------------------------------------------------
@@ -1509,14 +1484,11 @@ def go_to(menu_name: str) -> None:
     st.session_state.menu_choice = menu_name
     st.session_state.selected_game = None
 
-
 def open_game(season_name: str, game_name: str) -> None:
     st.session_state.selected_game = game_name
 
-
 def close_game() -> None:
     st.session_state.selected_game = None
-
 
 def next_ew_phase() -> None:
     if st.session_state.ew_phase < 4:
@@ -1525,14 +1497,12 @@ def next_ew_phase() -> None:
         st.session_state.ew_phase = 1
         st.session_state.ew_round += 1
 
-
 def next_r_phase() -> None:
     if st.session_state.r_phase < 6:
         st.session_state.r_phase += 1
     else:
         st.session_state.r_phase = 1
         st.session_state.r_round += 1
-
 
 # ---------------------------------------------------------------------------
 # HTML-ПОМОЩНИКИ
@@ -1552,7 +1522,6 @@ def page_hero(icon: str, title: str, subtitle: str, kicker: str) -> None:
         """,
         unsafe_allow_html=True,
     )
-
 
 def progress_block(value: int, total: int, title: str, dots: bool = True) -> None:
     percent = max(0.0, min(100.0, value / total * 100))
@@ -1580,7 +1549,6 @@ def progress_block(value: int, total: int, title: str, dots: bool = True) -> Non
         unsafe_allow_html=True,
     )
 
-
 def game_icon(game_name: str) -> str:
     """Иконка игры: из кратких правил, справочника или по хэшу названия."""
     data = rules_for_game(game_name)
@@ -1590,7 +1558,6 @@ def game_icon(game_name: str) -> str:
         return GAME_ICONS[game_name]
     return FALLBACK_ICONS[sum(ord(ch) for ch in game_name) % len(FALLBACK_ICONS)]
 
-
 def rules_for(game_name: str):
     if game_name in RULES:
         return RULES[game_name]
@@ -1598,7 +1565,6 @@ def rules_for(game_name: str):
         if game_name.startswith(known_name):
             return text
     return None
-
 
 def slider_style(block_key: str, value: int, maximum: int, color: str, rgb: str) -> str:
     percent = value / maximum * 100 if maximum else 0
@@ -1620,7 +1586,6 @@ def slider_style(block_key: str, value: int, maximum: int, color: str, rgb: str)
         }}
     </style>
     """
-
 
 CSS_TEMPLATE = """
 <style>
@@ -2185,7 +2150,6 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
     .brand-pill { display: none; }
 }
 
-
 </style>
 """
 
@@ -2202,7 +2166,6 @@ def inject_css(theme: dict) -> None:
     for token, value in replacements.items():
         css = css.replace(token, value)
     st.markdown(css, unsafe_allow_html=True)
-
 
 menu = st.session_state.menu_choice
 inject_css(THEMES[menu])
@@ -2581,8 +2544,8 @@ if menu == "Главная":
         st.markdown(
             """
             <div class="note-card">
-                <div class="note-title">Нужна идея для вечера?</div>
-                <div class="note-text">Нажми кнопку выше — покажу случайную игру из коллекции и «Тейбл Тайм».</div>
+                <div class="note-title"></div>
+                <div class="note-text"></div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -3582,7 +3545,6 @@ if menu == "Герои":
         """,
         unsafe_allow_html=True,
     )
-
 
 # Общее модальное окно правил (главная / коллекция)
 render_quick_rules_modal()
