@@ -1242,7 +1242,7 @@ def pin_toggle_button(game: str, key: str) -> None:
 def rules_for_game(game: str):
     """Находит краткие правила для игры по названию."""
     name = str(game)
-    # Сначала точные/длинные совпадения, чтобы «Картавентура 2» не ловила «Картавентура»
+    # Сначала точные/длинные совпадения в QUICK_RULES
     for key in sorted(QUICK_RULES.keys(), key=len, reverse=True):
         if key in name:
             return QUICK_RULES[key]
@@ -1250,6 +1250,10 @@ def rules_for_game(game: str):
     unmatched_names = set(COLLECTION.get("🦸 Unmatched", []))
     if name in unmatched_names and "Unmatched" in QUICK_RULES:
         return QUICK_RULES["Unmatched"]
+    # Ищем в GAME_DETAILS (для игр «Тейбл Тайм»)
+    for key, details in GAME_DETAILS.items():
+        if key in name and details.get("rules"):
+            return details["rules"]
     return None
 
 def table_time_details_html(game: str, details: dict) -> str:
