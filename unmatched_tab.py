@@ -340,6 +340,18 @@ def render_unmatched_tab(rules_text=None):
     _inject_card_css()
     st.header("⚔️ Unmatched")
 
+    vd_hero = st.session_state.get("vd_open_hero")
+    if vd_hero:
+        if st.button("← Назад к списку персонажей", key="vd_back_btn"):
+            st.session_state.pop("vd_open_hero", None)
+            st.rerun()
+        hero_data = next((s for s in st.session_state.get("custom_sets", []) if s.get("name") == vd_hero), None)
+        hp_default = (hero_data or {}).get("hp", 20)
+        minions = (hero_data or {}).get("minions")
+        render_virtual_deck(vd_hero, hp_default=hp_default, minions=minions)
+        return
+
+
     if "unmatched_hp" not in st.session_state:
         st.session_state["unmatched_hp"] = 20
     if "unmatched_deck" not in st.session_state:
