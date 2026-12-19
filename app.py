@@ -17,9 +17,9 @@ st.set_page_config(
 # ДАННЫЕ ПРИЛОЖЕНИЯ
 # ---------------------------------------------------------------------------
 
-MENU = ["⚔️ Unmatched", "Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм", "Журнал партий", "Профили игроков", "Моя коллекция", "Герои"]
+MENU = ["🔥 Берсерк", "⚔️ Unmatched", "Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм", "Журнал партий", "Профили игроков", "Моя коллекция", "Герои"]
 
-NAV_ICONS = {"⚔️ Unmatched": "⚔️", 
+NAV_ICONS = {"🔥 Берсерк": "🔥", "⚔️ Unmatched": "⚔️", 
     "Главная": "🏠",
     "Вечная зима": "🏔️",
     "Робинзон Крузо": "🏝️",
@@ -32,7 +32,14 @@ NAV_ICONS = {"⚔️ Unmatched": "⚔️",
     "рофили игроков": "👤"
 }
 
-THEMES = {"⚔️ Unmatched": {
+THEMES = {"🔥 Берсерк": {
+        "accent": "#7b2cbf",
+        "accent2": "#c77dff",
+        "rgb": "123,44,191",
+        "on_accent": "#ffffff",
+        "bg": "#0b0e14",
+        "bg_top": "#0d1018",
+    }, "⚔️ Unmatched": {
         "accent": "#7b2cbf",
         "accent2": "#c77dff",
         "rgb": "123,44,191",
@@ -107,6 +114,7 @@ THEMES = {"⚔️ Unmatched": {
 }
 
 from unmatched_tab import render_unmatched_tab
+from berserk_tab import render_berserk_tab
 
 HOME_GAMES = [
     {
@@ -2725,6 +2733,8 @@ if menu == "Главная":
 # ---------------------------------------------------------------------------
 elif menu == "⚔️ Unmatched":
     render_unmatched_tab(rules_text=QUICK_RULES.get("Unmatched"))
+elif menu == "🔥 Берсерк":
+    render_berserk_tab(rules_text=QUICK_RULES.get("Берсерк"))
 
 elif menu == "Вечная зима":
     phase = st.session_state.ew_phase

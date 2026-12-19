@@ -1,0 +1,30 @@
+[
+  {
+    "name": "Веном",
+    "hero": "Веном",
+    "role": "Танк",
+    "faction": "Marvel Rivals",
+    "difficulty": "★★★☆☆",
+    "ability": "—",
+    "cards_done": 0,
+    "cards_total": 30,
+    "hp": 17,
+    "move": 2,
+    "attack_type": "Ближняя",
+    "has_data": false
+  },
+  {
+    "name": "Халк",
+    "hero": "Халк",
+    "role": "Танк",
+    "faction": "Marvel Rivals",
+    "difficulty": "★★★★☆",
+    "ability": "—",
+    "cards_done": 0,
+    "cards_total": 30,
+    "hp": 14,
+    "move": 2,
+    "attack_type": "Ближняя",
+    "has_data": false
+  }
+]
