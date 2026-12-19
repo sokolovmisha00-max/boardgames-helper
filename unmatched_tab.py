@@ -377,6 +377,18 @@ def render_unmatched_tab(rules_text=None):
     n_empty = n_total - n_ready
     st.caption(f"Мои персонажи: готово **{n_ready}**, без паспорта **{n_empty}** (всего {n_total})")
 
+    # --- Быстрый вход в виртуальную колоду ---
+    _ready_custom = [s.get("name") for s in custom_sets if _has_data(s)]
+    if _ready_custom:
+        _vd_col1, _vd_col2 = st.columns([3, 1])
+        with _vd_col1:
+            _vd_pick = st.selectbox("🃏 Виртуальная колода: выбери героя", ["—"] + _ready_custom, key="vd_quick_select")
+        with _vd_col2:
+            st.write("")
+            if st.button("Открыть стол", key="vd_quick_open") and _vd_pick != "—":
+                st.session_state["vd_open_hero"] = _vd_pick
+                st.rerun()
+
     mode = st.radio(
         "Показать:",
         ["Официальные наборы", "Мои персонажи", "Все"],
