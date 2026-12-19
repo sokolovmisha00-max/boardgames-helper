@@ -6,15 +6,15 @@ import streamlit as st
 import html as _html
 
 OFFICIAL_SETS = [
-    {"name": "Tom 1",                    "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
-    {"name": "Робин Гуд Бингфут",        "hero": "Робин Гуд / Бингфут", "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
-    {"name": "Удивительные приключения", "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
-    {"name": "Удары судьбы",             "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
-    {"name": "Шапочка Беовульф",         "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
-    {"name": "Дедпул и Брюс Ли",         "hero": "Дедпул / Брюс Ли",   "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
-    {"name": "Tom 3",                    "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
-    {"name": "Джин и Гудини (подарок)",  "hero": "Джин / Гудини",      "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
-    {"name": "Тирекс",                   "hero": "Тирекс",             "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
+    {"name": "Tom 1",                    "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30, "hp": 20, "move": 2, "attack_type": "Ближняя"},
+    {"name": "Робин Гуд Бингфут",        "hero": "Робин Гуд / Бингфут", "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30, "hp": 20, "move": 2, "attack_type": "Ближняя"},
+    {"name": "Удивительные приключения", "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30, "hp": 20, "move": 2, "attack_type": "Ближняя"},
+    {"name": "Удары судьбы",             "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30, "hp": 20, "move": 2, "attack_type": "Ближняя"},
+    {"name": "Шапочка Беовульф",         "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30, "hp": 20, "move": 2, "attack_type": "Ближняя"},
+    {"name": "Дедпул и Брюс Ли",         "hero": "Дедпул / Брюс Ли",   "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30, "hp": 20, "move": 2, "attack_type": "Ближняя"},
+    {"name": "Tom 3",                    "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30, "hp": 20, "move": 2, "attack_type": "Ближняя"},
+    {"name": "Джин и Гудини (подарок)",  "hero": "Джин / Гудини",      "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30, "hp": 20, "move": 2, "attack_type": "Ближняя"},
+    {"name": "Тирекс",                   "hero": "Тирекс",             "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30, "hp": 20, "move": 2, "attack_type": "Ближняя"},
 ]
 
 DEFAULT_RULES = (
@@ -89,6 +89,10 @@ def _hero_card_html(s):
     role_esc = _esc(role)
     accent, accent2, role_icon = _role_colors(role)
 
+    hp = s.get("hp", 20)
+    move = s.get("move", 2)
+    attack_type = _esc(s.get("attack_type", "—"))
+
     done, total, pct = _cards_info(s)
     card_color = _cards_color(done, total, pct)
 
@@ -113,6 +117,9 @@ def _hero_card_html(s):
         f'<span class="um-pill um-pill-diff" title="Сложность">{diff}</span>'
         f'<span class="um-pill um-pill-cards" style="border-color:{card_color}; color:{card_color};">'
         f'🃏 {done}/{total} · {pct}%</span>'
+        f'<span class="um-pill um-pill-hp" style="border-color:#ff006e; color:#ffb3c6;">❤ {hp}</span>'
+        f'<span class="um-pill um-pill-move" style="border-color:#3a86ff; color:#9bf6ff;">👟 {move}</span>'
+        f'<span class="um-pill um-pill-atk" style="border-color:#ffb703; color:#ffe066;">⚔ {attack_type}</span>'
         f'</div>'
         f'<div class="um-ability">'
         f'<span class="um-ability-label">Способности</span>'
@@ -214,10 +221,13 @@ def render_unmatched_tab(rules_text=None):
                 role = st.selectbox("Роль", ["Танк", "ДПС", "Хилл", "Другое"], key="hero_role")
             with c2:
                 difficulty = st.selectbox("Сложность", ["★☆☆☆☆", "★★☆☆☆", "★★★☆☆", "★★★★☆", "★★★★★"], index=2, key="hero_diff")
-                ability = st.text_input("Способности (кратко)", key="hero_ability")
+                hp = st.number_input("HP", min_value=1, max_value=40, value=20, step=1, key="hero_hp")
+                move = st.number_input("Скорость", min_value=1, max_value=5, value=2, step=1, key="hero_move")
             with c3:
+                attack_type = st.selectbox("Атака", ["Ближняя", "Дальняя"], key="hero_attack")
                 cards_done = st.number_input("Готово карт", min_value=0, max_value=60, value=30, step=1, key="hero_cards_done")
                 cards_total = st.number_input("Всего карт", min_value=1, max_value=60, value=30, step=1, key="hero_cards_total")
+            ability = st.text_area("Способности", key="hero_ability", height=80)
             submitted = st.form_submit_button("Добавить / обновить")
             if submitted and name.strip():
                 new_entry = {
@@ -228,6 +238,9 @@ def render_unmatched_tab(rules_text=None):
                     "ability": ability.strip() or "—",
                     "cards_done": int(cards_done),
                     "cards_total": int(cards_total),
+                    "hp": int(hp),
+                    "move": int(move),
+                    "attack_type": attack_type,
                 }
                 updated = [s for s in custom_sets if s.get("name") != new_entry["name"]]
                 updated.append(new_entry)

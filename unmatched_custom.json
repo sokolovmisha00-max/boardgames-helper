@@ -4,54 +4,72 @@
     "hero": "Веном",
     "role": "Танк",
     "difficulty": "★★★☆☆",
-    "ability": "Симбиот · живучесть",
+    "ability": "Внеземная биология. После каждого перемещения с усилением нанесите 1 урон смежному бойцу.",
     "cards_done": 29,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 17,
+    "move": 2,
+    "attack_type": "Ближняя"
   },
   {
     "name": "Халк",
     "hero": "Халк",
     "role": "Танк",
     "difficulty": "★★★★☆",
-    "ability": "Ярость · сокрушение",
+    "ability": "Вы начинаете в форме Халка. Когда заканчиваются жизни — Брюс Беннер. Халк усиливает перемещение и может проходить через бойцов.",
     "cards_done": 25,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 14,
+    "move": 2,
+    "attack_type": "Ближняя"
   },
   {
     "name": "Грут",
     "hero": "Грут",
     "role": "Танк",
     "difficulty": "★★★★☆",
-    "ability": "Регенерация · корни",
+    "ability": "В начале хода разместите МАЛЕНЬКУЮ СТЕНУ в своей зоне. Противник сбрасывает 1 карту, чтобы убрать стену. Грут может атаковать через ячейку.",
     "cards_done": 30,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 20,
+    "move": 1,
+    "attack_type": "Ближняя"
   },
   {
     "name": "Доктор Стрэндж",
     "hero": "Доктор Стрэндж",
     "role": "Танк",
     "difficulty": "★★★★☆",
-    "ability": "Магия · порталы",
+    "ability": "ЦЕПИ МАГИИ. Когда Стрэндж накапливает 10+ тёмной энергии — получает урон-кол-во карт в ТЗ и выпалнивает эффект со знаком. Прибавляйте к разыгранной карте со знаком кол-во карт в стопке ТЗ.",
     "cards_done": 28,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 15,
+    "move": 2,
+    "attack_type": "Дальняя"
   },
   {
     "name": "Тор",
     "hero": "Тор",
     "role": "Танк",
     "difficulty": "★★★★☆",
-    "ability": "Молот · молнии",
+    "ability": "ВНЕЗЕМНАЯ БИОЛОГИЯ. При маневре с усилением перемещайте бойцов противника по своей траектории движения.",
     "cards_done": 29,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 17,
+    "move": 2,
+    "attack_type": "Ближняя"
   },
   {
     "name": "Пени",
     "hero": "Пени",
     "role": "Танк",
     "difficulty": "★★★★☆",
-    "ability": "Технологии · щит",
+    "ability": "В начале хода поместите мину в вашу зону. Когда боец противника проходит через мину — 1 урон, и Пенни Паркер берёт 1 карту.",
     "cards_done": 25,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 14,
+    "move": 2,
+    "attack_type": "Дальняя"
   },
   {
     "name": "Звёздный",
@@ -60,7 +78,10 @@
     "difficulty": "★★★★☆",
     "ability": "Космос · защита",
     "cards_done": 25,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 20,
+    "move": 2,
+    "attack_type": "Ближняя"
   },
   {
     "name": "Алая Ведьма",
@@ -69,7 +90,10 @@
     "difficulty": "★★★★☆",
     "ability": "Хаос · магия",
     "cards_done": 28,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 20,
+    "move": 2,
+    "attack_type": "Ближняя"
   },
   {
     "name": "Соколиный Глаз",
@@ -78,7 +102,10 @@
     "difficulty": "★★★★☆",
     "ability": "Точность · стрельба",
     "cards_done": 28,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 20,
+    "move": 2,
+    "attack_type": "Ближняя"
   },
   {
     "name": "Нэмор",
@@ -87,7 +114,10 @@
     "difficulty": "★★★★☆",
     "ability": "Море · трезубец",
     "cards_done": 28,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 20,
+    "move": 2,
+    "attack_type": "Ближняя"
   },
   {
     "name": "Хэла",
@@ -96,7 +126,10 @@
     "difficulty": "★★★★☆",
     "ability": "Клинки · тьма",
     "cards_done": 29,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 20,
+    "move": 2,
+    "attack_type": "Ближняя"
   },
   {
     "name": "Белка",
@@ -105,7 +138,10 @@
     "difficulty": "★★★★☆",
     "ability": "Прыжки · ловкость",
     "cards_done": 29,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 20,
+    "move": 2,
+    "attack_type": "Ближняя"
   },
   {
     "name": "Баки",
@@ -114,7 +150,10 @@
     "difficulty": "★★★☆☆",
     "ability": "Щит · рука",
     "cards_done": 27,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 20,
+    "move": 2,
+    "attack_type": "Ближняя"
   },
   {
     "name": "Лунный",
@@ -123,7 +162,10 @@
     "difficulty": "★★★★☆",
     "ability": "Луна · трансформация",
     "cards_done": 28,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 20,
+    "move": 2,
+    "attack_type": "Ближняя"
   },
   {
     "name": "Каратель",
@@ -132,7 +174,10 @@
     "difficulty": "★★★★☆",
     "ability": "Оружие · расплата",
     "cards_done": 27,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 20,
+    "move": 2,
+    "attack_type": "Ближняя"
   },
   {
     "name": "Ракета",
@@ -141,7 +186,10 @@
     "difficulty": "★★★☆☆",
     "ability": "Изобретения · поддержка",
     "cards_done": 28,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 20,
+    "move": 2,
+    "attack_type": "Ближняя"
   },
   {
     "name": "Локи",
@@ -150,7 +198,10 @@
     "difficulty": "★★★★☆",
     "ability": "Иллюзии · обман",
     "cards_done": 27,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 20,
+    "move": 2,
+    "attack_type": "Ближняя"
   },
   {
     "name": "Плащ и Кинжал",
@@ -159,7 +210,10 @@
     "difficulty": "★★★☆☆",
     "ability": "Свет · тьма",
     "cards_done": 28,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 20,
+    "move": 2,
+    "attack_type": "Ближняя"
   },
   {
     "name": "Гамбит",
@@ -168,7 +222,10 @@
     "difficulty": "★★★☆☆",
     "ability": "Карты · взрыв",
     "cards_done": 27,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 20,
+    "move": 2,
+    "attack_type": "Ближняя"
   },
   {
     "name": "Невидимка",
@@ -177,7 +234,10 @@
     "difficulty": "★★★☆☆",
     "ability": "Невидимость · щит",
     "cards_done": 27,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 20,
+    "move": 2,
+    "attack_type": "Ближняя"
   },
   {
     "name": "Джефф",
@@ -186,7 +246,10 @@
     "difficulty": "★★★☆☆",
     "ability": "Акула · поддержка",
     "cards_done": 26,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 20,
+    "move": 2,
+    "attack_type": "Ближняя"
   },
   {
     "name": "Адам Уорлок",
@@ -195,7 +258,10 @@
     "difficulty": "★★★★☆",
     "ability": "Космос · защита",
     "cards_done": 28,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 20,
+    "move": 2,
+    "attack_type": "Ближняя"
   },
   {
     "name": "Адам Уорлок (альт.)",
@@ -204,6 +270,9 @@
     "difficulty": "★★★★☆",
     "ability": "Космос · защита",
     "cards_done": 28,
-    "cards_total": 30
+    "cards_total": 30,
+    "hp": 20,
+    "move": 2,
+    "attack_type": "Ближняя"
   }
 ]
