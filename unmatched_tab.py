@@ -222,7 +222,7 @@ def _inject_card_css():
         ".um-ability-text{font-size:13px;}"
         ".um-pill{font-size:11.5px;padding:2px 8px;}"
         "}"
-        "</style>"
+        "div[data-testid='stExpander'] summary{display:flex !important;align-items:center !important;gap:8px !important;}div[data-testid='stExpander'] summary div[data-testid='stExpanderToggleIcon']{display:inline-flex !important;}div[data-testid='stExpander'] summary span{display:inline-flex;align-items:center;}div[data-testid='stExpander'] summary .material-symbols-rounded{display:inline-flex !important;}div[data-testid='stExpander'] summary p{display:inline !important;margin:0 !important;}</style>"
     )
     st.markdown(css, unsafe_allow_html=True)
 
