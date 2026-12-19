@@ -1510,7 +1510,7 @@ def go_to(menu_name: str) -> None:
     st.session_state.selected_game = None
 
 
-def open_game(game_name: str) -> None:
+def open_game(season_name: str, game_name: str) -> None:
     st.session_state.selected_game = game_name
 
 
