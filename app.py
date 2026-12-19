@@ -2752,11 +2752,11 @@ elif menu == "Unmatched":
 elif menu == "Берсерк":
     render_berserk_tab(rules_text=QUICK_RULES.get("Берсерк"))
 
-    elif menu == "Журнал партий":
+elif menu == "Журнал партий":
         st.header("📅 Журнал партий")
         st.info("Раздел журнала партий временно недоступен — проверь логи.")
 
-    elif menu == "Профили игроков":
+elif menu == "Профили игроков":
         st.header("👥 Профили игроков")
         st.info("Раздел профилей временно недоступен — проверь логи.")
 
