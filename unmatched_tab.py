@@ -181,22 +181,60 @@ def _inject_card_css():
         ".um-ability-text{font-size:13.5px;color:#e9e5ff;line-height:1.35;}"
         ".um-progress{height:6px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;}"
         ".um-progress-bar{height:100%;border-radius:999px;transition:width .25s ease;}"
+        "@media (max-width: 768px){"
+        ".um-card{padding:13px 13px 11px 13px;border-radius:16px;margin-bottom:10px;}"
+        ".um-name{font-size:17px;}"
+        ".um-icon{width:36px;height:36px;font-size:17px;border-radius:10px;}"
+        ".um-ability-text{font-size:13px;}"
+        ".um-pill{font-size:11.5px;padding:2px 8px;}"
+        "}"
         "</style>"
     )
     st.markdown(css, unsafe_allow_html=True)
 
-def _render_cards(items, prefix, custom=False):
+def _sort_items(items, sort_by):
+    items = list(items)
+    if sort_by == "По имени (А–Я)":
+        return sorted(items, key=lambda s: str(s.get("name", "")).lower())
+    if sort_by == "По роли":
+        order = {"Танк": 1, "ДПС": 2, "Хилл": 3}
+        return sorted(items, key=lambda s: (order.get(s.get("role", ""), 9), str(s.get("name", "")).lower()))
+    if sort_by == "По HP (больше)":
+        return sorted(items, key=lambda s: (-int(s.get("hp", 0) or 0), str(s.get("name", "")).lower()))
+    if sort_by == "По готовности карт":
+        return sorted(items, key=lambda s: (-_cards_info(s)[2], str(s.get("name", "")).lower()))
+    return items
+
+def _filter_items(items, query="", role_filter="Все", only_owned=False, prefix=""):
+    out = []
+    q = (query or "").strip().lower()
+    for i, s in enumerate(items):
+        if role_filter != "Все" and s.get("role", "—") != role_filter:
+            continue
+        if q:
+            hay = " ".join(str(s.get(k, "")) for k in ("name", "hero", "ability")).lower()
+            if q not in hay:
+                continue
+        if only_owned:
+            key = f"{prefix}_owned_{i}"
+            if not st.session_state.get(key, True):
+                continue
+        out.append(s)
+    return out
+
+def _render_cards(items, prefix, custom=False, show_checkbox=True):
     if not items:
-        st.info("Список пуст. Добавь персонажа ниже.")
+        st.info("Ничего не найдено.")
         return
     cols = st.columns(3, gap="medium")
     for i, s in enumerate(items):
         with cols[i % 3]:
             st.markdown(_hero_card_html(s, custom=custom), unsafe_allow_html=True)
-            key = f"{prefix}_owned_{i}"
-            if key not in st.session_state:
-                st.session_state[key] = True
-            st.checkbox("Владею / взял на игру", key=key)
+            if show_checkbox:
+                key = f"{prefix}_owned_{i}"
+                if key not in st.session_state:
+                    st.session_state[key] = True
+                st.checkbox("Владею / взял на игру", key=key)
 
 def render_unmatched_tab(rules_text=None):
     _inject_card_css()
@@ -220,15 +258,35 @@ def render_unmatched_tab(rules_text=None):
         key="unmatched_mode",
     )
 
+    # --- Панель управления ---
+    c1, c2, c3, c4 = st.columns([2, 1.4, 1.4, 1])
+    with c1:
+        query = st.text_input("🔍 Поиск", placeholder="Имя, герой, способность...", key="unmatched_search")
+    with c2:
+        role_filter = st.selectbox("Роль", ["Все", "Танк", "ДПС", "Хилл", "—"], key="unmatched_role_filter")
+    with c3:
+        sort_by = st.selectbox(
+            "Сортировка",
+            ["По имени (А–Я)", "По роли", "По HP (больше)", "По готовности карт"],
+            key="unmatched_sort",
+        )
+    with c4:
+        only_owned = st.checkbox("Только мои", key="unmatched_only_owned")
+
+    def _show_block(block_items, prefix, custom_flag):
+        filtered = _filter_items(block_items, query, role_filter, only_owned, prefix)
+        filtered = _sort_items(filtered, sort_by)
+        _render_cards(filtered, prefix, custom=custom_flag)
+
     if mode == "Официальные наборы":
-        _render_cards(OFFICIAL_SETS, "unmatched_official", custom=False)
+        _show_block(OFFICIAL_SETS, "unmatched_official", False)
     elif mode == "Мои персонажи":
-        _render_cards(custom_sets, "unmatched_custom", custom=True)
+        _show_block(custom_sets, "unmatched_custom", True)
     else:
         st.subheader("Официальные наборы")
-        _render_cards(OFFICIAL_SETS, "unmatched_official", custom=False)
+        _show_block(OFFICIAL_SETS, "unmatched_official", False)
         st.subheader("Мои персонажи")
-        _render_cards(custom_sets, "unmatched_custom", custom=True)
+        _show_block(custom_sets, "unmatched_custom", True)
 
     st.divider()
 
