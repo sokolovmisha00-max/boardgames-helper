@@ -4,6 +4,7 @@ import random
 from pathlib import Path
 import streamlit as st
 import html as _html
+from unmatched_virtual_deck import render_virtual_deck
 
 OFFICIAL_SETS = [
     {"name": "Tom 1",                    "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
