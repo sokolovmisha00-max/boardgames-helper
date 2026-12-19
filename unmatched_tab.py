@@ -86,6 +86,12 @@ def _attack_colors(attack_type):
         return ("#4ea8de", "#a9def9")
     return ("#ff6b35", "#ffb4a2")
 
+def _has_data(s):
+    if "has_data" in s:
+        return bool(s["has_data"])
+    ability = str(s.get("ability", "") or "").strip()
+    return ability not in ("", "—", "-")
+
 def _hero_card_html(s, custom=False):
     name = _esc(s.get("name", "—"))
     hero = _esc(s.get("hero", "—"))
@@ -95,8 +101,12 @@ def _hero_card_html(s, custom=False):
     role_esc = _esc(role)
     accent, accent2, role_icon = _role_colors(role)
 
+    has_data = _has_data(s)
     done, total, pct = _cards_info(s)
     card_color = _cards_color(done, total, pct)
+
+    card_extra_class = "" if has_data else " um-card-empty"
+    opacity = "" if has_data else "filter:saturate(.65) brightness(.95);"
 
     role_pill = ""
     if role and role != "—":
@@ -106,8 +116,14 @@ def _hero_card_html(s, custom=False):
             f'{role_icon} {role_esc}</span>'
         )
 
+    status_pill = ""
+    if not has_data:
+        status_pill = '<span class="um-pill um-pill-nodata">⏳ Нет паспорта</span>'
+    else:
+        status_pill = '<span class="um-pill um-pill-data">✓ Готов</span>'
+
     custom_pills = ""
-    if custom:
+    if custom and has_data:
         hp = s.get("hp")
         move = s.get("move")
         attack_type = s.get("attack_type")
@@ -136,7 +152,7 @@ def _hero_card_html(s, custom=False):
             )
 
     ability_block = ""
-    if ability and ability != "—":
+    if has_data and ability and ability != "—":
         ability_block = (
             f'<div class="um-ability">'
             f'<span class="um-ability-label">Способности</span>'
@@ -145,7 +161,7 @@ def _hero_card_html(s, custom=False):
         )
 
     return (
-        f'<div class="um-card" style="--um-accent:{accent}; --um-accent2:{accent2};">'
+        f'<div class="um-card{card_extra_class}" style="--um-accent:{accent}; --um-accent2:{accent2}; {opacity}">'
         f'<div class="um-card-top">'
         f'<div class="um-icon" style="border-color:{accent};">{role_icon}</div>'
         f'<div class="um-title-wrap">'
@@ -154,6 +170,7 @@ def _hero_card_html(s, custom=False):
         f'</div></div>'
         f'<div class="um-pills">'
         f'{role_pill}'
+        f'{status_pill}'
         f'<span class="um-pill um-pill-diff" title="Сложность">{diff}</span>'
         f'<span class="um-pill um-pill-cards" style="border-color:{card_color}; color:{card_color};">'
         f'🃏 {done}/{total} · {pct}%</span>'
@@ -173,6 +190,7 @@ def _inject_card_css():
         "background:radial-gradient(120% 120% at 0% 0%, rgba(123,44,191,.20), transparent 55%),"
         "linear-gradient(160deg, rgba(255,255,255,.045), rgba(255,255,255,.015));"
         "border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 26px rgba(0,0,0,.35);overflow:hidden;}"
+        ".um-card-empty{border-style:dashed; opacity:.85;}"
         ".um-card::before{content:'';position:absolute;inset:0;border-radius:18px;padding:1px;"
         "background:linear-gradient(140deg, var(--um-accent, #7b2cbf), transparent 45%, var(--um-accent2, #c77dff));"
         "-webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);"
@@ -188,6 +206,8 @@ def _inject_card_css():
         "font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.14);"
         "background:rgba(255,255,255,.03);color:#dcd6f7;white-space:nowrap;}"
         ".um-pill-diff{letter-spacing:1px;color:#ffe066;border-color:rgba(255,224,102,.35);}"
+        ".um-pill-data{border-color:#2ec4b6; color:#c7f9cc; background:rgba(46,196,182,.10);}"
+        ".um-pill-nodata{border-color:#8f88ab; color:#c8c2e0; background:rgba(255,255,255,.03); border-style:dashed;}"
         ".um-ability{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06);border-radius:12px;"
         "padding:9px 11px;margin-bottom:10px;}"
         ".um-ability-label{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;"
@@ -217,13 +237,20 @@ def _sort_items(items, sort_by):
         return sorted(items, key=lambda s: (-int(s.get("hp", 0) or 0), str(s.get("name", "")).lower()))
     if sort_by == "По готовности карт":
         return sorted(items, key=lambda s: (-_cards_info(s)[2], str(s.get("name", "")).lower()))
+    if sort_by == "С данными сверху":
+        return sorted(items, key=lambda s: (not _has_data(s), str(s.get("name", "")).lower()))
     return items
 
-def _filter_items(items, query="", role_filter="Все", only_owned=False, prefix=""):
+def _filter_items(items, query="", role_filter="Все", data_filter="Все", only_owned=False, prefix=""):
     out = []
     q = (query or "").strip().lower()
     for i, s in enumerate(items):
         if role_filter != "Все" and s.get("role", "—") != role_filter:
+            continue
+        hd = _has_data(s)
+        if data_filter == "С данными" and not hd:
+            continue
+        if data_filter == "Без данных" and hd:
             continue
         if q:
             hay = " ".join(str(s.get(k, "")) for k in ("name", "hero", "ability")).lower()
@@ -265,6 +292,12 @@ def render_unmatched_tab(rules_text=None):
 
     custom_sets = st.session_state["custom_sets"]
 
+    # --- Счётчик ---
+    n_total = len(custom_sets)
+    n_ready = sum(1 for s in custom_sets if _has_data(s))
+    n_empty = n_total - n_ready
+    st.caption(f"Мои персонажи: готово **{n_ready}**, без паспорта **{n_empty}** (всего {n_total})")
+
     mode = st.radio(
         "Показать:",
         ["Официальные наборы", "Мои персонажи", "Все"],
@@ -273,22 +306,24 @@ def render_unmatched_tab(rules_text=None):
     )
 
     # --- Панель управления ---
-    c1, c2, c3, c4 = st.columns([2, 1.4, 1.4, 1])
+    c1, c2, c3, c4 = st.columns([2, 1.3, 1.3, 1.6])
     with c1:
         query = st.text_input("🔍 Поиск", placeholder="Имя, герой, способность...", key="unmatched_search")
     with c2:
         role_filter = st.selectbox("Роль", ["Все", "Танк", "ДПС", "Хилл", "—"], key="unmatched_role_filter")
     with c3:
+        data_filter = st.selectbox("Данные", ["Все", "С данными", "Без данных"], key="unmatched_data_filter")
+    with c4:
         sort_by = st.selectbox(
             "Сортировка",
-            ["По имени (А–Я)", "По роли", "По HP (больше)", "По готовности карт"],
+            ["С данными сверху", "По имени (А–Я)", "По роли", "По HP (больше)", "По готовности карт"],
             key="unmatched_sort",
         )
-    with c4:
-        only_owned = st.checkbox("Только мои", key="unmatched_only_owned")
+
+    only_owned = st.checkbox("Только мои (отмеченные)", key="unmatched_only_owned")
 
     def _show_block(block_items, prefix, custom_flag):
-        filtered = _filter_items(block_items, query, role_filter, only_owned, prefix)
+        filtered = _filter_items(block_items, query, role_filter, data_filter, only_owned, prefix)
         filtered = _sort_items(filtered, sort_by)
         _render_cards(filtered, prefix, custom=custom_flag)
 
@@ -323,17 +358,19 @@ def render_unmatched_tab(rules_text=None):
             ability = st.text_area("Способности", key="hero_ability", height=80)
             submitted = st.form_submit_button("Добавить / обновить")
             if submitted and name.strip():
+                ability_clean = ability.strip()
                 new_entry = {
                     "name": name.strip(),
                     "hero": hero.strip() or name.strip(),
                     "role": role,
                     "difficulty": difficulty,
-                    "ability": ability.strip() or "—",
+                    "ability": ability_clean or "—",
                     "cards_done": int(cards_done),
                     "cards_total": int(cards_total),
                     "hp": int(hp),
                     "move": int(move),
                     "attack_type": attack_type,
+                    "has_data": bool(ability_clean and ability_clean != "—"),
                 }
                 updated = [s for s in custom_sets if s.get("name") != new_entry["name"]]
                 updated.append(new_entry)

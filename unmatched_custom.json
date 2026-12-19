@@ -9,7 +9,8 @@
     "cards_total": 30,
     "hp": 17,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": true
   },
   {
     "name": "Халк",
@@ -21,7 +22,8 @@
     "cards_total": 30,
     "hp": 14,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": true
   },
   {
     "name": "Грут",
@@ -33,7 +35,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 1,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": true
   },
   {
     "name": "Доктор Стрэндж",
@@ -45,7 +48,8 @@
     "cards_total": 30,
     "hp": 15,
     "move": 2,
-    "attack_type": "Дальняя"
+    "attack_type": "Дальняя",
+    "has_data": true
   },
   {
     "name": "Тор",
@@ -57,7 +61,8 @@
     "cards_total": 30,
     "hp": 17,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": true
   },
   {
     "name": "Пени Паркер",
@@ -69,7 +74,8 @@
     "cards_total": 30,
     "hp": 14,
     "move": 2,
-    "attack_type": "Дальняя"
+    "attack_type": "Дальняя",
+    "has_data": true
   },
   {
     "name": "Звёздный",
@@ -81,7 +87,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": true
   },
   {
     "name": "Алая Ведьма",
@@ -93,7 +100,8 @@
     "cards_total": 30,
     "hp": 13,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": true
   },
   {
     "name": "Соколиный Глаз",
@@ -105,7 +113,8 @@
     "cards_total": 30,
     "hp": 13,
     "move": 2,
-    "attack_type": "Дальняя"
+    "attack_type": "Дальняя",
+    "has_data": true
   },
   {
     "name": "Нэмор",
@@ -117,7 +126,8 @@
     "cards_total": 30,
     "hp": 14,
     "move": 2,
-    "attack_type": "Дальняя"
+    "attack_type": "Дальняя",
+    "has_data": true
   },
   {
     "name": "Хела",
@@ -134,7 +144,8 @@
       "name": "Духи",
       "count": 3,
       "hp": 1
-    }
+    },
+    "has_data": true
   },
   {
     "name": "Девушка-белка",
@@ -151,7 +162,8 @@
       "name": "Бельчата",
       "count": 3,
       "hp": 1
-    }
+    },
+    "has_data": true
   },
   {
     "name": "Зимний Солдат",
@@ -163,7 +175,8 @@
     "cards_total": 30,
     "hp": 14,
     "move": 2,
-    "attack_type": "Дальняя"
+    "attack_type": "Дальняя",
+    "has_data": true
   },
   {
     "name": "Лунный Рыцарь",
@@ -175,7 +188,8 @@
     "cards_total": 30,
     "hp": 14,
     "move": 2,
-    "attack_type": "Дальняя"
+    "attack_type": "Дальняя",
+    "has_data": true
   },
   {
     "name": "Каратель",
@@ -187,7 +201,8 @@
     "cards_total": 30,
     "hp": 14,
     "move": 2,
-    "attack_type": "Дальняя"
+    "attack_type": "Дальняя",
+    "has_data": true
   },
   {
     "name": "Ракета",
@@ -199,7 +214,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": true
   },
   {
     "name": "Локи",
@@ -211,7 +227,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": true
   },
   {
     "name": "Плащ и Кинжал",
@@ -223,7 +240,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": true
   },
   {
     "name": "Гамбит",
@@ -235,7 +253,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": true
   },
   {
     "name": "Невидимая Женщина",
@@ -247,7 +266,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": true
   },
   {
     "name": "Джефф Землеройка",
@@ -259,7 +279,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": true
   },
   {
     "name": "Адам Уорлок",
@@ -271,7 +292,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": true
   },
   {
     "name": "Адам Уорлок (альт.)",
@@ -283,7 +305,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": true
   },
   {
     "name": "Анжела",
@@ -295,7 +318,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Капитан Америка",
@@ -307,7 +331,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Дэдпул (Танк)",
@@ -319,7 +344,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Дьявольский Динозавр",
@@ -331,7 +357,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Эмма Фрост",
@@ -343,7 +370,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Магнето",
@@ -355,7 +383,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Роуг",
@@ -367,7 +396,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Капюшон",
@@ -379,7 +409,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Существо",
@@ -391,7 +422,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Дракула",
@@ -403,7 +435,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Чёрная Кошка",
@@ -415,7 +448,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Чёрная Пантера",
@@ -427,7 +461,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Чёрная Вдова",
@@ -439,7 +474,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Блэйд",
@@ -451,7 +487,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Циклоп",
@@ -463,7 +500,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Сорвиголова",
@@ -475,7 +513,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Дэдпул (ДПС)",
@@ -487,7 +526,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Эльза Кровавый Камень",
@@ -499,7 +539,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Горр Убийца Богов",
@@ -511,7 +552,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Человек-Факел",
@@ -523,7 +565,8 @@
     "cards_total": 30,
     "hp": 14,
     "move": 2,
-    "attack_type": "Дальняя"
+    "attack_type": "Дальняя",
+    "has_data": false
   },
   {
     "name": "Железный Кулак",
@@ -535,7 +578,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Железный Человек",
@@ -547,7 +591,8 @@
     "cards_total": 30,
     "hp": 14,
     "move": 2,
-    "attack_type": "Дальняя"
+    "attack_type": "Дальняя",
+    "has_data": false
   },
   {
     "name": "Мэджик",
@@ -559,7 +604,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Мистер Фантастик",
@@ -571,7 +617,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Феникс",
@@ -583,7 +630,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Псайлок",
@@ -595,7 +643,8 @@
     "cards_total": 30,
     "hp": 14,
     "move": 2,
-    "attack_type": "Дальняя"
+    "attack_type": "Дальняя",
+    "has_data": false
   },
   {
     "name": "Человек-Паук",
@@ -607,7 +656,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Звёздный Лорд",
@@ -619,7 +669,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Шторм",
@@ -631,7 +682,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Росомаха",
@@ -643,7 +695,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Дэдпул (Хилл)",
@@ -655,7 +708,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Джубили",
@@ -667,7 +721,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Луна Сноу",
@@ -679,7 +734,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Мантис",
@@ -691,7 +747,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Ночной Змей",
@@ -703,7 +760,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Альтрон",
@@ -715,7 +773,8 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   },
   {
     "name": "Белая Лиса",
@@ -727,6 +786,7 @@
     "cards_total": 30,
     "hp": 20,
     "move": 2,
-    "attack_type": "Ближняя"
+    "attack_type": "Ближняя",
+    "has_data": false
   }
 ]
