@@ -6,15 +6,15 @@ import streamlit as st
 import html as _html
 
 OFFICIAL_SETS = [
-    {"name": "Tom 1",                    "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30, "hp": 20, "move": 2, "attack_type": "Ближняя"},
-    {"name": "Робин Гуд Бингфут",        "hero": "Робин Гуд / Бингфут", "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30, "hp": 20, "move": 2, "attack_type": "Ближняя"},
-    {"name": "Удивительные приключения", "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30, "hp": 20, "move": 2, "attack_type": "Ближняя"},
-    {"name": "Удары судьбы",             "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30, "hp": 20, "move": 2, "attack_type": "Ближняя"},
-    {"name": "Шапочка Беовульф",         "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30, "hp": 20, "move": 2, "attack_type": "Ближняя"},
-    {"name": "Дедпул и Брюс Ли",         "hero": "Дедпул / Брюс Ли",   "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30, "hp": 20, "move": 2, "attack_type": "Ближняя"},
-    {"name": "Tom 3",                    "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30, "hp": 20, "move": 2, "attack_type": "Ближняя"},
-    {"name": "Джин и Гудини (подарок)",  "hero": "Джин / Гудини",      "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30, "hp": 20, "move": 2, "attack_type": "Ближняя"},
-    {"name": "Тирекс",                   "hero": "Тирекс",             "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30, "hp": 20, "move": 2, "attack_type": "Ближняя"},
+    {"name": "Tom 1",                    "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
+    {"name": "Робин Гуд Бингфут",        "hero": "Робин Гуд / Бингфут", "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
+    {"name": "Удивительные приключения", "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
+    {"name": "Удары судьбы",             "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
+    {"name": "Шапочка Беовульф",         "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
+    {"name": "Дедпул и Брюс Ли",         "hero": "Дедпул / Брюс Ли",   "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
+    {"name": "Tom 3",                    "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
+    {"name": "Джин и Гудини (подарок)",  "hero": "Джин / Гудини",      "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
+    {"name": "Тирекс",                   "hero": "Тирекс",             "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
 ]
 
 DEFAULT_RULES = (
@@ -80,7 +80,7 @@ def _cards_color(done, total, pct):
         return "#ffb703"
     return "#ef476f"
 
-def _hero_card_html(s):
+def _hero_card_html(s, custom=False):
     name = _esc(s.get("name", "—"))
     hero = _esc(s.get("hero", "—"))
     ability = _esc(s.get("ability", "—"))
@@ -88,10 +88,6 @@ def _hero_card_html(s):
     role = s.get("role", "—")
     role_esc = _esc(role)
     accent, accent2, role_icon = _role_colors(role)
-
-    hp = s.get("hp", 20)
-    move = s.get("move", 2)
-    attack_type = _esc(s.get("attack_type", "—"))
 
     done, total, pct = _cards_info(s)
     card_color = _cards_color(done, total, pct)
@@ -102,6 +98,36 @@ def _hero_card_html(s):
             f'<span class="um-pill um-pill-role" '
             f'style="border-color:{accent}; color:{accent2}; background:rgba(255,255,255,.04);">'
             f'{role_icon} {role_esc}</span>'
+        )
+
+    custom_pills = ""
+    if custom:
+        hp = s.get("hp")
+        move = s.get("move")
+        attack_type = s.get("attack_type")
+        if hp is not None:
+            custom_pills += (
+                f'<span class="um-pill um-pill-hp" style="border-color:#ff006e; color:#ffb3c6;">'
+                f'❤ {_esc(hp)}</span>'
+            )
+        if move is not None:
+            custom_pills += (
+                f'<span class="um-pill um-pill-move" style="border-color:#3a86ff; color:#9bf6ff;">'
+                f'👟 {_esc(move)}</span>'
+            )
+        if attack_type:
+            custom_pills += (
+                f'<span class="um-pill um-pill-atk" style="border-color:#ffb703; color:#ffe066;">'
+                f'⚔ {_esc(attack_type)}</span>'
+            )
+
+    ability_block = ""
+    if ability and ability != "—":
+        ability_block = (
+            f'<div class="um-ability">'
+            f'<span class="um-ability-label">Способности</span>'
+            f'<div class="um-ability-text">{ability}</div>'
+            f'</div>'
         )
 
     return (
@@ -117,14 +143,9 @@ def _hero_card_html(s):
         f'<span class="um-pill um-pill-diff" title="Сложность">{diff}</span>'
         f'<span class="um-pill um-pill-cards" style="border-color:{card_color}; color:{card_color};">'
         f'🃏 {done}/{total} · {pct}%</span>'
-        f'<span class="um-pill um-pill-hp" style="border-color:#ff006e; color:#ffb3c6;">❤ {hp}</span>'
-        f'<span class="um-pill um-pill-move" style="border-color:#3a86ff; color:#9bf6ff;">👟 {move}</span>'
-        f'<span class="um-pill um-pill-atk" style="border-color:#ffb703; color:#ffe066;">⚔ {attack_type}</span>'
+        f'{custom_pills}'
         f'</div>'
-        f'<div class="um-ability">'
-        f'<span class="um-ability-label">Способности</span>'
-        f'<div class="um-ability-text">{ability}</div>'
-        f'</div>'
+        f'{ability_block}'
         f'<div class="um-progress">'
         f'<div class="um-progress-bar" style="width:{pct}%; background:linear-gradient(90deg,{accent},{card_color});"></div>'
         f'</div>'
@@ -171,7 +192,7 @@ def _render_cards(items, prefix, custom=False):
     cols = st.columns(3, gap="medium")
     for i, s in enumerate(items):
         with cols[i % 3]:
-            st.markdown(_hero_card_html(s), unsafe_allow_html=True)
+            st.markdown(_hero_card_html(s, custom=custom), unsafe_allow_html=True)
             key = f"{prefix}_owned_{i}"
             if key not in st.session_state:
                 st.session_state[key] = True
@@ -200,12 +221,12 @@ def render_unmatched_tab(rules_text=None):
     )
 
     if mode == "Официальные наборы":
-        _render_cards(OFFICIAL_SETS, "unmatched_official")
+        _render_cards(OFFICIAL_SETS, "unmatched_official", custom=False)
     elif mode == "Мои персонажи":
         _render_cards(custom_sets, "unmatched_custom", custom=True)
     else:
         st.subheader("Официальные наборы")
-        _render_cards(OFFICIAL_SETS, "unmatched_official")
+        _render_cards(OFFICIAL_SETS, "unmatched_official", custom=False)
         st.subheader("Мои персонажи")
         _render_cards(custom_sets, "unmatched_custom", custom=True)
 
