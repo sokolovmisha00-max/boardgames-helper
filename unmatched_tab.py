@@ -3,6 +3,7 @@ import json
 import random
 from pathlib import Path
 import streamlit as st
+import html as _html
 
 OFFICIAL_SETS = [
     {"name": "Tom 1",                    "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
@@ -46,8 +47,7 @@ def _format_rules(rules):
     return str(rules)
 
 def _esc(text):
-    import html
-    return html.escape(str(text if text is not None else ""))
+    return _html.escape(str(text if text is not None else ""))
 
 def _role_colors(role):
     r = (role or "").strip().lower()
@@ -94,157 +94,68 @@ def _hero_card_html(s):
 
     role_pill = ""
     if role and role != "—":
-        role_pill = f'''
-        <span class="um-pill um-pill-role" style="border-color:{accent}; color:{accent2}; background:rgba(255,255,255,.04);">
-            {role_icon} {role_esc}
-        </span>
-        '''
+        role_pill = (
+            f'<span class="um-pill um-pill-role" '
+            f'style="border-color:{accent}; color:{accent2}; background:rgba(255,255,255,.04);">'
+            f'{role_icon} {role_esc}</span>'
+        )
 
-    return f'''
-    <div class="um-card" style="--um-accent:{accent}; --um-accent2:{accent2};">
-        <div class="um-card-top">
-            <div class="um-icon" style="border-color:{accent};">{role_icon}</div>
-            <div class="um-title-wrap">
-                <div class="um-name">{name}</div>
-                <div class="um-hero">Герой: {hero}</div>
-            </div>
-        </div>
-        <div class="um-pills">
-            {role_pill}
-            <span class="um-pill um-pill-diff" title="Сложность">{diff}</span>
-            <span class="um-pill um-pill-cards" style="border-color:{card_color}; color:{card_color};">
-                🃏 {done}/{total} · {pct}%
-            </span>
-        </div>
-        <div class="um-ability">
-            <span class="um-ability-label">Способности</span>
-            <div class="um-ability-text">{ability}</div>
-        </div>
-        <div class="um-progress">
-            <div class="um-progress-bar" style="width:{pct}%; background:linear-gradient(90deg,{accent},{card_color});"></div>
-        </div>
-    </div>
-    '''
+    return (
+        f'<div class="um-card" style="--um-accent:{accent}; --um-accent2:{accent2};">'
+        f'<div class="um-card-top">'
+        f'<div class="um-icon" style="border-color:{accent};">{role_icon}</div>'
+        f'<div class="um-title-wrap">'
+        f'<div class="um-name">{name}</div>'
+        f'<div class="um-hero">Герой: {hero}</div>'
+        f'</div></div>'
+        f'<div class="um-pills">'
+        f'{role_pill}'
+        f'<span class="um-pill um-pill-diff" title="Сложность">{diff}</span>'
+        f'<span class="um-pill um-pill-cards" style="border-color:{card_color}; color:{card_color};">'
+        f'🃏 {done}/{total} · {pct}%</span>'
+        f'</div>'
+        f'<div class="um-ability">'
+        f'<span class="um-ability-label">Способности</span>'
+        f'<div class="um-ability-text">{ability}</div>'
+        f'</div>'
+        f'<div class="um-progress">'
+        f'<div class="um-progress-bar" style="width:{pct}%; background:linear-gradient(90deg,{accent},{card_color});"></div>'
+        f'</div>'
+        f'</div>'
+    )
 
 def _inject_card_css():
-    st.markdown(
-        """
-        <style>
-        .um-card {
-            position: relative;
-            border-radius: 18px;
-            padding: 16px 16px 14px 16px;
-            margin-bottom: 14px;
-            background:
-                radial-gradient(120% 120% at 0% 0%, rgba(var(--accent-rgb, 123,44,191), .20), transparent 55%),
-                linear-gradient(160deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
-            border: 1px solid rgba(255,255,255,.08);
-            box-shadow: 0 10px 26px rgba(0,0,0,.35);
-            overflow: hidden;
-        }
-        .um-card::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: 18px;
-            padding: 1px;
-            background: linear-gradient(140deg, var(--um-accent, #7b2cbf), transparent 45%, var(--um-accent2, #c77dff));
-            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            pointer-events: none;
-            opacity: .55;
-        }
-        .um-card-top {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 10px;
-        }
-        .um-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            background: rgba(255,255,255,.04);
-            border: 1px solid rgba(255,255,255,.15);
-            flex: 0 0 auto;
-        }
-        .um-title-wrap { min-width: 0; }
-        .um-name {
-            font-size: 19px;
-            font-weight: 700;
-            line-height: 1.15;
-            color: #f5f3ff;
-            letter-spacing: .2px;
-        }
-        .um-hero {
-            font-size: 12.5px;
-            color: #a9a3c2;
-            margin-top: 2px;
-        }
-        .um-pills {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin: 10px 0 12px 0;
-        }
-        .um-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 3px 9px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 600;
-            border: 1px solid rgba(255,255,255,.14);
-            background: rgba(255,255,255,.03);
-            color: #dcd6f7;
-            white-space: nowrap;
-        }
-        .um-pill-diff {
-            letter-spacing: 1px;
-            color: #ffe066;
-            border-color: rgba(255,224,102,.35);
-        }
-        .um-ability {
-            background: rgba(0,0,0,.22);
-            border: 1px solid rgba(255,255,255,.06);
-            border-radius: 12px;
-            padding: 9px 11px;
-            margin-bottom: 10px;
-        }
-        .um-ability-label {
-            display: block;
-            font-size: 10.5px;
-            text-transform: uppercase;
-            letter-spacing: 1.2px;
-            color: #8f88ab;
-            margin-bottom: 3px;
-        }
-        .um-ability-text {
-            font-size: 13.5px;
-            color: #e9e5ff;
-            line-height: 1.35;
-        }
-        .um-progress {
-            height: 6px;
-            border-radius: 999px;
-            background: rgba(255,255,255,.06);
-            overflow: hidden;
-        }
-        .um-progress-bar {
-            height: 100%;
-            border-radius: 999px;
-            transition: width .25s ease;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
+    css = (
+        "<style>"
+        ".um-card{position:relative;border-radius:18px;padding:16px 16px 14px 16px;margin-bottom:14px;"
+        "background:radial-gradient(120% 120% at 0% 0%, rgba(123,44,191,.20), transparent 55%),"
+        "linear-gradient(160deg, rgba(255,255,255,.045), rgba(255,255,255,.015));"
+        "border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 26px rgba(0,0,0,.35);overflow:hidden;}"
+        ".um-card::before{content:'';position:absolute;inset:0;border-radius:18px;padding:1px;"
+        "background:linear-gradient(140deg, var(--um-accent, #7b2cbf), transparent 45%, var(--um-accent2, #c77dff));"
+        "-webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);"
+        "-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.55;}"
+        ".um-card-top{display:flex;align-items:center;gap:12px;margin-bottom:10px;}"
+        ".um-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;"
+        "font-size:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.15);flex:0 0 auto;}"
+        ".um-title-wrap{min-width:0;}"
+        ".um-name{font-size:19px;font-weight:700;line-height:1.15;color:#f5f3ff;letter-spacing:.2px;}"
+        ".um-hero{font-size:12.5px;color:#a9a3c2;margin-top:2px;}"
+        ".um-pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;}"
+        ".um-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;"
+        "font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.14);"
+        "background:rgba(255,255,255,.03);color:#dcd6f7;white-space:nowrap;}"
+        ".um-pill-diff{letter-spacing:1px;color:#ffe066;border-color:rgba(255,224,102,.35);}"
+        ".um-ability{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06);border-radius:12px;"
+        "padding:9px 11px;margin-bottom:10px;}"
+        ".um-ability-label{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;"
+        "color:#8f88ab;margin-bottom:3px;}"
+        ".um-ability-text{font-size:13.5px;color:#e9e5ff;line-height:1.35;}"
+        ".um-progress{height:6px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;}"
+        ".um-progress-bar{height:100%;border-radius:999px;transition:width .25s ease;}"
+        "</style>"
     )
+    st.markdown(css, unsafe_allow_html=True)
 
 def _render_cards(items, prefix, custom=False):
     if not items:
