@@ -1145,6 +1145,64 @@ def quick_rules_html(title, rules):
 
 PINNED_FILE = Path(__file__).resolve().parent / "pinned_games.json"
 
+COLLECTION_LOCATIONS_FILE = Path(__file__).resolve().parent / "collection_locations.json"
+LOCATION_OPTIONS = ["Дома", "На полке", "У друга", "В пути", "Продана"]
+LOCATION_BADGES = {
+    "Дома": "🏠 Дома",
+    "На полке": "📦 На полке",
+    "У друга": "👥 У друга",
+    "В пути": "🚗 В пути",
+    "Продана": "💰 Продана",
+}
+LOCATION_FILTERS = ["Все", "Дома", "На полке", "У друга", "В пути", "Проданы"]
+
+
+def load_collection_locations() -> dict:
+    try:
+        if COLLECTION_LOCATIONS_FILE.exists():
+            raw = json.loads(COLLECTION_LOCATIONS_FILE.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                out = {}
+                for k, v in raw.items():
+                    name = str(k).strip()
+                    loc = str(v).strip()
+                    if name and loc in LOCATION_OPTIONS:
+                        out[name] = loc
+                return out
+    except Exception:
+        pass
+    return {}
+
+
+def save_collection_locations(locations: dict) -> None:
+    clean = {}
+    for k, v in (locations or {}).items():
+        name = str(k).strip()
+        loc = str(v).strip()
+        if name and loc in LOCATION_OPTIONS:
+            clean[name] = loc
+    COLLECTION_LOCATIONS_FILE.write_text(
+        json.dumps(clean, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+
+def get_game_location(name: str) -> str:
+    locs = st.session_state.get("collection_locations", {})
+    loc = str(locs.get(name, "Дома")).strip()
+    return loc if loc in LOCATION_OPTIONS else "Дома"
+
+
+def set_game_location(name: str, location: str) -> None:
+    locs = dict(st.session_state.get("collection_locations", {}))
+    loc = str(location).strip()
+    if loc not in LOCATION_OPTIONS:
+        loc = "Дома"
+    locs[name] = loc
+    st.session_state["collection_locations"] = locs
+    save_collection_locations(locs)
+
+
 
 def load_pinned_games() -> list[str]:
     """Загружает закреплённые игры из session_state или JSON-файла."""
@@ -1886,6 +1944,38 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
 }
 [class*="st-key-tt_card_"] [data-testid="stVerticalBlock"] { gap: .45rem; }
 .game-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.34); }
+
+.collection-card {
+    background: linear-gradient(180deg, rgba(24,24,30,.96), rgba(14,14,18,.96));
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 10px;
+    box-shadow: 0 10px 28px rgba(0,0,0,.22);
+    transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    min-height: 168px;
+}
+.collection-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 34px rgba(0,0,0,.30);
+    border-color: rgba(255,255,255,.16);
+}
+.collection-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.collection-card-icon { font-size: 30px; line-height: 1; }
+.collection-card-badge {
+    display:inline-flex; align-items:center; gap:6px;
+    padding: 5px 10px; border-radius: 999px;
+    background: rgba(201,168,76,.12);
+    border: 1px solid rgba(201,168,76,.28);
+    color: #f0d78a; font-size: 12px; font-weight: 700;
+    white-space: nowrap;
+}
+.collection-card-name { font-size: 18px; font-weight: 800; color: #f3eee6; line-height: 1.25; margin-bottom: 6px; }
+.collection-card-cat { font-size: 12px; color: rgba(255,255,255,.62); margin-bottom: 8px; min-height: 18px; }
+.collection-card-meta { font-size: 12px; color: rgba(255,255,255,.52); }
+@media (max-width: 900px) {
+  .collection-card { min-height: 0; }
+}
 .game-card {
     display: block;
     background: rgba(255,255,255,0.05);
@@ -3330,6 +3420,122 @@ elif menu == "Тейбл Тайм":
                                 '<div style="height:38px;"></div>',
                                 unsafe_allow_html=True,
                             )
+
+# --- МОЯ КОЛЛЕКЦИЯ ---
+elif menu == "Моя коллекция":
+    if "collection_locations" not in st.session_state:
+        st.session_state.collection_locations = load_collection_locations()
+    st.markdown(
+        """
+        <div class="section-head">
+            <div>
+                <div class="section-title">📚 Моя коллекция</div>
+                <div class="section-sub">Карточки игр, быстрые правила и отметки, где сейчас находится каждая игра</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    all_items = []
+    for category, games in COLLECTION.items():
+        for g in games:
+            all_items.append({"name": g, "category": category})
+
+    # на случай, если есть игры вне COLLECTION
+    seen_names = {x["name"] for x in all_items}
+    for g in COLLECTION_GAMES:
+        if g not in seen_names:
+            all_items.append({"name": g, "category": "Без категории"})
+            seen_names.add(g)
+
+    total = len(all_items)
+    locs = st.session_state.get("collection_locations", {})
+    counts = {"Дома": 0, "На полке": 0, "У друга": 0, "В пути": 0, "Продана": 0}
+    for it in all_items:
+        loc = str(locs.get(it["name"], "Дома"))
+        if loc not in counts:
+            loc = "Дома"
+        counts[loc] += 1
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Всего игр", total)
+    m2.metric("Дома / на полке", counts["Дома"] + counts["На полке"])
+    m3.metric("У друга / в пути", counts["У друга"] + counts["В пути"])
+    m4.metric("Проданы", counts["Продана"])
+
+    f1, f2, f3 = st.columns([1.2, 1.2, 1.6])
+    with f1:
+        loc_filter = st.selectbox("Показать", LOCATION_FILTERS, key="collection_location_filter")
+    with f2:
+        categories = ["Все категории"] + list(COLLECTION.keys())
+        cat_filter = st.selectbox("Категория", categories, key="collection_category_filter")
+    with f3:
+        q = st.text_input("Поиск по названию", key="collection_search", placeholder="Например: Манчкин, Ужас Аркхема...")
+
+    filtered = []
+    ql = q.strip().lower()
+    for it in all_items:
+        name = it["name"]
+        category = it["category"]
+        loc = get_game_location(name)
+        if loc_filter != "Все":
+            target = "Продана" if loc_filter == "Проданы" else loc_filter
+            if loc != target:
+                continue
+        if cat_filter != "Все категории" and category != cat_filter:
+            continue
+        if ql and ql not in name.lower() and ql not in category.lower():
+            continue
+        filtered.append({**it, "location": loc})
+
+    st.caption(f"Показано игр: {len(filtered)} из {total}")
+
+    if not filtered:
+        st.info("По этим фильтрам игр не найдено. Попробуй изменить фильтр или поиск.")
+    else:
+        cols = st.columns(3)
+        for idx, it in enumerate(filtered):
+            name = it["name"]
+            category = it["category"]
+            loc = it["location"]
+            badge = LOCATION_BADGES.get(loc, f"📍 {loc}")
+            icon = game_icon(name)
+            has_rules = rules_for_game(name) is not None
+            cat_short = category.split(" ", 1)[1] if " " in category else category
+            with cols[idx % 3]:
+                st.markdown(
+                    f"""
+                    <div class="collection-card">
+                        <div class="collection-card-top">
+                            <div class="collection-card-icon">{icon}</div>
+                            <div class="collection-card-badge">{badge}</div>
+                        </div>
+                        <div class="collection-card-name">{name}</div>
+                        <div class="collection-card-cat">{category}</div>
+                        <div class="collection-card-meta">Статус: {loc}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+                new_loc = st.selectbox(
+                    "Местоположение",
+                    LOCATION_OPTIONS,
+                    index=LOCATION_OPTIONS.index(loc) if loc in LOCATION_OPTIONS else 0,
+                    key=f"collection_loc_{abs(hash(name)) % 1000000}",
+                    label_visibility="collapsed",
+                )
+                if new_loc != loc:
+                    set_game_location(name, new_loc)
+                    st.rerun()
+
+                b1, b2 = st.columns(2)
+                with b1:
+                    pin_toggle_button(name, key=f"collection_pin_{abs(hash(name)) % 1000000}", location="collection")
+                with b2:
+                    if st.button("📖 Правила" if has_rules else "📖 Подробнее", key=f"collection_rules_{abs(hash(name)) % 1000000}", use_container_width=True):
+                        open_quick_rules(name)
 
 # --- ГЕРОИ ---
 if menu == "Герои":
