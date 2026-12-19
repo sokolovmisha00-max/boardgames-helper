@@ -4,160 +4,206 @@
     "hero": "Веном",
     "role": "Танк",
     "difficulty": "★★★☆☆",
-    "ability": "Симбиот · живучесть"
+    "ability": "Симбиот · живучесть",
+    "cards_done": 29,
+    "cards_total": 30
   },
   {
     "name": "Халк",
     "hero": "Халк",
     "role": "Танк",
     "difficulty": "★★★★☆",
-    "ability": "Ярость · сокрушение"
+    "ability": "Ярость · сокрушение",
+    "cards_done": 25,
+    "cards_total": 30
   },
   {
     "name": "Грут",
     "hero": "Грут",
     "role": "Танк",
     "difficulty": "★★★★☆",
-    "ability": "Регенерация · корни"
+    "ability": "Регенерация · корни",
+    "cards_done": 30,
+    "cards_total": 30
   },
   {
     "name": "Доктор Стрэндж",
     "hero": "Доктор Стрэндж",
     "role": "Танк",
     "difficulty": "★★★★☆",
-    "ability": "Магия · порталы"
+    "ability": "Магия · порталы",
+    "cards_done": 28,
+    "cards_total": 30
   },
   {
     "name": "Тор",
     "hero": "Тор",
     "role": "Танк",
     "difficulty": "★★★★☆",
-    "ability": "Молот · молнии"
+    "ability": "Молот · молнии",
+    "cards_done": 29,
+    "cards_total": 30
   },
   {
     "name": "Пени",
     "hero": "Пени",
     "role": "Танк",
     "difficulty": "★★★★☆",
-    "ability": "Технологии · щит"
+    "ability": "Технологии · щит",
+    "cards_done": 25,
+    "cards_total": 30
   },
   {
     "name": "Звёздный",
     "hero": "Звёздный",
     "role": "Танк",
     "difficulty": "★★★★☆",
-    "ability": "Космос · защита"
+    "ability": "Космос · защита",
+    "cards_done": 25,
+    "cards_total": 30
   },
   {
     "name": "Алая Ведьма",
     "hero": "Алая Ведьма",
     "role": "ДПС",
     "difficulty": "★★★★☆",
-    "ability": "Хаос · магия"
+    "ability": "Хаос · магия",
+    "cards_done": 28,
+    "cards_total": 30
   },
   {
     "name": "Соколиный Глаз",
     "hero": "Соколиный Глаз",
     "role": "ДПС",
     "difficulty": "★★★★☆",
-    "ability": "Точность · стрельба"
+    "ability": "Точность · стрельба",
+    "cards_done": 28,
+    "cards_total": 30
   },
   {
     "name": "Нэмор",
     "hero": "Нэмор",
     "role": "ДПС",
     "difficulty": "★★★★☆",
-    "ability": "Море · трезубец"
+    "ability": "Море · трезубец",
+    "cards_done": 28,
+    "cards_total": 30
   },
   {
     "name": "Хэла",
     "hero": "Хэла",
     "role": "ДПС",
     "difficulty": "★★★★☆",
-    "ability": "Клинки · тьма"
+    "ability": "Клинки · тьма",
+    "cards_done": 29,
+    "cards_total": 30
   },
   {
     "name": "Белка",
     "hero": "Белка",
     "role": "ДПС",
     "difficulty": "★★★★☆",
-    "ability": "Прыжки · ловкость"
+    "ability": "Прыжки · ловкость",
+    "cards_done": 29,
+    "cards_total": 30
   },
   {
     "name": "Баки",
     "hero": "Баки",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
-    "ability": "Щит · рука"
+    "ability": "Щит · рука",
+    "cards_done": 27,
+    "cards_total": 30
   },
   {
     "name": "Лунный",
     "hero": "Лунный",
     "role": "ДПС",
     "difficulty": "★★★★☆",
-    "ability": "Луна · трансформация"
+    "ability": "Луна · трансформация",
+    "cards_done": 28,
+    "cards_total": 30
   },
   {
     "name": "Каратель",
     "hero": "Каратель",
     "role": "ДПС",
     "difficulty": "★★★★☆",
-    "ability": "Оружие · расплата"
+    "ability": "Оружие · расплата",
+    "cards_done": 27,
+    "cards_total": 30
   },
   {
     "name": "Ракета",
     "hero": "Ракета",
     "role": "Хилл",
     "difficulty": "★★★☆☆",
-    "ability": "Изобретения · поддержка"
+    "ability": "Изобретения · поддержка",
+    "cards_done": 28,
+    "cards_total": 30
   },
   {
     "name": "Локи",
     "hero": "Локи",
     "role": "Хилл",
     "difficulty": "★★★★☆",
-    "ability": "Иллюзии · обман"
+    "ability": "Иллюзии · обман",
+    "cards_done": 27,
+    "cards_total": 30
   },
   {
     "name": "Плащ и Кинжал",
     "hero": "Плащ и Кинжал",
     "role": "Хилл",
     "difficulty": "★★★☆☆",
-    "ability": "Свет · тьма"
+    "ability": "Свет · тьма",
+    "cards_done": 28,
+    "cards_total": 30
   },
   {
     "name": "Гамбит",
     "hero": "Гамбит",
     "role": "Хилл",
     "difficulty": "★★★☆☆",
-    "ability": "Карты · взрыв"
+    "ability": "Карты · взрыв",
+    "cards_done": 27,
+    "cards_total": 30
   },
   {
     "name": "Невидимка",
     "hero": "Невидимка",
     "role": "Хилл",
     "difficulty": "★★★☆☆",
-    "ability": "Невидимость · щит"
+    "ability": "Невидимость · щит",
+    "cards_done": 27,
+    "cards_total": 30
   },
   {
     "name": "Джефф",
     "hero": "Джефф",
     "role": "Хилл",
     "difficulty": "★★★☆☆",
-    "ability": "Акула · поддержка"
+    "ability": "Акула · поддержка",
+    "cards_done": 26,
+    "cards_total": 30
   },
   {
     "name": "Адам Уорлок",
     "hero": "Адам Уорлок",
     "role": "Хилл",
     "difficulty": "★★★★☆",
-    "ability": "Космос · защита"
+    "ability": "Космос · защита",
+    "cards_done": 28,
+    "cards_total": 30
   },
   {
     "name": "Адам Уорлок (альт.)",
     "hero": "Адам Уорлок",
     "role": "Хилл",
     "difficulty": "★★★★☆",
-    "ability": "Космос · защита"
+    "ability": "Космос · защита",
+    "cards_done": 28,
+    "cards_total": 30
   }
 ]

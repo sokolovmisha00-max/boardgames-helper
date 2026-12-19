@@ -5,15 +5,15 @@ from pathlib import Path
 import streamlit as st
 
 OFFICIAL_SETS = [
-    {"name": "Tom 1",                    "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—"},
-    {"name": "Робин Гуд Бингфут",        "hero": "Робин Гуд / Бингфут", "role": "—",    "difficulty": "★★★☆☆", "ability": "—"},
-    {"name": "Удивительные приключения", "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—"},
-    {"name": "Удары судьбы",             "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—"},
-    {"name": "Шапочка Беовульф",         "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—"},
-    {"name": "Дедпул и Брюс Ли",         "hero": "Дедпул / Брюс Ли",   "role": "—",    "difficulty": "★★★☆☆", "ability": "—"},
-    {"name": "Tom 3",                    "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—"},
-    {"name": "Джин и Гудини (подарок)",  "hero": "Джин / Гудини",      "role": "—",    "difficulty": "★★★☆☆", "ability": "—"},
-    {"name": "Тирекс",                   "hero": "Тирекс",             "role": "—",    "difficulty": "★★★☆☆", "ability": "—"},
+    {"name": "Tom 1",                    "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
+    {"name": "Робин Гуд Бингфут",        "hero": "Робин Гуд / Бингфут", "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
+    {"name": "Удивительные приключения", "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
+    {"name": "Удары судьбы",             "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
+    {"name": "Шапочка Беовульф",         "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
+    {"name": "Дедпул и Брюс Ли",         "hero": "Дедпул / Брюс Ли",   "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
+    {"name": "Tom 3",                    "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
+    {"name": "Джин и Гудини (подарок)",  "hero": "Джин / Гудини",      "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
+    {"name": "Тирекс",                   "hero": "Тирекс",             "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
 ]
 
 DEFAULT_RULES = (
@@ -45,6 +45,19 @@ def _format_rules(rules):
         return "\n\n".join(lines) if lines else DEFAULT_RULES
     return str(rules)
 
+def _cards_badge(s):
+    done = int(s.get("cards_done", 0) or 0)
+    total = int(s.get("cards_total", 30) or 30)
+    total = total if total > 0 else 30
+    pct = max(0, min(100, round(100 * done / total)))
+    if done >= total:
+        color = "#2ec4b6"
+    elif done >= total * 0.7:
+        color = "#ffb703"
+    else:
+        color = "#ef476f"
+    return f"<span style='display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid {color};color:{color};font-size:12px;font-weight:600;'>🃏 {done}/{total} · {pct}%</span>"
+
 def _render_cards(items, prefix):
     if not items:
         st.info("Список пуст. Добавь персонажа ниже.")
@@ -58,6 +71,7 @@ def _render_cards(items, prefix):
                 st.write(f"**Роль:** {s['role']}")
             st.write(f"**Способности:** {s.get('ability', '—')}")
             st.markdown(f"`{s.get('difficulty', '★★★☆☆')}`")
+            st.markdown(_cards_badge(s), unsafe_allow_html=True)
             key = f"{prefix}_owned_{i}"
             if key not in st.session_state:
                 st.session_state[key] = True
@@ -99,7 +113,7 @@ def render_unmatched_tab(rules_text=None):
     with st.expander("✏️ Редактор моих персонажей", expanded=False):
         st.caption("Добавляй и редактируй своих героев. Сохраняется в unmatched_custom.json.")
         with st.form("custom_hero_form", clear_on_submit=True):
-            c1, c2 = st.columns(2)
+            c1, c2, c3 = st.columns(3)
             with c1:
                 name = st.text_input("Имя набора / персонажа", key="hero_name")
                 hero = st.text_input("Герой", key="hero_hero")
@@ -107,6 +121,9 @@ def render_unmatched_tab(rules_text=None):
             with c2:
                 difficulty = st.selectbox("Сложность", ["★☆☆☆☆", "★★☆☆☆", "★★★☆☆", "★★★★☆", "★★★★★"], index=2, key="hero_diff")
                 ability = st.text_input("Способности (кратко)", key="hero_ability")
+            with c3:
+                cards_done = st.number_input("Готово карт", min_value=0, max_value=60, value=30, step=1, key="hero_cards_done")
+                cards_total = st.number_input("Всего карт", min_value=1, max_value=60, value=30, step=1, key="hero_cards_total")
             submitted = st.form_submit_button("Добавить / обновить")
             if submitted and name.strip():
                 new_entry = {
@@ -115,6 +132,8 @@ def render_unmatched_tab(rules_text=None):
                     "role": role,
                     "difficulty": difficulty,
                     "ability": ability.strip() or "—",
+                    "cards_done": int(cards_done),
+                    "cards_total": int(cards_total),
                 }
                 updated = [s for s in custom_sets if s.get("name") != new_entry["name"]]
                 updated.append(new_entry)
