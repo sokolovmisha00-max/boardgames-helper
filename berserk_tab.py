@@ -6,11 +6,11 @@ import streamlit as st
 import html as _html
 
 OFFICIAL_SETS = [
-    {"name": "Громилы Клока",        "hero": "Стартовый набор", "role": "—", "faction": "Официальный", "difficulty": "★★★☆☆", "ability": "Стартовый набор Берсерк: орки и гоблины.", "cards_done": 30, "cards_total": 30, "has_data": True},
-    {"name": "Жнецы Оксфорда",       "hero": "Стартовый набор", "role": "—", "faction": "Официальный", "difficulty": "★★★☆☆", "ability": "Стартовый набор Берсерк: нежить и некроманты.", "cards_done": 30, "cards_total": 30, "has_data": True},
-    {"name": "Изгнанники Алламора",  "hero": "Стартовый набор", "role": "—", "faction": "Официальный", "difficulty": "★★★☆☆", "ability": "Стартовый набор Берсерк: эльфы и магия (+бустер внутри).", "cards_done": 30, "cards_total": 30, "has_data": True},
-    {"name": "Пушки Бернхольма",     "hero": "Стартовый набор", "role": "—", "faction": "Официальный", "difficulty": "★★★☆☆", "ability": "Стартовый набор Берсерк: гномы и пушки.", "cards_done": 30, "cards_total": 30, "has_data": True},
-    {"name": "Орды Дохора",          "hero": "Стартовый набор", "role": "—", "faction": "Официальный", "difficulty": "★★★☆☆", "ability": "Стартовый набор Берсерк: орды Дохора.", "cards_done": 30, "cards_total": 30, "has_data": True},
+    {"name": "Громилы Клока",       "hero": "Официальный набор", "role": "Танк", "element": "Земля", "card_type": "Отряд", "power": 4, "faction": "Официальный", "difficulty": "★★★☆☆", "ability": "Стартовый набор Берсерк: орки и гоблины.", "hp": 16, "move": 2, "attack_type": "Ближняя"},
+    {"name": "Жнецы Оксфорда",      "hero": "Официальный набор", "role": "ДПС",  "element": "Смерть", "card_type": "Отряд", "power": 4, "faction": "Официальный", "difficulty": "★★★☆☆", "ability": "Стартовый набор Берсерк: нежить и некроманты.", "hp": 12, "move": 2, "attack_type": "Дальняя"},
+    {"name": "Изгнанники Алламора", "hero": "Официальный набор", "role": "Хилл", "element": "Свет",   "card_type": "Герой", "power": 3, "faction": "Официальный", "difficulty": "★★★☆☆", "ability": "Стартовый набор Берсерк: эльфы и магия (+бустер внутри).", "hp": 12, "move": 2, "attack_type": "Дальняя"},
+    {"name": "Пушки Бернхольма",    "hero": "Официальный набор", "role": "ДПС",  "element": "Огонь",  "card_type": "Отряд", "power": 4, "faction": "Официальный", "difficulty": "★★★☆☆", "ability": "Стартовый набор Берсерк: гномы и пушки.", "hp": 14, "move": 1, "attack_type": "Дальняя"},
+    {"name": "Орды Дохора",         "hero": "Официальный набор", "role": "Танк", "element": "Хаос",   "card_type": "Отряд", "power": 5, "faction": "Официальный", "difficulty": "★★★☆☆", "ability": "Стартовый набор Берсерк: орды Дохора.", "hp": 18, "move": 2, "attack_type": "Ближняя"},
 ]
 
 DEFAULT_RULES = (
@@ -19,6 +19,22 @@ DEFAULT_RULES = (
 )
 
 CUSTOM_FILE = Path(__file__).parent / "berserk_custom.json"
+
+ELEMENT_COLORS = {
+    "Огонь": ("#ff6b35", "#ffb4a2", "🔥"),
+    "Лёд": ("#4ea8de", "#a9def9", "❄️"),
+    "Вода": ("#0077b6", "#90e0ef", "💧"),
+    "Земля": ("#8d6e63", "#d7ccc8", "⛰️"),
+    "Воздух": ("#90a955", "#d4e09b", "🌪️"),
+    "Свет": ("#ffd166", "#fff3b0", "✨"),
+    "Тьма": ("#7209b7", "#e0aaff", "🌑"),
+    "Смерть": ("#6c757d", "#ced4da", "💀"),
+    "Кровь": ("#d90429", "#ffb3c1", "🩸"),
+    "Хаос": ("#ff006e", "#ffb3c6", "🌀"),
+    "Природа": ("#2ec4b6", "#c7f9cc", "🌿"),
+    "Разум": ("#3a86ff", "#9bf6ff", "🧠"),
+    "Магия": ("#7b2cbf", "#e0aaff", "🔮"),
+}
 
 def load_custom_sets():
     if CUSTOM_FILE.exists():
@@ -54,38 +70,12 @@ def _role_colors(role):
         return ("#2ec4b6", "#c7f9cc", "✚")
     return ("#7b2cbf", "#e0aaff", "★")
 
-def _cards_info(s):
-    try:
-        done = int(s.get("cards_done", 0) or 0)
-    except Exception:
-        done = 0
-    try:
-        total = int(s.get("cards_total", 30) or 30)
-    except Exception:
-        total = 30
-    if total <= 0:
-        total = 30
-    pct = max(0, min(100, round(100 * done / total)))
-    return done, total, pct
-
-def _cards_color(done, total, pct):
-    if done >= total:
-        return "#2ec4b6"
-    if pct >= 70:
-        return "#ffb703"
-    return "#ef476f"
-
-def _attack_colors(attack_type):
-    a = (attack_type or "").strip().lower()
-    if "даль" in a:
-        return ("#4ea8de", "#a9def9")
-    return ("#ff6b35", "#ffb4a2")
-
-def _has_data(s):
-    if "has_data" in s:
-        return bool(s["has_data"])
-    ability = str(s.get("ability", "") or "").strip()
-    return ability not in ("", "—", "-")
+def _element_colors(element):
+    e = (element or "").strip()
+    for key, vals in ELEMENT_COLORS.items():
+        if key.lower() in e.lower():
+            return vals
+    return ("#7b2cbf", "#e0aaff", "🔮")
 
 def _hero_card_html(s, custom=False):
     name = _esc(s.get("name", "—"))
@@ -94,14 +84,13 @@ def _hero_card_html(s, custom=False):
     diff = _esc(s.get("difficulty", "★★★☆☆"))
     role = s.get("role", "—")
     role_esc = _esc(role)
+    element = s.get("element", "—")
+    element_esc = _esc(element)
+    card_type = _esc(s.get("card_type", "Герой"))
+    power = s.get("power", 3)
+
     accent, accent2, role_icon = _role_colors(role)
-
-    has_data = _has_data(s)
-    done, total, pct = _cards_info(s)
-    card_color = _cards_color(done, total, pct)
-
-    card_extra_class = "" if has_data else " um-card-empty"
-    opacity = "" if has_data else "filter:saturate(.65) brightness(.95);"
+    el_col, el_col2, el_icon = _element_colors(element)
 
     role_pill = ""
     if role and role != "—":
@@ -111,30 +100,31 @@ def _hero_card_html(s, custom=False):
             f'{role_icon} {role_esc}</span>'
         )
 
-    status_pill = '<span class="um-pill um-pill-data">✓ Готов</span>' if has_data else '<span class="um-pill um-pill-nodata">⏳ Нет паспорта</span>'
+    element_pill = (
+        f'<span class="um-pill um-pill-element" '
+        f'style="border-color:{el_col}; color:{el_col2}; background:rgba(255,255,255,.04);">'
+        f'{el_icon} {element_esc}</span>'
+    )
 
-    custom_pills = ""
-    if custom and has_data:
+    type_pill = (
+        f'<span class="um-pill um-pill-type" style="border-color:#8f88ab; color:#dcd6f7;">'
+        f'🃏 {card_type}</span>'
+    )
+
+    stats_pills = ""
+    if custom:
         hp = s.get("hp")
         move = s.get("move")
         attack_type = s.get("attack_type")
         if hp is not None:
-            custom_pills += f'<span class="um-pill um-pill-hp" style="border-color:#ff006e; color:#ffb3c6;">❤ {_esc(hp)}</span>'
+            stats_pills += f'<span class="um-pill um-pill-hp" style="border-color:#ff006e; color:#ffb3c6;">❤ {_esc(hp)}</span>'
         if move is not None:
-            custom_pills += f'<span class="um-pill um-pill-move" style="border-color:#3a86ff; color:#9bf6ff;">👟 {_esc(move)}</span>'
+            stats_pills += f'<span class="um-pill um-pill-move" style="border-color:#3a86ff; color:#9bf6ff;">👟 {_esc(move)}</span>'
         if attack_type:
-            atk_col, atk_col2 = _attack_colors(attack_type)
-            custom_pills += f'<span class="um-pill um-pill-atk" style="border-color:{atk_col}; color:{atk_col2};">⚔ {_esc(attack_type)}</span>'
-        minions = s.get("minions")
-        if isinstance(minions, dict) and minions.get("name"):
-            m_count = minions.get("count", "")
-            custom_pills += (
-                f'<span class="um-pill um-pill-minions" style="border-color:#c77dff; color:#e0aaff;">'
-                f'👥 {_esc(minions.get("name"))} ×{_esc(m_count)}</span>'
-            )
+            stats_pills += f'<span class="um-pill um-pill-atk" style="border-color:#ffb703; color:#ffe066;">⚔ {_esc(attack_type)}</span>'
 
     ability_block = ""
-    if has_data and ability and ability != "—":
+    if ability and ability != "—":
         ability_block = (
             f'<div class="um-ability">'
             f'<span class="um-ability-label">Способности</span>'
@@ -143,25 +133,22 @@ def _hero_card_html(s, custom=False):
         )
 
     return (
-        f'<div class="um-card{card_extra_class}" style="--um-accent:{accent}; --um-accent2:{accent2}; {opacity}">'
+        f'<div class="um-card" style="--um-accent:{accent}; --um-accent2:{accent2};">'
         f'<div class="um-card-top">'
-        f'<div class="um-icon" style="border-color:{accent};">{role_icon}</div>'
+        f'<div class="um-icon" style="border-color:{el_col};">{el_icon}</div>'
         f'<div class="um-title-wrap">'
         f'<div class="um-name">{name}</div>'
-        f'<div class="um-hero">Герой: {hero}</div>'
+        f'<div class="um-hero">Тип: {hero}</div>'
         f'</div></div>'
         f'<div class="um-pills">'
         f'{role_pill}'
-        f'{status_pill}'
+        f'{element_pill}'
+        f'{type_pill}'
         f'<span class="um-pill um-pill-diff" title="Сложность">{diff}</span>'
-        f'<span class="um-pill um-pill-cards" style="border-color:{card_color}; color:{card_color};">'
-        f'🃏 {done}/{total} · {pct}%</span>'
-        f'{custom_pills}'
+        f'<span class="um-pill um-pill-power" style="border-color:#ffb703; color:#ffe066;">⚡ Сила {_esc(power)}</span>'
+        f'{stats_pills}'
         f'</div>'
         f'{ability_block}'
-        f'<div class="um-progress">'
-        f'<div class="um-progress-bar" style="width:{pct}%; background:linear-gradient(90deg,{accent},{card_color});"></div>'
-        f'</div>'
         f'</div>'
     )
 
@@ -172,7 +159,6 @@ def _inject_card_css():
         "background:radial-gradient(120% 120% at 0% 0%, rgba(123,44,191,.20), transparent 55%),"
         "linear-gradient(160deg, rgba(255,255,255,.045), rgba(255,255,255,.015));"
         "border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 26px rgba(0,0,0,.35);overflow:hidden;}"
-        ".um-card-empty{border-style:dashed; opacity:.85;}"
         ".um-card::before{content:'';position:absolute;inset:0;border-radius:18px;padding:1px;"
         "background:linear-gradient(140deg, var(--um-accent, #7b2cbf), transparent 45%, var(--um-accent2, #c77dff));"
         "-webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);"
@@ -188,17 +174,15 @@ def _inject_card_css():
         "font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.14);"
         "background:rgba(255,255,255,.03);color:#dcd6f7;white-space:nowrap;}"
         ".um-pill-diff{letter-spacing:1px;color:#ffe066;border-color:rgba(255,224,102,.35);}"
-        ".um-pill-data{border-color:#2ec4b6; color:#c7f9cc; background:rgba(46,196,182,.10);}"
-        ".um-pill-nodata{border-color:#8f88ab; color:#c8c2e0; background:rgba(255,255,255,.03); border-style:dashed;}"
         ".um-ability{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06);border-radius:12px;"
         "padding:9px 11px;margin-bottom:10px;}"
         ".um-ability-label{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;"
         "color:#8f88ab;margin-bottom:3px;}"
         ".um-ability-text{font-size:13.5px;color:#e9e5ff;line-height:1.35;}"
-        ".um-progress{height:6px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;}"
-        ".um-progress-bar{height:100%;border-radius:999px;transition:width .25s ease;}"
-        ""
-        ""
+        "div[data-testid='stExpander'] summary{display:flex !important;align-items:center !important;gap:8px !important;}"
+        "div[data-testid='stExpander'] summary div[data-testid='stExpanderToggleIcon']{display:inline-flex !important;}"
+        "div[data-testid='stExpander'] summary span{display:inline-flex;align-items:center;}"
+        "div[data-testid='stExpander'] summary p{display:inline !important;margin:0 !important;}"
         "@media (max-width: 768px){"
         ".um-card{padding:13px 13px 11px 13px;border-radius:16px;margin-bottom:10px;}"
         ".um-name{font-size:17px;}"
@@ -206,7 +190,7 @@ def _inject_card_css():
         ".um-ability-text{font-size:13px;}"
         ".um-pill{font-size:11.5px;padding:2px 8px;}"
         "}"
-        "div[data-testid='stExpander'] summary{display:flex !important;align-items:center !important;gap:8px !important;}div[data-testid='stExpander'] summary div[data-testid='stExpanderToggleIcon']{display:inline-flex !important;}div[data-testid='stExpander'] summary span{display:inline-flex;align-items:center;}div[data-testid='stExpander'] summary .material-symbols-rounded{display:inline-flex !important;}div[data-testid='stExpander'] summary p{display:inline !important;margin:0 !important;}</style>"
+        "</style>"
     )
     st.markdown(css, unsafe_allow_html=True)
 
@@ -214,30 +198,25 @@ def _sort_items(items, sort_by):
     items = list(items)
     if sort_by == "По имени (А–Я)":
         return sorted(items, key=lambda s: str(s.get("name", "")).lower())
+    if sort_by == "По стихии":
+        return sorted(items, key=lambda s: (str(s.get("element", "")).lower(), str(s.get("name", "")).lower()))
     if sort_by == "По роли":
         order = {"Танк": 1, "ДПС": 2, "Хилл": 3}
         return sorted(items, key=lambda s: (order.get(s.get("role", ""), 9), str(s.get("name", "")).lower()))
-    if sort_by == "По HP (больше)":
-        return sorted(items, key=lambda s: (-int(s.get("hp", 0) or 0), str(s.get("name", "")).lower()))
-    if sort_by == "По готовности карт":
-        return sorted(items, key=lambda s: (-_cards_info(s)[2], str(s.get("name", "")).lower()))
-    if sort_by == "С данными сверху":
-        return sorted(items, key=lambda s: (not _has_data(s), str(s.get("name", "")).lower()))
+    if sort_by == "По силе (больше)":
+        return sorted(items, key=lambda s: (-int(s.get("power", 0) or 0), str(s.get("name", "")).lower()))
     return items
 
-def _filter_items(items, query="", role_filter="Все", data_filter="Все", only_owned=False, prefix=""):
+def _filter_items(items, query="", role_filter="Все", element_filter="Все", only_owned=False, prefix=""):
     out = []
     q = (query or "").strip().lower()
     for i, s in enumerate(items):
         if role_filter != "Все" and s.get("role", "—") != role_filter:
             continue
-        hd = _has_data(s)
-        if data_filter == "С данными" and not hd:
-            continue
-        if data_filter == "Без данных" and hd:
+        if element_filter != "Все" and s.get("element", "—") != element_filter:
             continue
         if q:
-            hay = " ".join(str(s.get(k, "")) for k in ("name", "hero", "ability")).lower()
+            hay = " ".join(str(s.get(k, "")) for k in ("name", "hero", "ability", "element", "card_type")).lower()
             if q not in hay:
                 continue
         if only_owned:
@@ -250,28 +229,27 @@ def _filter_items(items, query="", role_filter="Все", data_filter="Все", o
 def _open_hero_modal(hero):
     name = hero.get("name", "—")
     role = hero.get("role", "—")
+    element = hero.get("element", "—")
     accent, accent2, role_icon = _role_colors(role)
+    el_col, el_col2, el_icon = _element_colors(element)
 
-    @st.dialog(f"{role_icon} {name}")
+    @st.dialog(f"{el_icon} {name}")
     def _modal():
         st.markdown(
             f"<div style='font-size:20px;font-weight:700;color:#f5f3ff;'>{_esc(name)}</div>"
-            f"<div style='color:#a9a3c2;margin-bottom:8px;'>Герой: {_esc(hero.get('hero', '—'))}</div>",
+            f"<div style='color:#a9a3c2;margin-bottom:8px;'>Тип: {_esc(hero.get('hero', '—'))} · Стихия: {el_icon} {_esc(element)}</div>",
             unsafe_allow_html=True,
         )
         pills = []
         if role and role != "—":
             pills.append(f"{role_icon} {_esc(role)}")
+        pills.append(f"{el_icon} {_esc(element)}")
+        if hero.get("card_type"):
+            pills.append(f"🃏 {_esc(hero.get('card_type'))}")
         if hero.get("difficulty"):
             pills.append(_esc(hero.get("difficulty")))
-        if hero.get("hp") is not None:
-            pills.append(f"❤ {_esc(hero.get('hp'))}")
-        if hero.get("move") is not None:
-            pills.append(f"👟 {_esc(hero.get('move'))}")
-        if hero.get("attack_type"):
-            pills.append(f"⚔ {_esc(hero.get('attack_type'))}")
-        done, total, pct = _cards_info(hero)
-        pills.append(f"🃏 {done}/{total} · {pct}%")
+        if hero.get("power") is not None:
+            pills.append(f"⚡ Сила {_esc(hero.get('power'))}")
         st.markdown(
             " ".join(f"<span class='um-pill' style='border-color:{accent}; color:{accent2};'>{p}</span>" for p in pills),
             unsafe_allow_html=True,
@@ -281,15 +259,6 @@ def _open_hero_modal(hero):
                 f"<div class='um-ability' style='margin-top:12px;'>"
                 f"<span class='um-ability-label'>Способности</span>"
                 f"<div class='um-ability-text'>{_esc(hero.get('ability'))}</div>"
-                f"</div>",
-                unsafe_allow_html=True,
-            )
-        minions = hero.get("minions")
-        if isinstance(minions, dict) and minions.get("name"):
-            st.markdown(
-                f"<div class='um-ability'>"
-                f"<span class='um-ability-label'>Минионы</span>"
-                f"<div class='um-ability-text'>👥 {_esc(minions.get('name'))} ×{_esc(minions.get('count', ''))}</div>"
                 f"</div>",
                 unsafe_allow_html=True,
             )
@@ -325,11 +294,6 @@ def render_berserk_tab(rules_text=None):
         st.session_state["berserk_custom_sets"] = load_custom_sets()
     custom_sets = st.session_state["berserk_custom_sets"]
 
-    n_total = len(custom_sets)
-    n_ready = sum(1 for s in custom_sets if _has_data(s))
-    n_empty = n_total - n_ready
-    st.caption(f"Мои персонажи (Marvel Rivals): готово **{n_ready}**, без паспорта **{n_empty}** (всего {n_total})")
-
     mode = st.radio(
         "Показать:",
         ["Официальные наборы", "Мои персонажи (Marvel Rivals)", "Все"],
@@ -337,23 +301,25 @@ def render_berserk_tab(rules_text=None):
         key="berserk_mode",
     )
 
-    c1, c2, c3, c4 = st.columns([2, 1.3, 1.3, 1.6])
+    elements = ["Все"] + sorted({str(s.get("element", "—")) for s in (OFFICIAL_SETS + custom_sets) if s.get("element")})
+
+    c1, c2, c3, c4 = st.columns([2, 1.2, 1.4, 1.5])
     with c1:
-        query = st.text_input("🔍 Поиск", placeholder="Имя, герой, способность...", key="berserk_search")
+        query = st.text_input("🔍 Поиск", placeholder="Имя, стихия, способность...", key="berserk_search")
     with c2:
         role_filter = st.selectbox("Роль", ["Все", "Танк", "ДПС", "Хилл", "—"], key="berserk_role_filter")
     with c3:
-        data_filter = st.selectbox("Данные", ["Все", "С данными", "Без данных"], key="berserk_data_filter")
+        element_filter = st.selectbox("Стихия", elements, key="berserk_element_filter")
     with c4:
         sort_by = st.selectbox(
             "Сортировка",
-            ["С данными сверху", "По имени (А–Я)", "По роли", "По HP (больше)", "По готовности карт"],
+            ["По имени (А–Я)", "По стихии", "По роли", "По силе (больше)"],
             key="berserk_sort",
         )
     only_owned = st.checkbox("Только мои (отмеченные)", key="berserk_only_owned")
 
     def _show_block(block_items, prefix, custom_flag):
-        filtered = _filter_items(block_items, query, role_filter, data_filter, only_owned, prefix)
+        filtered = _filter_items(block_items, query, role_filter, element_filter, only_owned, prefix)
         filtered = _sort_items(filtered, sort_by)
         _render_cards(filtered, prefix, custom=custom_flag)
 
@@ -369,39 +335,39 @@ def render_berserk_tab(rules_text=None):
 
     st.divider()
 
-    with st.expander("✏️ Редактор моих персонажей (Берсерк)", expanded=False):
-        st.caption("Добавляй и редактируй своих героев. Сохраняется в berserk_custom.json.")
+    with st.expander("✏️ Редактор карт персонажей (Берсерк)", expanded=False):
+        st.caption("Добавляй и редактируй карты. Сохраняется в berserk_custom.json.")
         with st.form("berserk_hero_form", clear_on_submit=True):
             c1, c2, c3 = st.columns(3)
             with c1:
-                name = st.text_input("Имя набора / персонажа", key="bs_name")
-                hero = st.text_input("Герой", key="bs_hero")
+                name = st.text_input("Имя карты / персонажа", key="bs_name")
+                hero = st.text_input("Тип / герой", key="bs_hero")
                 role = st.selectbox("Роль", ["Танк", "ДПС", "Хилл", "Другое"], key="bs_role")
             with c2:
+                element = st.selectbox("Стихия", list(ELEMENT_COLORS.keys()), key="bs_element")
+                card_type = st.selectbox("Тип карты", ["Герой", "Отряд", "Заклинание", "Артефакт"], key="bs_type")
+                power = st.number_input("Сила", min_value=1, max_value=10, value=3, step=1, key="bs_power")
+            with c3:
                 difficulty = st.selectbox("Сложность", ["★☆☆☆☆", "★★☆☆☆", "★★★☆☆", "★★★★☆", "★★★★★"], index=2, key="bs_diff")
                 hp = st.number_input("HP", min_value=1, max_value=40, value=20, step=1, key="bs_hp")
                 move = st.number_input("Скорость", min_value=1, max_value=5, value=2, step=1, key="bs_move")
-            with c3:
-                attack_type = st.selectbox("Атака", ["Ближняя", "Дальняя"], key="bs_attack")
-                cards_done = st.number_input("Готово карт", min_value=0, max_value=60, value=30, step=1, key="bs_cards_done")
-                cards_total = st.number_input("Всего карт", min_value=1, max_value=60, value=30, step=1, key="bs_cards_total")
+            attack_type = st.selectbox("Атака", ["Ближняя", "Дальняя"], key="bs_attack")
             ability = st.text_area("Способности", key="bs_ability", height=80)
             submitted = st.form_submit_button("Добавить / обновить")
             if submitted and name.strip():
-                ability_clean = ability.strip()
                 new_entry = {
                     "name": name.strip(),
                     "hero": hero.strip() or name.strip(),
                     "role": role,
+                    "element": element,
+                    "card_type": card_type,
+                    "power": int(power),
                     "faction": "Marvel Rivals",
                     "difficulty": difficulty,
-                    "ability": ability_clean or "—",
-                    "cards_done": int(cards_done),
-                    "cards_total": int(cards_total),
+                    "ability": ability.strip() or "—",
                     "hp": int(hp),
                     "move": int(move),
                     "attack_type": attack_type,
-                    "has_data": bool(ability_clean and ability_clean != "—"),
                 }
                 updated = [s for s in custom_sets if s.get("name") != new_entry["name"]]
                 updated.append(new_entry)
@@ -412,7 +378,7 @@ def render_berserk_tab(rules_text=None):
 
         if custom_sets:
             names = [s.get("name", "—") for s in custom_sets]
-            to_delete = st.selectbox("Удалить персонажа", ["—"] + names, key="bs_delete")
+            to_delete = st.selectbox("Удалить карту", ["—"] + names, key="bs_delete")
             if to_delete != "—" and st.button("Удалить", key="bs_delete_btn"):
                 remaining = [s for s in custom_sets if s.get("name") != to_delete]
                 st.session_state["berserk_custom_sets"] = remaining

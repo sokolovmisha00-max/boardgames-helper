@@ -11,7 +11,9 @@
     "hp": 17,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Земля",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Халк",
@@ -25,7 +27,9 @@
     "hp": 14,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Земля",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Анжела",
@@ -39,7 +43,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Земля",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Капитан Америка",
@@ -53,7 +59,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Земля",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Дэдпул (Танк)",
@@ -67,7 +75,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Земля",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Дьявольский Динозавр",
@@ -81,7 +91,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Земля",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Доктор Стрэндж",
@@ -95,7 +107,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Земля",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Эмма Фрост",
@@ -109,7 +123,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Земля",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Грут",
@@ -123,7 +139,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Земля",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Магнето",
@@ -137,7 +155,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Земля",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Пени Паркер",
@@ -151,7 +171,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Земля",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Роуг",
@@ -165,7 +187,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Земля",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Капюшон",
@@ -179,7 +203,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Земля",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Существо",
@@ -193,7 +219,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Земля",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Тор",
@@ -207,7 +235,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Земля",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Дракула",
@@ -221,7 +251,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Земля",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Чёрная Кошка",
@@ -235,7 +267,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Чёрная Пантера",
@@ -249,7 +283,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Чёрная Вдова",
@@ -263,7 +299,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Блэйд",
@@ -277,7 +315,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Циклоп",
@@ -291,7 +331,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Сорвиголова",
@@ -305,7 +347,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Дэдпул (ДПС)",
@@ -319,7 +363,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Эльза Кровавый Камень",
@@ -333,7 +379,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Горр Убийца Богов",
@@ -347,7 +395,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Соколиный Глаз",
@@ -361,7 +411,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Хела",
@@ -375,7 +427,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Человек-Факел",
@@ -389,7 +443,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Железный Кулак",
@@ -403,7 +459,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Железный Человек",
@@ -417,7 +475,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Мэджик",
@@ -431,7 +491,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Мистер Фантастик",
@@ -445,7 +507,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Лунный Рыцарь",
@@ -459,7 +523,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Нэмор",
@@ -473,7 +539,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Феникс",
@@ -487,7 +555,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Псайлок",
@@ -501,7 +571,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Алая Ведьма",
@@ -515,7 +587,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Человек-Паук",
@@ -529,7 +603,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Девушка-белка",
@@ -543,7 +619,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Звёздный Лорд",
@@ -557,7 +635,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Шторм",
@@ -571,7 +651,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Каратель",
@@ -585,7 +667,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Зимний Солдат",
@@ -599,7 +683,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Росомаха",
@@ -613,7 +699,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Огонь",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Адам Уорлок",
@@ -627,7 +715,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Свет",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Плащ и Кинжал",
@@ -641,7 +731,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Свет",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Дэдпул (Хилл)",
@@ -655,7 +747,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Свет",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Гамбит",
@@ -669,7 +763,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Свет",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Невидимая Женщина",
@@ -683,7 +779,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Свет",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Джефф Землеройка",
@@ -697,7 +795,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Свет",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Джубили",
@@ -711,7 +811,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Свет",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Локи",
@@ -725,7 +827,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Свет",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Луна Сноу",
@@ -739,7 +843,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Свет",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Мантис",
@@ -753,7 +859,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Свет",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Ночной Змей",
@@ -767,7 +875,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Свет",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Енот Ракета",
@@ -781,7 +891,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Свет",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Альтрон",
@@ -795,7 +907,9 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Свет",
+    "card_type": "Герой",
+    "power": 3
   },
   {
     "name": "Белая Лиса",
@@ -809,6 +923,8 @@
     "hp": 20,
     "move": 2,
     "attack_type": "Ближняя",
-    "has_data": false
+    "element": "Свет",
+    "card_type": "Герой",
+    "power": 3
   }
 ]
