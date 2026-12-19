@@ -45,39 +45,222 @@ def _format_rules(rules):
         return "\n\n".join(lines) if lines else DEFAULT_RULES
     return str(rules)
 
-def _cards_badge(s):
-    done = int(s.get("cards_done", 0) or 0)
-    total = int(s.get("cards_total", 30) or 30)
-    total = total if total > 0 else 30
-    pct = max(0, min(100, round(100 * done / total)))
-    if done >= total:
-        color = "#2ec4b6"
-    elif done >= total * 0.7:
-        color = "#ffb703"
-    else:
-        color = "#ef476f"
-    return f"<span style='display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid {color};color:{color};font-size:12px;font-weight:600;'>🃏 {done}/{total} · {pct}%</span>"
+def _esc(text):
+    import html
+    return html.escape(str(text if text is not None else ""))
 
-def _render_cards(items, prefix):
+def _role_colors(role):
+    r = (role or "").strip().lower()
+    if "танк" in r:
+        return ("#3a86ff", "#9bf6ff", "🛡")
+    if "дпс" in r or "урон" in r:
+        return ("#ff006e", "#ffb3c6", "⚔")
+    if "хил" in r or "поддерж" in r:
+        return ("#2ec4b6", "#c7f9cc", "✚")
+    return ("#7b2cbf", "#e0aaff", "★")
+
+def _cards_info(s):
+    try:
+        done = int(s.get("cards_done", 0) or 0)
+    except Exception:
+        done = 0
+    try:
+        total = int(s.get("cards_total", 30) or 30)
+    except Exception:
+        total = 30
+    if total <= 0:
+        total = 30
+    pct = max(0, min(100, round(100 * done / total)))
+    return done, total, pct
+
+def _cards_color(done, total, pct):
+    if done >= total:
+        return "#2ec4b6"
+    if pct >= 70:
+        return "#ffb703"
+    return "#ef476f"
+
+def _hero_card_html(s):
+    name = _esc(s.get("name", "—"))
+    hero = _esc(s.get("hero", "—"))
+    ability = _esc(s.get("ability", "—"))
+    diff = _esc(s.get("difficulty", "★★★☆☆"))
+    role = s.get("role", "—")
+    role_esc = _esc(role)
+    accent, accent2, role_icon = _role_colors(role)
+
+    done, total, pct = _cards_info(s)
+    card_color = _cards_color(done, total, pct)
+
+    role_pill = ""
+    if role and role != "—":
+        role_pill = f'''
+        <span class="um-pill um-pill-role" style="border-color:{accent}; color:{accent2}; background:rgba(255,255,255,.04);">
+            {role_icon} {role_esc}
+        </span>
+        '''
+
+    return f'''
+    <div class="um-card" style="--um-accent:{accent}; --um-accent2:{accent2};">
+        <div class="um-card-top">
+            <div class="um-icon" style="border-color:{accent};">{role_icon}</div>
+            <div class="um-title-wrap">
+                <div class="um-name">{name}</div>
+                <div class="um-hero">Герой: {hero}</div>
+            </div>
+        </div>
+        <div class="um-pills">
+            {role_pill}
+            <span class="um-pill um-pill-diff" title="Сложность">{diff}</span>
+            <span class="um-pill um-pill-cards" style="border-color:{card_color}; color:{card_color};">
+                🃏 {done}/{total} · {pct}%
+            </span>
+        </div>
+        <div class="um-ability">
+            <span class="um-ability-label">Способности</span>
+            <div class="um-ability-text">{ability}</div>
+        </div>
+        <div class="um-progress">
+            <div class="um-progress-bar" style="width:{pct}%; background:linear-gradient(90deg,{accent},{card_color});"></div>
+        </div>
+    </div>
+    '''
+
+def _inject_card_css():
+    st.markdown(
+        """
+        <style>
+        .um-card {
+            position: relative;
+            border-radius: 18px;
+            padding: 16px 16px 14px 16px;
+            margin-bottom: 14px;
+            background:
+                radial-gradient(120% 120% at 0% 0%, rgba(var(--accent-rgb, 123,44,191), .20), transparent 55%),
+                linear-gradient(160deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
+            border: 1px solid rgba(255,255,255,.08);
+            box-shadow: 0 10px 26px rgba(0,0,0,.35);
+            overflow: hidden;
+        }
+        .um-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 18px;
+            padding: 1px;
+            background: linear-gradient(140deg, var(--um-accent, #7b2cbf), transparent 45%, var(--um-accent2, #c77dff));
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            opacity: .55;
+        }
+        .um-card-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        .um-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            background: rgba(255,255,255,.04);
+            border: 1px solid rgba(255,255,255,.15);
+            flex: 0 0 auto;
+        }
+        .um-title-wrap { min-width: 0; }
+        .um-name {
+            font-size: 19px;
+            font-weight: 700;
+            line-height: 1.15;
+            color: #f5f3ff;
+            letter-spacing: .2px;
+        }
+        .um-hero {
+            font-size: 12.5px;
+            color: #a9a3c2;
+            margin-top: 2px;
+        }
+        .um-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 10px 0 12px 0;
+        }
+        .um-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,.14);
+            background: rgba(255,255,255,.03);
+            color: #dcd6f7;
+            white-space: nowrap;
+        }
+        .um-pill-diff {
+            letter-spacing: 1px;
+            color: #ffe066;
+            border-color: rgba(255,224,102,.35);
+        }
+        .um-ability {
+            background: rgba(0,0,0,.22);
+            border: 1px solid rgba(255,255,255,.06);
+            border-radius: 12px;
+            padding: 9px 11px;
+            margin-bottom: 10px;
+        }
+        .um-ability-label {
+            display: block;
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #8f88ab;
+            margin-bottom: 3px;
+        }
+        .um-ability-text {
+            font-size: 13.5px;
+            color: #e9e5ff;
+            line-height: 1.35;
+        }
+        .um-progress {
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255,255,255,.06);
+            overflow: hidden;
+        }
+        .um-progress-bar {
+            height: 100%;
+            border-radius: 999px;
+            transition: width .25s ease;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+def _render_cards(items, prefix, custom=False):
     if not items:
         st.info("Список пуст. Добавь персонажа ниже.")
         return
-    cols = st.columns(3)
+    cols = st.columns(3, gap="medium")
     for i, s in enumerate(items):
         with cols[i % 3]:
-            st.markdown(f"### {s.get('name', '—')}")
-            st.write(f"**Герой:** {s.get('hero', '—')}")
-            if s.get("role") and s["role"] != "—":
-                st.write(f"**Роль:** {s['role']}")
-            st.write(f"**Способности:** {s.get('ability', '—')}")
-            st.markdown(f"`{s.get('difficulty', '★★★☆☆')}`")
-            st.markdown(_cards_badge(s), unsafe_allow_html=True)
+            st.markdown(_hero_card_html(s), unsafe_allow_html=True)
             key = f"{prefix}_owned_{i}"
             if key not in st.session_state:
                 st.session_state[key] = True
             st.checkbox("Владею / взял на игру", key=key)
 
 def render_unmatched_tab(rules_text=None):
+    _inject_card_css()
     st.header("⚔️ Unmatched")
 
     if "unmatched_hp" not in st.session_state:
@@ -101,12 +284,12 @@ def render_unmatched_tab(rules_text=None):
     if mode == "Официальные наборы":
         _render_cards(OFFICIAL_SETS, "unmatched_official")
     elif mode == "Мои персонажи":
-        _render_cards(custom_sets, "unmatched_custom")
+        _render_cards(custom_sets, "unmatched_custom", custom=True)
     else:
         st.subheader("Официальные наборы")
         _render_cards(OFFICIAL_SETS, "unmatched_official")
         st.subheader("Мои персонажи")
-        _render_cards(custom_sets, "unmatched_custom")
+        _render_cards(custom_sets, "unmatched_custom", custom=True)
 
     st.divider()
 
