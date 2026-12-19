@@ -1246,6 +1246,35 @@ def table_time_details_html(game: str, details: dict) -> str:
     """
 
 
+def rules_plain_text(game: str) -> str:
+    """Текст правил для копирования."""
+    data = rules_for_game(game)
+    if data and isinstance(data, dict):
+        lines = [f"{game}"]
+        for label, text in data.items():
+            if label == "icon" or not text:
+                continue
+            lines.append(f"{label}: {text}")
+        return "\n".join(lines)
+    details = GAME_DETAILS.get(str(game))
+    if details:
+        lines = [f"{game}"]
+        lines.append(f"Игроки: {details.get('players', '—')}")
+        lines.append(f"Время: {details.get('time', '—')}")
+        props = details.get('props', [])
+        props_text = ", ".join(str(p) for p in props) if isinstance(props, list) else str(props)
+        lines.append(f"Реквизит: {props_text or '—'}")
+        rules = details.get("rules")
+        if isinstance(rules, dict):
+            for label, text in rules.items():
+                if text:
+                    lines.append(f"{label}: {text}")
+        else:
+            lines.append("Правила: в разработке")
+        return "\n".join(lines)
+    return f"{game}\nПравила пока не добавлены"
+
+
 def open_quick_rules(game: str) -> None:
     """Открывает модалку с правилами или сообщает, что их ещё нет."""
     data = rules_for_game(game)
@@ -1256,11 +1285,13 @@ def open_quick_rules(game: str) -> None:
             body = quick_rules_html(game, rules) if isinstance(rules, dict) else '<div class="rules-box rules-empty"><div class="rules-label">📖 Правила</div><p class="rules-text">Правила в разработке</p></div>'
             st.session_state["show_quick_rules"] = table_time_details_html(game, details) + body
             st.session_state["show_quick_rules_title"] = game
+            st.session_state["show_quick_rules_plain"] = rules_plain_text(game)
             return
         st.toast("Правила пока не добавлены")
         return
     st.session_state["show_quick_rules"] = quick_rules_html(game, data)
     st.session_state["show_quick_rules_title"] = game
+    st.session_state["show_quick_rules_plain"] = rules_plain_text(game)
 
 
 def render_quick_rules_modal() -> None:
@@ -1271,10 +1302,45 @@ def render_quick_rules_modal() -> None:
     @st.dialog(st.session_state.get("show_quick_rules_title") or "Правила")
     def show_rules_modal():
         st.markdown(st.session_state.show_quick_rules, unsafe_allow_html=True)
+        plain = str(st.session_state.get("show_quick_rules_plain", "") or "")
+        if plain:
+            import json as _json
+            import streamlit.components.v1 as components
+            safe = _json.dumps(plain)
+            components.html(
+                f"""
+                <div style="display:flex; gap:8px; margin:8px 0 2px 0;">
+                  <button id="copy-rules-btn" style="
+                    width:100%; padding:10px 14px; border-radius:10px; cursor:pointer;
+                    border:1px solid rgba(255,183,3,.45); background:rgba(255,183,3,.10);
+                    color:#ffcf5c; font:700 14px/1.2 Montserrat, sans-serif;">
+                    📋 Скопировать правила
+                  </button>
+                </div>
+                <script>
+                  const btn = document.getElementById('copy-rules-btn');
+                  const text = {safe};
+                  btn.addEventListener('click', async () => {{
+                    try {{
+                      await navigator.clipboard.writeText(text);
+                      btn.textContent = '✅ Скопировано';
+                    }} catch (e) {{
+                      const ta = document.createElement('textarea');
+                      ta.value = text; document.body.appendChild(ta); ta.select();
+                      document.execCommand('copy'); ta.remove();
+                      btn.textContent = '✅ Скопировано';
+                    }}
+                    setTimeout(()=>btn.textContent='📋 Скопировать правила', 1500);
+                  }});
+                </script>
+                """,
+                height=58,
+            )
         st.write("")
         if st.button("Понятно", use_container_width=True):
             st.session_state.show_quick_rules = None
             st.session_state.show_quick_rules_title = None
+            st.session_state.show_quick_rules_plain = None
             st.rerun()
 
     show_rules_modal()
@@ -2145,6 +2211,228 @@ if menu == "Главная":
         unsafe_allow_html=True,
     )
 
+    # --- ПОИСК ПО ПРАВИЛАМ ---
+    st.markdown(
+        """
+        <div class="section-head">
+            <div>
+                <div class="section-title">🔍 Найти игру или правило</div>
+                <div class="section-sub">Поиск по названию, реквизиту и тексту правил</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    search_q = st.text_input("Поиск по правилам", key="home_rule_search", placeholder="Например: карты, мафия, кубики, блеф...", label_visibility="collapsed")
+    q = str(search_q or "").strip().lower()
+    if q:
+        results = []
+        seen = set()
+        def _add(name, source):
+            if name in seen:
+                return
+            seen.add(name)
+            results.append((name, source))
+
+        for name in COLLECTION_GAMES:
+            hay = name.lower()
+            data = rules_for_game(name)
+            if isinstance(data, dict):
+                hay += " " + " ".join(str(v).lower() for k, v in data.items() if k != "icon")
+            if q in hay:
+                _add(name, "Коллекция")
+
+        for name, details in GAME_DETAILS.items():
+            hay = " ".join([
+                name.lower(),
+                str(details.get("players", "")).lower(),
+                str(details.get("time", "")).lower(),
+                " ".join(str(p).lower() for p in details.get("props", [])) if isinstance(details.get("props"), list) else str(details.get("props", "")).lower(),
+                " ".join(str(v).lower() for v in (details.get("rules") or {}).values()) if isinstance(details.get("rules"), dict) else "",
+                str(details.get("tip", "")).lower(),
+            ])
+            if q in hay:
+                _add(name, "Тейбл Тайм")
+
+        if results:
+            st.caption(f"Найдено: {len(results)}")
+            for idx, (name, source) in enumerate(results[:12]):
+                c1, c2 = st.columns([3, 1], gap="small")
+                with c1:
+                    st.markdown(f"**{game_icon(name)} {html.escape(name)}**  \n<span style='color:var(--muted); font-size:.82rem;'>{html.escape(source)}</span>", unsafe_allow_html=True)
+                with c2:
+                    if st.button("Открыть правила", key=f"home_search_open_{idx}_{abs(hash(name))%100000}", use_container_width=True):
+                        open_quick_rules(name)
+            if len(results) > 12:
+                st.caption("Показаны первые 12 результатов. Уточни запрос.")
+        else:
+            st.info("Ничего не найдено. Попробуй другое слово.")
+
+    # --- ПОДБОР ИГРЫ ---
+    st.markdown(
+        """
+        <div class="section-head">
+            <div>
+                <div class="section-title">🎯 Подобрать игру</div>
+                <div class="section-sub">Выбери условия — покажем подходящие варианты</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    with st.container(key="home_pick_game"):
+        pcol1, pcol2 = st.columns(2, gap="small")
+        with pcol1:
+            need_players = st.number_input("Количество игроков", min_value=1, max_value=12, value=4, step=1, key="pick_players")
+        with pcol2:
+            need_time = st.selectbox("Время", ["Любое", "До 15 минут", "До 30 минут", "До 60 минут", "90+ минут"], key="pick_time")
+        need_props = st.multiselect("Что есть под рукой", ["Карты", "Кубики", "Бумага", "Таймер", "Ничего не нужно"], key="pick_props")
+        if st.button("Подобрать", key="pick_submit", use_container_width=True):
+            def _parse_players(sv):
+                import re
+                nums = [int(x) for x in re.findall(r"\d+", str(sv))]
+                if not nums:
+                    return (1, 99)
+                if len(nums) == 1:
+                    return (nums[0], nums[0])
+                return (min(nums), max(nums))
+
+            def _parse_time_max(sv):
+                import re
+                nums = [int(x) for x in re.findall(r"\d+", str(sv))]
+                return max(nums) if nums else 30
+
+            def _time_ok(sv):
+                if need_time == "Любое":
+                    return True
+                t = _parse_time_max(sv)
+                if need_time == "До 15 минут":
+                    return t <= 15
+                if need_time == "До 30 минут":
+                    return t <= 30
+                if need_time == "До 60 минут":
+                    return t <= 60
+                if need_time == "90+ минут":
+                    return t >= 90
+                return True
+
+            def _props_ok(details):
+                if not need_props:
+                    return True
+                props = details.get("props", [])
+                props_l = " ".join(str(p).lower() for p in props) if isinstance(props, list) else str(props).lower()
+                for want in need_props:
+                    wl = want.lower()
+                    if wl == "ничего не нужно":
+                        if not props or "ничего" in props_l:
+                            continue
+                        return False
+                    if wl == "бумага":
+                        if not any(x in props_l for x in ["бумаг", "лист", "ручк", "марк", "карандаш"]):
+                            return False
+                    elif wl == "карты":
+                        if "карт" not in props_l and "колод" not in props_l:
+                            return False
+                    elif wl == "кубики":
+                        if "кубик" not in props_l and "кост" not in props_l:
+                            return False
+                    elif wl == "таймер":
+                        if "таймер" not in props_l:
+                            return False
+                return True
+
+            picks = []
+            # Table Time / GAME_DETAILS
+            for name, details in GAME_DETAILS.items():
+                lo, hi = _parse_players(details.get("players", ""))
+                if not (lo <= int(need_players) <= hi):
+                    continue
+                if not _time_ok(details.get("time", "")):
+                    continue
+                if not _props_ok(details):
+                    continue
+                picks.append((name, details, "Тейбл Тайм"))
+            # Collection games with quick rules (looser metadata)
+            for name in COLLECTION_GAMES:
+                if name in GAME_DETAILS:
+                    continue
+                data = rules_for_game(name)
+                if not isinstance(data, dict):
+                    continue
+                # no structured players/time/props; include when no strict prop/time filters or time is Any and props empty
+                if need_props:
+                    # try to infer from rules text
+                    hay = " ".join(str(v).lower() for v in data.values())
+                    ok = True
+                    for want in need_props:
+                        wl = want.lower()
+                        if wl == "карты" and ("карт" not in hay and "колод" not in hay):
+                            ok = False
+                        elif wl == "кубики" and ("кубик" not in hay and "кост" not in hay):
+                            ok = False
+                        elif wl == "бумага" and not any(x in hay for x in ["бумаг", "лист", "ручк", "карандаш"]):
+                            ok = False
+                        elif wl == "таймер" and "таймер" not in hay:
+                            ok = False
+                        elif wl == "ничего не нужно":
+                            ok = False
+                    if not ok:
+                        continue
+                if need_time != "Любое":
+                    # unknown time - skip when user asked specific time
+                    continue
+                # players unknown - allow
+                picks.append((name, None, "Коллекция"))
+
+            # prioritize TT (more precise)
+            picks = picks[:6]
+            st.session_state["home_pick_results"] = [(n, ssrc) for n, _, ssrc in picks]
+
+        pick_results = st.session_state.get("home_pick_results")
+        if pick_results:
+            st.caption("Подходящие игры:")
+            for i, (name, source) in enumerate(pick_results[:3]):
+                details = GAME_DETAILS.get(name)
+                meta = source
+                if details:
+                    meta = f"{source} · 👥 {details.get('players','—')} · ⏱ {details.get('time','—')}"
+                c1, c2 = st.columns([3, 1], gap="small")
+                with c1:
+                    st.markdown(f"**{game_icon(name)} {html.escape(name)}**  \n<span style='color:var(--muted); font-size:.82rem;'>{html.escape(meta)}</span>", unsafe_allow_html=True)
+                with c2:
+                    if st.button("Открыть правила", key=f"home_pick_open_{i}_{abs(hash(name))%100000}", use_container_width=True):
+                        open_quick_rules(name)
+        elif st.session_state.get("pick_submit"):
+            st.info("Подходящих игр не нашлось. Попробуй ослабить условия.")
+
+    # --- СОВЕТ ДНЯ ---
+    import random as _random
+    tips_pool = [
+        "Перед стартом договоритесь о времени партии и условии победы — так будет меньше споров.",
+        "Если новичков больше половины, начните с короткой игры на 15–30 минут.",
+        "Держите таймер под рукой: он спасает от затянутых ходов.",
+        "Записывайте партии в журнал — через месяц будет видно любимые игры компании.",
+        "Для шумной компании выбирайте игры на реакцию, для спокойной — на стратегию и блеф.",
+        "Перед сложной игрой объясните только цель и ход, детали — по ходу первого раунда.",
+        "Если правила спорные, сыграйте раунд «по-домашнему» и запишите договорённость.",
+        "Один игрок-ведущий сильно ускоряет объяснение и начало партии.",
+    ]
+    tip_day = tips_pool[(hash(str(__import__('datetime').date.today())) + 3) % len(tips_pool)]
+    st.markdown(
+        f"""
+        <div class="section-head">
+            <div>
+                <div class="section-title">💡 Совет дня</div>
+                <div class="section-sub">Маленькая подсказка для хорошей игровой сессии</div>
+            </div>
+        </div>
+        <div class="note-card">
+            <div class="note-text">{html.escape(tip_day)}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     # --- СЛУЧАЙНАЯ ИГРА ---
     st.markdown(
         """
@@ -2222,11 +2510,51 @@ if menu == "Главная":
         """,
         unsafe_allow_html=True,
     )
+    journal_all = load_journal()
     recent_entries = sorted(
-        load_journal(),
+        journal_all,
         key=lambda e: str(e.get("date", "")),
         reverse=True,
     )[:3]
+
+    # --- ТОП ИГРОКОВ ---
+    st.markdown(
+        """
+        <div class="section-head">
+            <div>
+                <div class="section-title">🏆 Топ игроков</div>
+                <div class="section-sub">Победы по журналу партий</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    from collections import Counter as _Counter
+    win_counter = _Counter(
+        str(e.get("winner", "")).strip()
+        for e in journal_all
+        if str(e.get("winner", "")).strip() and not str(e.get("winner", "")).strip().startswith("Ничья:")
+    )
+    top_players = win_counter.most_common(3)
+    if top_players:
+        rows = []
+        medals = ["🥇", "🥈", "🥉"]
+        for i, (name, wins_n) in enumerate(top_players):
+            rows.append(
+                f'<div class="recent-party"><div class="recent-party-title">{medals[i]} {html.escape(name)}</div>'
+                f'<div class="recent-party-meta">Побед: {wins_n}</div></div>'
+            )
+        st.markdown('<div class="note-card">' + "".join(rows) + '</div>', unsafe_allow_html=True)
+    else:
+        st.markdown(
+            """
+            <div class="note-card">
+                <div class="note-title">Пока нет победителей</div>
+                <div class="note-text">Добавь партии в журнал — и здесь появится топ игроков.</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
     if recent_entries:
         recent_html = []
         for e in recent_entries:
@@ -2732,725 +3060,276 @@ elif menu == "Тейбл Тайм":
         page_hero(
             "🎲",
             "Тейбл Тайм",
-            "Сезоны, серии и правила мини-игр",
-            "Игровой вечер",
+            "Мини-игры и викторины из шоу «Тейбл Тайм» на канале Луномосик — быстрые, весёлые и без сложной подготовки",
+            "Мини-игры",
         )
+
+        rnd_col, info_col = st.columns([2, 3], gap="medium")
+        with rnd_col:
+            if st.button("🎲  Случайная серия", key="tt_random_episode", width="stretch"):
+                all_available = [
+                    (sname, ename)
+                    for sname, elist in EPISODES.items()
+                    for ename in elist
+                    if ename != "Не заполнено"
+                ]
+                if all_available:
+                    rs, re = random.choice(all_available)
+                    open_game(rs, re)
+                    st.rerun()
+        with info_col:
+            filled = sum(1 for games in EPISODES.values() for g in games if g != "Не заполнено")
+            total = sum(len(games) for games in EPISODES.values())
+            st.markdown(
+                f"""
+                <div style="padding:10px 0 0 4px; color:rgba(240,236,230,.45);
+                            font-size:.85rem; line-height:1.7;">
+                    Серий с играми: <b style="color:var(--accent-2)">{filled}</b> из {total}<br>
+                    <span style="font-size:.78rem;">Сезоны 5–9 и «Классика» — в работе</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+        # --- ФИЛЬТР ПО РЕКВИЗИТУ И ПАРАМЕТРАМ ---
+        st.markdown(
+            """
+            <div class="section-head">
+                <div>
+                    <div class="section-title">🎒 Что у нас есть?</div>
+                    <div class="section-sub">Отметь реквизит и подбери подходящую игру</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        with st.container(key="tt_props_filter"):
+            f1, f2, f3, f4 = st.columns(4, gap="small")
+            with f1:
+                f_cards = st.checkbox("🃏 Карты", key="tt_f_cards")
+            with f2:
+                f_dice = st.checkbox("🎲 Кубики", key="tt_f_dice")
+            with f3:
+                f_paper = st.checkbox("✏️ Бумага и карандаш", key="tt_f_paper")
+            with f4:
+                f_timer = st.checkbox("⏱️ Таймер", key="tt_f_timer")
+            f5, _ = st.columns([1, 1], gap="small")
+            with f5:
+                f_other = st.checkbox("🧩 Что-то ещё (фишки, поле)", key="tt_f_other")
+
+            fc1, fc2, fc3 = st.columns(3, gap="small")
+            with fc1:
+                f_players = st.selectbox("По количеству игроков", ["Любое", "2 игрока", "2–4", "5–8", "9+"], key="tt_f_players")
+            with fc2:
+                f_time = st.selectbox("По времени", ["Любое", "До 15 минут", "До 30 минут", "До 60 минут"], key="tt_f_time")
+            with fc3:
+                f_diff = st.selectbox("По сложности", ["Любая", "1 звезда", "2 звезды", "3 звезды"], key="tt_f_diff")
+            f_sort = st.selectbox("Сортировка", ["По названию", "По времени", "По сложности", "По количеству игроков"], key="tt_f_sort")
+
+            b1, b2 = st.columns(2, gap="small")
+            with b1:
+                if st.button("Показать подходящие игры", key="tt_show_filtered", use_container_width=True):
+                    st.session_state["tt_filter_applied"] = True
+            with b2:
+                if st.button("Сбросить фильтр", key="tt_reset_filtered", use_container_width=True):
+                    st.session_state["tt_filter_applied"] = False
+                    st.rerun()
+
+        if st.session_state.get("tt_filter_applied"):
+            def _players_match(sv: str) -> bool:
+                if f_players == "Любое":
+                    return True
+                import re as _re
+                nums = [int(x) for x in _re.findall(r"\d+", str(sv))]
+                if not nums:
+                    return True
+                lo, hi = (nums[0], nums[0]) if len(nums) == 1 else (min(nums), max(nums))
+                if f_players == "2 игрока":
+                    return lo <= 2 <= hi
+                if f_players == "2–4":
+                    return lo <= 4 and hi >= 2
+                if f_players == "5–8":
+                    return lo <= 8 and hi >= 5
+                if f_players == "9+":
+                    return hi >= 9
+                return True
+
+            def _time_match(sv: str) -> bool:
+                if f_time == "Любое":
+                    return True
+                import re as _re
+                nums = [int(x) for x in _re.findall(r"\d+", str(sv))]
+                t = max(nums) if nums else 999
+                if f_time == "До 15 минут":
+                    return t <= 15
+                if f_time == "До 30 минут":
+                    return t <= 30
+                if f_time == "До 60 минут":
+                    return t <= 60
+                return True
+
+            def _diff_match(dv) -> bool:
+                if f_diff == "Любая":
+                    return True
+                want = {"1 звезда": 1, "2 звезды": 2, "3 звезды": 3}.get(f_diff, 0)
+                return int(dv or 0) == want
+
+            def _props_match(details: dict) -> bool:
+                selected = []
+                if f_cards: selected.append("cards")
+                if f_dice: selected.append("dice")
+                if f_paper: selected.append("paper")
+                if f_timer: selected.append("timer")
+                if f_other: selected.append("other")
+                if not selected:
+                    return True
+                props = details.get("props", [])
+                props_l = " ".join(str(p).lower() for p in props) if isinstance(props, list) else str(props).lower()
+                for skey in selected:
+                    if skey == "cards" and not ("карт" in props_l or "колод" in props_l):
+                        return False
+                    if skey == "dice" and not ("кубик" in props_l or "кост" in props_l):
+                        return False
+                    if skey == "paper" and not any(x in props_l for x in ["бумаг", "лист", "ручк", "карандаш", "марк"]):
+                        return False
+                    if skey == "timer" and "таймер" not in props_l:
+                        return False
+                    if skey == "other":
+                        has_other = any(x in props_l for x in ["фишк", "поле", "доск", "магнит", "пазл", "шашк", "бочон", "мешок", "предмет", "жетон", "палоч", "камн", "стакан", "короб"])
+                        if not has_other:
+                            return False
+                return True
+
+            matches = []
+            for name, details in GAME_DETAILS.items():
+                if not _props_match(details):
+                    continue
+                if not _players_match(details.get("players", "")):
+                    continue
+                if not _time_match(details.get("time", "")):
+                    continue
+                if not _diff_match(details.get("difficulty", 0)):
+                    continue
+                matches.append((name, details))
+
+            def _sort_key(item):
+                name, d = item
+                import re as _re
+                if f_sort == "По времени":
+                    nums = [int(x) for x in _re.findall(r"\d+", str(d.get("time", "")))]
+                    return (max(nums) if nums else 999, name)
+                if f_sort == "По сложности":
+                    return (int(d.get("difficulty", 0) or 0), name)
+                if f_sort == "По количеству игроков":
+                    nums = [int(x) for x in _re.findall(r"\d+", str(d.get("players", "")))]
+                    return (min(nums) if nums else 999, name)
+                return (name.lower(),)
+
+            matches.sort(key=_sort_key)
+            st.markdown(f"**Найдено игр:** {len(matches)}")
+            if not matches:
+                st.warning("Нет игр с таким набором. Попробуй добавить реквизит или ослабить фильтр.")
+            else:
+                for i, (name, details) in enumerate(matches):
+                    props = details.get("props", [])
+                    props_text = ", ".join(str(p) for p in props) if isinstance(props, list) else str(props)
+                    stars = "★" * int(details.get("difficulty", 0) or 0) or "—"
+                    with st.container(key=f"tt_filter_res_{i}_{abs(hash(name))%100000}"):
+                        st.markdown(
+                            f"""
+                            <div class="game-card-head">
+                                <div class="game-card-ico">{html.escape(game_icon(name))}</div>
+                                <div class="game-card-name">{html.escape(name)}</div>
+                            </div>
+                            <div class="game-card-meta">👥 {html.escape(str(details.get('players','—')))} · ⏱ {html.escape(str(details.get('time','—')))} · ⭐ {html.escape(stars)}<br>🎒 {html.escape(props_text or '—')}</div>
+                            """,
+                            unsafe_allow_html=True,
+                        )
+                        if st.button("Открыть правила", key=f"tt_filter_open_{i}_{abs(hash(name))%100000}", use_container_width=True):
+                            open_quick_rules(name)
 
         st.markdown(
             """
-            <div class="section-title">Сезон</div>
-            <div class="section-sub">Выбери сезон — и переходи к списку серий</div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        seasons = list(EPISODES.keys())
-        season = st.pills(
-            "Сезон",
-            seasons,
-            selection_mode="single",
-            required=True,
-            default=st.session_state.current_season,
-            format_func=lambda item: f"🎬 {item}",
-            key="current_season",
-            label_visibility="collapsed",
-        )
-        if isinstance(season, list):
-            season = season[0] if season else None
-        season = season or st.session_state.current_season
-        season_index = seasons.index(season)
-
-        st.markdown(
-            f"""
             <div class="section-head">
                 <div>
-                    <div class="section-title">Серии · {season}</div>
-                    <div class="section-sub">{len(EPISODES[season])} игр в сезоне</div>
+                    <div class="section-title">Выбери серию</div>
+                    <div class="section-sub">Сезон → игра → правила</div>
                 </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-        episode_columns = st.columns(2, gap="medium")
-        for episode_index, episode in enumerate(EPISODES[season]):
-            with episode_columns[episode_index % len(episode_columns)]:
-                with st.container(key=f"tt_card_{season_index}_{episode_index}"):
-                    st.markdown(
-                        f"""
-                        <div class="game-card-head">
-                            <div class="game-card-ico">{game_icon(episode)}</div>
-                            <div class="game-card-name">{episode}</div>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
-                    st.button(
-                        "Подробнее",
-                        key=f"tt_open_{season_index}_{episode_index}",
-                        on_click=open_game,
-                        args=(episode,),
-                        width="stretch",
-                    )
+        season_list = list(EPISODES.keys())
+        current_season = st.pills(
+            "Сезон",
+            season_list,
+            selection_mode="single",
+            key="current_season",
+            label_visibility="collapsed",
+        ) or st.session_state.current_season
 
-        st.button(
-            "🎲 Случайная серия",
-            key="tt_random_episode",
-            on_click=open_game,
-            args=(random.choice(EPISODES[season]),),
-            width="stretch",
-        )
+        season_index = season_list.index(current_season)
+        games = EPISODES[current_season]
 
-# ---------------------------------------------------------------------------
-# ЖУРНАЛ ПАРТИЙ
-# ---------------------------------------------------------------------------
-
-elif menu == "Журнал партий":
-    from collections import Counter
-
-    page_hero(
-        "📅",
-        "Журнал партий",
-        "Записывай сыгранные партии, победителей и заметки — чтобы не потерять историю вечеров",
-        "История игр",
-    )
-
-    entries = load_journal()
-    players = load_players()
-
-    # --- Редактирование записи ---
-    edit_id = st.session_state.get("journal_edit_id")
-    editing = (
-        next((e for e in entries if str(e.get("id", "")) == str(edit_id)), None)
-        if edit_id
-        else None
-    )
-    if editing:
-        with st.container(key="journal_edit"):
+        filled_in_season = [g for g in games if g != "Не заполнено"]
+        if not filled_in_season:
             st.markdown(
-                """
-                <div class="section-head" style="margin-top:0;">
-                    <div>
-                        <div class="section-title">✏️ Редактирование записи</div>
-                        <div class="section-sub">Измените данные партии и сохраните</div>
-                    </div>
+                f"""
+                <div class="note-card" style="margin-top:8px;">
+                    <div class="note-title">🚧 {current_season} ещё в разработке</div>
+                    <div class="note-text">Игры для этого сезона скоро появятся. А пока попробуй Сезон 1–4!</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
-            e_date = journal_entry_date(editing)
-            e_date_value = e_date if e_date != date.min else date.today()
-            e_date_input = st.date_input("Дата партии", value=e_date_value, key="edit_date")
-
-            try:
-                e_players_value = int(editing.get("players") or 4)
-            except (TypeError, ValueError):
-                e_players_value = 4
-            e_players_input = st.number_input(
-                "Количество игроков", min_value=1, max_value=30,
-                value=max(1, min(30, e_players_value)), step=1, key="edit_players",
-            )
-
-            edit_options = games_journal_options()
-            e_game = str(editing.get("game", "")).strip()
-            e_index = edit_options.index(e_game) if e_game in edit_options else len(edit_options) - 1
-            e_game_choice = st.selectbox("Игра", options=edit_options, index=e_index, key="edit_game_select")
-            if e_game_choice == "Другая игра (ввести вручную)":
-                e_game_name = st.text_input(
-                    "Название игры",
-                    value="" if e_game in edit_options else e_game,
-                    key="edit_game_manual",
-                )
-            else:
-                e_game_name = e_game_choice
-
-            e_winner_raw = str(editing.get("winner", "")).strip()
-            e_is_team = e_winner_raw.startswith("Команда:")
-            e_winner_mode = st.radio(
-                "Победитель", ["Игрок", "Команда"], horizontal=True,
-                index=1 if e_is_team else 0, key="edit_winner_mode",
-            )
-            if e_winner_mode == "Игрок":
-                e_winner_name = st.text_input(
-                    "Имя победителя", value="" if e_is_team else e_winner_raw, key="edit_winner"
-                )
-            else:
-                e_team_name = st.text_input(
-                    "Название команды",
-                    value=e_winner_raw.replace("Команда: ", "", 1) if e_is_team else "",
-                    key="edit_team",
-                )
-                e_winner_name = f"Команда: {e_team_name.strip()}" if e_team_name.strip() else "Команда"
-
-            e_notes = st.text_area(
-                "Заметки о партии", value=str(editing.get("notes", "") or ""),
-                key="edit_notes", height=90,
-            )
-
-            e_saved_names = []
-            raw_saved = editing.get("participants")
-            if isinstance(raw_saved, list):
-                e_saved_names = [str(n).strip() for n in raw_saved if str(n).strip()]
-            if not e_saved_names:
-                saved_winner = str(editing.get("winner", "")).strip()
-                if saved_winner and not saved_winner.startswith("Команда:"):
-                    e_saved_names = [saved_winner]
-            if players:
-                e_selected_players = st.multiselect(
-                    "Игроки в партии", options=player_options(players),
-                    default=e_saved_names, key="edit_participants",
-                )
-                e_participants = [str(x).split(" ", 1)[-1] for x in e_selected_players]
-            else:
-                e_names_raw = st.text_input(
-                    "Игроки в партии (через запятую)",
-                    value=", ".join(e_saved_names), key="edit_participants_manual",
-                )
-                e_participants = [x.strip() for x in e_names_raw.split(",") if x.strip()]
-
-            c_save, c_cancel = st.columns([1, 1])
-            with c_save:
-                if st.button("💾 Сохранить изменения", type="primary", width="stretch", key="edit_save_btn"):
-                    clean_game = str(e_game_name).strip()
-                    if not clean_game or clean_game == "Другая игра (ввести вручную)":
-                        st.warning("Укажите название игры.")
-                    else:
-                        patch = {
-                            "date": e_date_input.isoformat(),
-                            "game": clean_game,
-                            "players": int(e_players_input),
-                            "winner": str(e_winner_name).strip() or "Не записан",
-                            "notes": str(e_notes).strip(),
-                            "participants": e_participants,
-                        }
-                        updated_entries = []
-                        for item in entries:
-                            if str(item.get("id", "")) == str(edit_id):
-                                merged = dict(item)
-                                merged.update(patch)
-                                updated_entries.append(merged)
-                            else:
-                                updated_entries.append(item)
-                        save_journal(updated_entries)
-                        st.session_state.pop("journal_edit_id", None)
-                        st.toast("Запись обновлена")
-                        st.rerun()
-            with c_cancel:
-                if st.button("Отмена", width="stretch", key="edit_cancel_btn"):
-                    st.session_state.pop("journal_edit_id", None)
-                    st.rerun()
-
-    # Статистика
-    total_games = len(entries)
-    game_counts = Counter(
-        str(e.get("game", "")).strip() for e in entries if str(e.get("game", "")).strip()
-    )
-    winner_counts = Counter(
-        str(e.get("winner", "")).strip() for e in entries if str(e.get("winner", "")).strip()
-    )
-    player_win_counts = Counter(
-        str(e.get("winner", "")).strip()
-        for e in entries
-        if str(e.get("winner", "")).strip() and not str(e.get("winner", "")).strip().startswith("Команда:")
-    )
-    top_players = player_win_counts.most_common(5)
-    most_game, most_game_n = game_counts.most_common(1)[0] if game_counts else ("—", 0)
-    most_winner, most_winner_n = winner_counts.most_common(1)[0] if winner_counts else ("—", 0)
-    win_game_counts = Counter(
-        f"{str(e.get('game', '')).strip()} — {str(e.get('winner', '')).strip()}"
-        for e in entries
-        if str(e.get("game", "")).strip() and str(e.get("winner", "")).strip()
-    )
-    most_win_game, most_win_game_n = (
-        win_game_counts.most_common(1)[0] if win_game_counts else ("—", 0)
-    )
-
-    st.markdown(
-        f"""
-        <div class="stat-grid" style="margin-bottom:16px;">
-            <div class="stat-card"><div class="stat-value">{total_games}</div><div class="stat-label">Всего партий</div></div>
-            <div class="stat-card"><div class="stat-value" style="font-size:1rem; line-height:1.25;">{html.escape(str(most_game))}</div><div class="stat-label">Самая частая игра · {most_game_n}</div></div>
-            <div class="stat-card"><div class="stat-value" style="font-size:1rem; line-height:1.25;">{html.escape(str(most_winner))}</div><div class="stat-label">Частый победитель · {most_winner_n}</div></div>
-            <div class="stat-card"><div class="stat-value" style="font-size:1rem; line-height:1.25;">{html.escape(str(most_win_game))}</div><div class="stat-label">Частая игра-победитель · {most_win_game_n}</div></div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    # Топ-3 игр, топ игроков и график по месяцам
-    if entries:
-        top3 = game_counts.most_common(3)
-        top3_html = "".join(
-            f'<div class="journal-top3-row"><span>{i + 1}. {html.escape(name)}</span><b>{count}</b></div>'
-            for i, (name, count) in enumerate(top3)
-        )
-        st.markdown(
-            f'<div class="note-card journal-top3"><div class="note-title">Топ-3 самых частых игр</div>{top3_html}</div>',
-            unsafe_allow_html=True,
-        )
-
-        if top_players:
-            top_players_html = "".join(
-                f'<div class="journal-top3-row"><span>{avatar_for_player(name, players)} {html.escape(name)}</span><b>{count} побед</b></div>'
-                for name, count in top_players
-            )
+        else:
+            season_label = "Сезон" if current_season.startswith("Сезон") else "Подборка"
             st.markdown(
-                f'<div class="note-card journal-top3"><div class="note-title">Топ игроков по победам</div>{top_players_html}</div>',
+                f'<div style="font-size:.72rem; font-weight:700; letter-spacing:.14em; '
+                f'text-transform:uppercase; color:var(--muted); margin:10px 0 12px;">'
+                f'{season_label} · {len(filled_in_season)} игр</div>',
                 unsafe_allow_html=True,
             )
-
-        badges = achievement_badges(entries)
-        if badges:
-            badges_html = "".join(
-                f'<div class="journal-achievement-row"><span>{b["icon"]} <b>{html.escape(b["title"])}</b> — {html.escape(b["text"])}</span></div>'
-                for b in badges
-            )
-            st.markdown(
-                f'<div class="note-card journal-achievements"><div class="note-title">Ачивки</div>{badges_html}</div>',
-                unsafe_allow_html=True,
-            )
-
-        month_counts = Counter()
-        for entry in entries:
-            entry_day = journal_entry_date(entry)
-            if entry_day != date.min:
-                month_counts[entry_day.strftime("%Y-%m")] += 1
-        if month_counts:
-            months = sorted(month_counts)[-6:]
-            with st.container(key="journal_chart_box"):
-                st.markdown(
-                    '<div class="journal-chart-title">Партии по месяцам</div>',
-                    unsafe_allow_html=True,
-                )
-                st.bar_chart({month: month_counts[month] for month in months})
-
-    st.markdown(
-        """
-        <div class="section-head">
-            <div>
-                <div class="section-title">Добавить партию</div>
-                <div class="section-sub">Игру можно выбрать из коллекции или ввести свою</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    with st.container(key="journal_add"):
-        c_date, c_players = st.columns([1, 1])
-        with c_date:
-            play_date = st.date_input("Дата партии", value=date.today(), key="journal_date")
-        with c_players:
-            players_count = st.number_input("Количество игроков", min_value=1, max_value=30, value=4, step=1, key="journal_players")
-
-        options = games_journal_options()
-        game_choice = st.selectbox("Игра", options=options, key="journal_game_select")
-        if game_choice == "Другая игра (ввести вручную)":
-            game_name = st.text_input("Название игры", placeholder="Например, свою игру", key="journal_game_manual")
-        else:
-            game_name = game_choice
-
-        c_winner, c_team = st.columns([2, 1])
-        with c_winner:
-            winner_mode = st.radio(
-                "Победитель",
-                ["Игрок", "Команда"],
-                horizontal=True,
-                key="journal_winner_mode",
-            )
-        with c_team:
-            team_name = st.text_input("Название команды", placeholder="Команда", key="journal_team") if winner_mode == "Команда" else ""
-
-        if winner_mode == "Игрок":
-            if players:
-                winner_pick = st.selectbox("Победитель (из профилей)", options=["— не выбран —"] + player_options(players), key="journal_winner_select")
-                manual_winner = st.text_input("Или имя вручную", placeholder="Например, Миша", key="journal_winner_manual")
-                if manual_winner.strip():
-                    winner_name = manual_winner.strip()
-                elif winner_pick != "— не выбран —":
-                    winner_name = str(winner_pick).split(" ", 1)[-1]
-                else:
-                    winner_name = ""
-            else:
-                winner_name = st.text_input("Имя победителя", placeholder="Например, Миша", key="journal_winner")
-        else:
-            winner_name = f"Команда: {team_name.strip()}" if team_name.strip() else "Команда"
-
-        selected_participants = []
-        if players:
-            selected = st.multiselect("Игроки в партии (из профилей)", options=player_options(players), key="journal_participants")
-            selected_participants = [str(x).split(" ", 1)[-1] for x in selected]
-        else:
-            raw_names = st.text_input("Игроки в партии (через запятую)", placeholder="Миша, Аня, Олег", key="journal_participants_manual")
-            selected_participants = [x.strip() for x in raw_names.split(",") if x.strip()]
-
-        notes = st.text_area("Заметки о партии", placeholder="Счёт, запомнившиеся моменты, события…", key="journal_notes", height=90)
-
-        if st.button("➕ Добавить в журнал", type="primary", width="stretch", key="journal_add_btn"):
-            clean_game = str(game_name).strip() if game_name else ""
-            if not clean_game or clean_game == "Другая игра (ввести вручную)":
-                st.warning("Укажите название игры.")
-            else:
-                entry = {
-                    "id": datetime.now().strftime("%Y%m%d%H%M%S%f"),
-                    "date": play_date.isoformat(),
-                    "game": clean_game,
-                    "players": int(players_count),
-                    "winner": str(winner_name).strip() or "Не записан",
-                    "notes": str(notes).strip(),
-                    "participants": selected_participants,
-                    "created_at": datetime.now().isoformat(timespec="seconds"),
-                }
-                updated = [entry] + [e for e in entries if str(e.get("id", "")) != entry["id"]]
-                save_journal(updated)
-                st.toast(f"Партия «{clean_game}» добавлена")
-                st.rerun()
-
-    # Экспорт / импорт
-    st.markdown(
-        """
-        <div class="section-head" style="margin-top:20px;">
-            <div>
-                <div class="section-title">Экспорт и импорт</div>
-                <div class="section-sub">Можно сохранить журнал в JSON и загрузить его обратно</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-    ex_col, im_col = st.columns([1, 2])
-    with ex_col:
-        st.download_button(
-            "⬇️ Экспортировать журнал (JSON)",
-            data=json.dumps(entries, ensure_ascii=False, indent=2),
-            file_name="games_journal.json",
-            mime="application/json",
-            use_container_width=True,
-            key="journal_export_btn",
-        )
-    with im_col:
-        import_file = st.file_uploader("Импортировать журнал (JSON)", type=["json"], key="journal_import_file")
-        import_mode = st.radio("Режим импорта", ["Добавить к текущему", "Заменить текущий"], horizontal=True, key="journal_import_mode")
-        if st.button("Импортировать", key="journal_import_btn"):
-            if not import_file:
-                st.warning("Выберите JSON-файл для импорта.")
-            else:
-                try:
-                    payload = json.loads(import_file.getvalue().decode("utf-8"))
-                    imported = payload if isinstance(payload, list) else []
-                    imported = [x for x in imported if isinstance(x, dict)]
-                    if import_mode == "Заменить текущий":
-                        merged = imported
-                    else:
-                        seen = {str(e.get("id", "")) for e in entries}
-                        merged = list(entries)
-                        for item in imported:
-                            item_id = str(item.get("id", "")).strip() or datetime.now().strftime("%Y%m%d%H%M%S%f")
-                            item["id"] = item_id
-                            if item_id not in seen:
-                                merged.append(item)
-                                seen.add(item_id)
-                    save_journal(merged)
-                    st.toast("Журнал импортирован")
-                    st.rerun()
-                except Exception:
-                    st.warning("Не удалось прочитать файл. Проверьте, что это корректный JSON журнала.")
-
-    st.markdown(
-        """
-        <div class="section-head" style="margin-top:20px;">
-            <div>
-                <div class="section-title">История партий</div>
-                <div class="section-sub">Фильтр по игре и сортировка по дате</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    col_filter, col_sort = st.columns([2, 1])
-    with col_filter:
-        known_games = sorted({str(e.get("game", "")).strip() for e in entries if str(e.get("game", "")).strip()})
-        game_filter = st.selectbox(
-            "Фильтр по игре", ["Все игры"] + known_games, key="journal_filter"
-        )
-    with col_sort:
-        sort_option = st.selectbox(
-            "Сортировка", ["Сначала новые", "Сначала старые"], key="journal_sort"
-        )
-
-    visible_entries = [
-        e for e in entries
-        if game_filter == "Все игры" or str(e.get("game", "")).strip() == game_filter
-    ]
-    visible_entries.sort(
-        key=lambda e: (
-            journal_entry_date(e),
-            str(e.get("created_at", "") or ""),
-            str(e.get("id", "") or ""),
-        ),
-        reverse=(sort_option == "Сначала новые"),
-    )
-
-    if not visible_entries:
-        st.info("Пока нет записей. Добавьте первую партию выше.")
-    else:
-        for idx, entry in enumerate(visible_entries):
-            entry_id = str(entry.get("id", idx))
-            with st.container(key=f"journal_entry_{idx}"):
-                participants = entry.get("participants") if isinstance(entry.get("participants"), list) else []
-                participants_html = ""
-                if participants:
-                    names = ", ".join(str(x) for x in participants[:8])
-                    participants_html = f'<div class="journal-entry-notes">👤 Игроки: {html.escape(names)}</div>'
-                st.markdown(
-                    f"""
-                    <div class="journal-entry">
-                        <div class="journal-entry-head">
-                            <span class="journal-entry-game">{html.escape(str(entry.get("game", "Игра")))}</span>
-                            <span class="journal-entry-date">{html.escape(str(entry.get("date", "")))}</span>
-                        </div>
-                        <div class="journal-entry-meta">
-                            <span>👥 {html.escape(str(entry.get("players", "—")))} игроков</span>
-                            <span>🏆 {html.escape(str(entry.get("winner", "—")))}</span>
-                        </div>
-                        {participants_html}
-                        <div class="journal-entry-notes">{html.escape(str(entry.get("notes", "") or "Без заметок"))}</div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-                c_edit, c_del = st.columns([1, 1])
-                with c_edit:
-                    if st.button("✏️ Изменить", key=f"journal_edit_{idx}", use_container_width=True):
-                        st.session_state.journal_edit_id = entry_id
-                        st.rerun()
-                with c_del:
-                    if st.button("🗑 Удалить", key=f"journal_del_{idx}", use_container_width=True):
-                        save_journal([e for e in entries if str(e.get("id", "")) != entry_id])
-                        st.toast("Запись удалена")
-                        st.rerun()
-
-# --- ПРОФИЛИ ИГРОКОВ ---
-elif menu == "Профили игроков":
-    from collections import Counter
-
-    page_hero("👥", "Профили игроков", "Сохраняйте игроков с аватаром-эмодзи и выбирайте их при добавлении партий", "Игроки")
-    players = load_players()
-    entries = load_journal()
-    wins = Counter(
-        str(e.get("winner", "")).strip()
-        for e in entries
-        if str(e.get("winner", "")).strip() and not str(e.get("winner", "")).strip().startswith("Команда:")
-    )
-    played = Counter()
-    for e in entries:
-        raw = e.get("participants")
-        if isinstance(raw, list):
-            for n in raw:
-                name = str(n).strip()
-                if name:
-                    played[name] += 1
-
-    st.markdown(
-        """
-        <div class="section-head">
-            <div>
-                <div class="section-title">Добавить игрока</div>
-                <div class="section-sub">Имя и аватар-эмодзи используются в журнале партий</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-    with st.container(key="players_add"):
-        c_name, c_avatar = st.columns([2, 1])
-        with c_name:
-            new_name = st.text_input("Имя игрока", placeholder="Например, Миша", key="player_name")
-        with c_avatar:
-            new_avatar = st.selectbox("Аватар", DEFAULT_AVATARS, key="player_avatar")
-        if st.button("➕ Добавить игрока", type="primary", width="stretch", key="player_add_btn"):
-            clean = str(new_name).strip()
-            if not clean:
-                st.warning("Введите имя игрока.")
-            elif any(clean.lower() == str(p.get("name", "")).strip().lower() for p in players):
-                st.warning("Такой игрок уже есть в списке.")
-            else:
-                save_players(players + [{"name": clean, "avatar": new_avatar}])
-                st.toast(f"Игрок {clean} добавлен")
-                st.rerun()
-
-    st.markdown(
-        """
-        <div class="section-head" style="margin-top:20px;">
-            <div>
-                <div class="section-title">Список игроков</div>
-                <div class="section-sub">Победы считаются по журналу партий</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    if not players:
-        st.info("Пока нет профилей. Добавьте игроков выше — потом их можно будет выбирать в журнале.")
-    else:
-        for i, p in enumerate(players):
-            name = str(p.get("name", ""))
-            avatar = str(p.get("avatar", "🎲"))
-            w = wins.get(name, 0)
-            g = played.get(name, 0)
-            with st.container(key=f"player_{i}"):
-                st.markdown(
-                    f"""
-                    <div class="player-card">
-                        <div class="player-card-head">
-                            <span class="player-avatar">{html.escape(avatar)}</span>
-                            <span class="player-name">{html.escape(name)}</span>
-                        </div>
-                        <div class="player-stats">🏆 Побед: {w} · 🎲 Участий (по отметкам): {g}</div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-                if st.button("Удалить игрока", key=f"player_del_{i}"):
-                    save_players([x for j, x in enumerate(players) if j != i])
-                    st.toast("Игрок удалён")
-                    st.rerun()
-
-# --- МОЯ КОЛЛЕКЦИЯ ---
-if menu == "Моя коллекция":
-    page_hero("📚", "Моя коллекция", "Личная библиотека: статистика, поиск и категории", "Коллекция")
-
-    # Статистика
-    total_games = len(COLLECTION_GAMES)
-    st.markdown(
-        f"""
-        <div class="section-head">
-            <div>
-                <div class="section-title">Итоги коллекции</div>
-                <div class="section-sub">Сводка по твоей полке</div>
-            </div>
-        </div>
-        <div class="stat-grid" style="margin-bottom:10px;">
-            <div class="stat-card"><div class="stat-value">{total_games}</div><div class="stat-label">Всего позиций</div></div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-    st.write("")
-
-    # Панель фильтров и сортировки
-    col_search, col_sort = st.columns([3, 1])
-    with col_search:
-        search_query = st.text_input("🔍 Поиск по коллекции:", "")
-    with col_sort:
-        sort_option = st.selectbox("Сортировка:", ["По категориям", "По алфавиту", "Только с правилами"])
-
-    st.write("---")
-
-    # Логика сортировки и фильтрации
-    if sort_option == "Только с правилами":
-        games_with_rules = []
-        for category, games in COLLECTION.items():
-            for game in games:
-                if rules_for_game(game) is not None:
-                    if search_query.lower() in game.lower() or search_query == "":
-                        games_with_rules.append(game)
-        
-        if games_with_rules:
-            st.markdown(
-                """
-                <div class="section-head">
-                    <div>
-                        <div class="section-title">Игры с правилами</div>
-                        <div class="section-sub">Можно открыть краткие правила</div>
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            for i, game in enumerate(games_with_rules):
-                with st.container(key=f"coll_rules_card_{game}_{i}"):
-                    st.markdown(f"""
-                    <div class="game-card-head">
-                        <div class="game-card-ico">📖</div>
-                        <div class="game-card-name">{game}</div>
-                    </div>
-                    <div class="game-card-meta" style="margin-bottom:8px;">Правила доступны</div>
-                    """, unsafe_allow_html=True)
-                    rule_col, pin_col = st.columns([1.4, 1], gap="small")
-                    with rule_col:
-                        if st.button("Открыть правила", key=f"rules_{game}_{i}", use_container_width=True):
-                            open_quick_rules(game)
-                    with pin_col:
-                        pin_toggle_button(game, f"pin_rules_{game}_{i}")
-        else:
-            st.info("Игры с правилами не найдены.")
-
-    elif sort_option == "По алфавиту":
-        all_games = []
-        for category, games in COLLECTION.items():
-            for game in games:
-                if search_query.lower() in game.lower() or search_query == "":
-                    all_games.append(game)
-        
-        all_games.sort()
-        
-        if all_games:
-            st.markdown(f"#### 🔤 Все игры (по алфавиту)")
-            for i, game in enumerate(all_games):
-                has_rules = rules_for_game(game) is not None
-                with st.container(key=f"coll_alpha_card_{i}"):
-                    st.markdown(f"""
-                    <div class="game-card-head">
-                        <div class="game-card-ico">🎲</div>
-                        <div class="game-card-name">{game}</div>
-                    </div>
-                    <div class="game-card-meta" style="margin-bottom:8px;">{'Правила доступны' if has_rules else 'Без правил'}</div>
-                    """, unsafe_allow_html=True)
-                    rule_col, pin_col = st.columns([1.4, 1], gap="small")
-                    with rule_col:
-                        if st.button("Подробнее", key=f"alpha_{game}_{i}", use_container_width=True):
-                            open_quick_rules(game)
-                    with pin_col:
-                        pin_toggle_button(game, f"pin_alpha_{game}_{i}")
-        else:
-            st.info("Игры не найдены.")
-
-    else: # По категориям
-        for category, games in COLLECTION.items():
-            filtered_games = [g for g in games if search_query.lower() in g.lower() or search_query == ""]
-            if filtered_games:
-                st.markdown(
-                    f"""
-                    <div class="section-head">
-                        <div>
-                            <div class="section-title">{category}</div>
-                            <div class="section-sub">{len(filtered_games)} игр</div>
-                        </div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-                for i, game in enumerate(filtered_games):
-                    has_rules = rules_for_game(game) is not None
-                    with st.container(key=f"coll_cat_{category}_{i}"):
-                        st.markdown(f"""
-                        <div class="game-card-head">
-                            <div class="game-card-ico">🎲</div>
-                            <div class="game-card-name">{game}</div>
-                        </div>
-                        <div class="game-card-meta" style="margin-bottom:8px;">{'Правила доступны' if has_rules else 'Без правил'}</div>
-                        """, unsafe_allow_html=True)
-                        rule_col, pin_col = st.columns([1.4, 1], gap="small")
-                        with rule_col:
-                            if st.button("Подробнее", key=f"coll_{category}_{game}_{i}", use_container_width=True):
-                                open_quick_rules(game)
-                        with pin_col:
-                            pin_toggle_button(game, f"pin_cat_{category}_{game}_{i}")
-                st.write("")
-
+            cols = st.columns(2, gap="medium")
+            for episode_index, game in enumerate(games):
+                rules = rules_for(game)
+                with cols[episode_index % 2]:
+                    with st.container(key=f"tt_card_{season_index}_{episode_index}"):
+                        placeholder = game == "Не заполнено"
+                        badge = "Есть правила" if rules else ("Скоро" if not placeholder else "Пусто")
+                        badge_color = "var(--accent-2)" if rules else "rgba(240,236,230,.35)"
+                        icon = "🃏" if placeholder else game_icon(game)
+                        st.markdown(
+                            f"""
+                            <div class="game-card-head">
+                                <div class="game-card-ico" style="{'opacity:.35;' if placeholder else ''}">{icon}</div>
+                                <div style="flex:1; min-width:0;">
+                                    <div style="font-size:.6rem; font-weight:700; letter-spacing:.12em;
+                                                text-transform:uppercase; color:var(--muted); margin-bottom:3px;">
+                                        Серия {episode_index + 1}
+                                    </div>
+                                    <div class="game-card-name" style="{'opacity:.35;' if placeholder else ''}">{game}</div>
+                                </div>
+                                <div style="font-size:.62rem; font-weight:700; letter-spacing:.08em;
+                                            color:{badge_color}; white-space:nowrap; padding-top:2px;">{badge}</div>
+                            </div>
+                            """,
+                            unsafe_allow_html=True,
+                        )
+                        if not placeholder:
+                            st.button(
+                                "Смотреть правила  →",
+                                key=f"tt_open_{season_index}_{episode_index}",
+                                on_click=open_game,
+                                args=(current_season, game),
+                                width="stretch",
+                            )
+                        else:
+                            st.markdown(
+                                '<div style="height:38px;"></div>',
+                                unsafe_allow_html=True,
+                            )
 
 # --- ГЕРОИ ---
 if menu == "Герои":
