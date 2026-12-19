@@ -6,9 +6,11 @@ import streamlit as st
 import html as _html
 
 OFFICIAL_SETS = [
-    {"name": "Берсерк: Базовая игра", "hero": "—", "role": "—", "faction": "Официальный", "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
-    {"name": "Берсерк: Пламя и Лёд",  "hero": "—", "role": "—", "faction": "Официальный", "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
-    {"name": "Берсерк: Герои и Чудовища", "hero": "—", "role": "—", "faction": "Официальный", "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
+    {"name": "Громилы Клока",       "hero": "Стартовый набор", "role": "—", "faction": "Официальный", "difficulty": "★★★☆☆", "ability": "Стартовый набор Берсерк: орки и гоблины.", "cards_done": 30, "cards_total": 30, "has_data": True},
+    {"name": "Жнецы Оксфорда",      "hero": "Стартовый набор", "role": "—", "faction": "Официальный", "difficulty": "★★★☆☆", "ability": "Стартовый набор Берсерк: нежить и некроманты.", "cards_done": 30, "cards_total": 30, "has_data": True},
+    {"name": "Изгнанники Алламора","hero": "Стартовый набор", "role": "—", "faction": "Официальный", "difficulty": "★★★☆☆", "ability": "Стартовый набор Берсерк: эльфы и магия (+бустер внутри).", "cards_done": 30, "cards_total": 30, "has_data": True},
+    {"name": "Пушки Бернхольма",    "hero": "Стартовый набор", "role": "—", "faction": "Официальный", "difficulty": "★★★☆☆", "ability": "Стартовый набор Берсерк: гномы и пушки.", "cards_done": 30, "cards_total": 30, "has_data": True},
+    {"name": "Владыки Мрака",       "hero": "Стартовый набор", "role": "—", "faction": "Официальный", "difficulty": "★★★☆☆", "ability": "Стартовый набор Берсерк (фиолетовая коробка с монстром).", "cards_done": 30, "cards_total": 30, "has_data": True},
 ]
 
 DEFAULT_RULES = (
