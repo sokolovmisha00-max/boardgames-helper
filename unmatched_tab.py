@@ -92,7 +92,7 @@ def _has_data(s):
     ability = str(s.get("ability", "") or "").strip()
     return ability not in ("", "—", "-")
 
-def _hero_card_html(s, custom=False):
+def _hero_card_html(s, custom=False, idx=0, prefix=""):
     name = _esc(s.get("name", "—"))
     hero = _esc(s.get("hero", "—"))
     ability = _esc(s.get("ability", "—"))
@@ -263,6 +263,59 @@ def _filter_items(items, query="", role_filter="Все", data_filter="Все", o
         out.append(s)
     return out
 
+def _open_hero_modal(hero):
+    """Открывает модалку с деталями персонажа."""
+    name = hero.get("name", "—")
+    role = hero.get("role", "—")
+    accent, accent2, role_icon = _role_colors(role)
+
+    @st.dialog(f"{role_icon} {name}")
+    def _modal():
+        st.markdown(
+            f"<div style='font-size:20px;font-weight:700;color:#f5f3ff;'>{_esc(name)}</div>"
+            f"<div style='color:#a9a3c2;margin-bottom:8px;'>Герой: {_esc(hero.get('hero', '—'))}</div>",
+            unsafe_allow_html=True,
+        )
+        pills = []
+        if role and role != "—":
+            pills.append(f"{role_icon} {_esc(role)}")
+        if hero.get("difficulty"):
+            pills.append(_esc(hero.get("difficulty")))
+        if hero.get("hp") is not None:
+            pills.append(f"❤ {_esc(hero.get('hp'))}")
+        if hero.get("move") is not None:
+            pills.append(f"👟 {_esc(hero.get('move'))}")
+        if hero.get("attack_type"):
+            pills.append(f"⚔ {_esc(hero.get('attack_type'))}")
+        done, total, pct = _cards_info(hero)
+        pills.append(f"🃏 {done}/{total} · {pct}%")
+        if pills:
+            st.markdown(
+                " ".join(f"<span class='um-pill' style='border-color:{accent}; color:{accent2};'>{p}</span>" for p in pills),
+                unsafe_allow_html=True,
+            )
+        if hero.get("ability") and hero.get("ability") != "—":
+            st.markdown(
+                f"<div class='um-ability' style='margin-top:12px;'>"
+                f"<span class='um-ability-label'>Способности</span>"
+                f"<div class='um-ability-text'>{_esc(hero.get('ability'))}</div>"
+                f"</div>",
+                unsafe_allow_html=True,
+            )
+        minions = hero.get("minions")
+        if isinstance(minions, dict) and minions.get("name"):
+            st.markdown(
+                f"<div class='um-ability'>"
+                f"<span class='um-ability-label'>Минионы</span>"
+                f"<div class='um-ability-text'>👥 {_esc(minions.get('name'))} ×{_esc(minions.get('count', ''))}</div>"
+                f"</div>",
+                unsafe_allow_html=True,
+            )
+        if st.button("Закрыть", key="um_modal_close"):
+            st.rerun()
+
+    _modal()
+
 def _render_cards(items, prefix, custom=False, show_checkbox=True):
     if not items:
         st.info("Ничего не найдено.")
@@ -270,12 +323,17 @@ def _render_cards(items, prefix, custom=False, show_checkbox=True):
     cols = st.columns(3, gap="medium")
     for i, s in enumerate(items):
         with cols[i % 3]:
-            st.markdown(_hero_card_html(s, custom=custom), unsafe_allow_html=True)
-            if show_checkbox:
-                key = f"{prefix}_owned_{i}"
-                if key not in st.session_state:
-                    st.session_state[key] = True
-                st.checkbox("Владею / взял на игру", key=key)
+            st.markdown(_hero_card_html(s, custom=custom, idx=i, prefix=prefix), unsafe_allow_html=True)
+            c1, c2 = st.columns([1, 1])
+            with c1:
+                if st.button("Открыть", key=f"{prefix}_open_{i}"):
+                    _open_hero_modal(s)
+            with c2:
+                if show_checkbox:
+                    key = f"{prefix}_owned_{i}"
+                    if key not in st.session_state:
+                        st.session_state[key] = True
+                    st.checkbox("Владею", key=key)
 
 def render_unmatched_tab(rules_text=None):
     _inject_card_css()
@@ -292,7 +350,6 @@ def render_unmatched_tab(rules_text=None):
 
     custom_sets = st.session_state["custom_sets"]
 
-    # --- Счётчик ---
     n_total = len(custom_sets)
     n_ready = sum(1 for s in custom_sets if _has_data(s))
     n_empty = n_total - n_ready
@@ -305,7 +362,6 @@ def render_unmatched_tab(rules_text=None):
         key="unmatched_mode",
     )
 
-    # --- Панель управления ---
     c1, c2, c3, c4 = st.columns([2, 1.3, 1.3, 1.6])
     with c1:
         query = st.text_input("🔍 Поиск", placeholder="Имя, герой, способность...", key="unmatched_search")
@@ -319,7 +375,6 @@ def render_unmatched_tab(rules_text=None):
             ["С данными сверху", "По имени (А–Я)", "По роли", "По HP (больше)", "По готовности карт"],
             key="unmatched_sort",
         )
-
     only_owned = st.checkbox("Только мои (отмеченные)", key="unmatched_only_owned")
 
     def _show_block(block_items, prefix, custom_flag):
