@@ -3532,7 +3532,7 @@ elif menu == "Моя коллекция":
 
                 b1, b2 = st.columns(2)
                 with b1:
-                    pin_toggle_button(name, key=f"collection_pin_{abs(hash(name)) % 1000000}", location="collection")
+                    pin_toggle_button(name, key=f"collection_pin_{abs(hash(name)) % 1000000}")
                 with b2:
                     if st.button("📖 Правила" if has_rules else "📖 Подробнее", key=f"collection_rules_{abs(hash(name)) % 1000000}", use_container_width=True):
                         open_quick_rules(name)
