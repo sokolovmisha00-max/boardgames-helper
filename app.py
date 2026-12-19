@@ -6,6 +6,20 @@ from pathlib import Path
 
 import streamlit as st
 
+
+<style>
+/* Компактная навигация сверху */
+div[data-testid="stRadio"] > div[role="radiogroup"] {
+    gap: 6px !important;
+    flex-wrap: wrap !important;
+}
+div[data-testid="stRadio"] label {
+    padding: 4px 10px !important;
+    font-size: 13px !important;
+    border-radius: 999px !important;
+}
+</style>
+
 st.set_page_config(
     page_title="Игровой Компаньон",
     page_icon="🎲",
@@ -17,19 +31,19 @@ st.set_page_config(
 # ДАННЫЕ ПРИЛОЖЕНИЯ
 # ---------------------------------------------------------------------------
 
-MENU = ["🔥 Берсерк", "⚔️ Unmatched", "Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм", "Журнал партий", "Профили игроков", "Моя коллекция", "Герои"]
+MENU = ["Главная", "Берсерк", "Unmatched", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм", "Журнал партий", "Профили игроков", "Моя коллекция", "Герои"]
 
-NAV_ICONS = {"🔥 Берсерк": "🔥", "⚔️ Unmatched": "⚔️", 
+NAV_ICONS = {
     "Главная": "🏠",
+    "Берсерк": "🔥",
+    "Unmatched": "⚔️",
     "Вечная зима": "🏔️",
     "Робинзон Крузо": "🏝️",
     "Тейбл Тайм": "🎲",
     "Журнал партий": "📅",
     "Профили игроков": "👥",
     "Моя коллекция": "📚",
-    "Герои": "🗺️"
-,
-    "рофили игроков": "👤"
+    "Герои": "🗺️",
 }
 
 THEMES = {"🔥 Берсерк": {
