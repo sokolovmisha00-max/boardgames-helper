@@ -340,6 +340,13 @@ def render_unmatched_tab(rules_text=None):
     _inject_card_css()
     st.header("⚔️ Unmatched")
 
+    # Сброс застрявшего героя виртуального стола
+    if st.session_state.get("vd_open_hero"):
+        valid_names = {s.get("name") for s in st.session_state.get("custom_sets", [])}
+        if st.session_state["vd_open_hero"] not in valid_names:
+            st.session_state.pop("vd_open_hero", None)
+
+
     vd_hero = st.session_state.get("vd_open_hero")
     if vd_hero:
         if st.button("← Назад к списку персонажей", key="vd_back_btn"):
