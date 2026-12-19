@@ -77,7 +77,7 @@ def _init_session(hero_name, deck_cards):
         "deck": deck,
         "hand": [],
         "discard": [],
-        "hp": 20,
+        "hp": int(hp_default or 20),
         "minions": [],
     }
     st.session_state[key] = state
@@ -106,6 +106,7 @@ def _inject_css():
     st.markdown(
         """
         <style>
+.vd-card, .vd-card * { overflow: visible !important; }.vd-card { padding-left: 14px !important; }div[data-testid='stExpander'] summary { display:flex !important; align-items:center !important; gap:8px !important; }div[data-testid='stExpander'] summary div[data-testid='stExpanderToggleIcon'] { display:inline-flex !important; }div[data-testid='stExpander'] summary .material-symbols-rounded { display:none !important; }div[data-testid='stExpander'] summary p { display:inline !important; margin:0 !important; }
         .vd-card{position:relative;border-radius:14px;padding:10px 12px;margin-bottom:8px;
           background:linear-gradient(160deg, rgba(255,255,255,.06), rgba(255,255,255,.015));
           border:1px solid rgba(255,255,255,.10);box-shadow:0 6px 16px rgba(0,0,0,.30);}

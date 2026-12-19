@@ -3597,3 +3597,14 @@ if menu == "Герои":
 
 # Общее модальное окно правил (главная / коллекция)
 render_quick_rules_modal()
+
+
+# Глобальный фикс обрезания текста
+st.markdown(
+    """
+    <style>
+    h1, h2, h3, h4, h5, h6, p, span, div { overflow: visible !important; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
