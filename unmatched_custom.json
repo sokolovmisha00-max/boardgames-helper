@@ -60,8 +60,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Пени",
-    "hero": "Пени",
+    "name": "Пени Паркер",
+    "hero": "Пени Паркер",
     "role": "Танк",
     "difficulty": "★★★★☆",
     "ability": "В начале хода поместите мину в вашу зону. Когда боец противника проходит через мину — 1 урон, и Пенни Паркер берёт 1 карту.",
@@ -120,8 +120,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Хэла",
-    "hero": "Хэла",
+    "name": "Хела",
+    "hero": "Хела",
     "role": "ДПС",
     "difficulty": "★★★★☆",
     "ability": "Клинки · тьма",
@@ -132,8 +132,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Белка",
-    "hero": "Белка",
+    "name": "Белка-девочка",
+    "hero": "Белка-девочка",
     "role": "ДПС",
     "difficulty": "★★★★☆",
     "ability": "Прыжки · ловкость",
@@ -144,8 +144,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Баки",
-    "hero": "Баки",
+    "name": "Зимний Солдат",
+    "hero": "Зимний Солдат",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "Щит · рука",
@@ -156,8 +156,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Лунный",
-    "hero": "Лунный",
+    "name": "Лунный Рыцарь",
+    "hero": "Лунный Рыцарь",
     "role": "ДПС",
     "difficulty": "★★★★☆",
     "ability": "Луна · трансформация",
@@ -228,8 +228,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Невидимка",
-    "hero": "Невидимка",
+    "name": "Невидимая Женщина",
+    "hero": "Невидимая Женщина",
     "role": "Хилл",
     "difficulty": "★★★☆☆",
     "ability": "Невидимость · щит",
@@ -240,8 +240,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Джефф",
-    "hero": "Джефф",
+    "name": "Джефф Землеройка",
+    "hero": "Джефф Землеройка",
     "role": "Хилл",
     "difficulty": "★★★☆☆",
     "ability": "Акула · поддержка",
@@ -276,8 +276,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Angela",
-    "hero": "Angela",
+    "name": "Анжела",
+    "hero": "Анжела",
     "role": "Танк",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -288,8 +288,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Captain America",
-    "hero": "Captain America",
+    "name": "Капитан Америка",
+    "hero": "Капитан Америка",
     "role": "Танк",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -300,8 +300,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Deadpool (Vanguard)",
-    "hero": "Deadpool (Vanguard)",
+    "name": "Дэдпул (Танк)",
+    "hero": "Дэдпул (Танк)",
     "role": "Танк",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -312,8 +312,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Devil Dinosaur",
-    "hero": "Devil Dinosaur",
+    "name": "Дьявольский Динозавр",
+    "hero": "Дьявольский Динозавр",
     "role": "Танк",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -324,8 +324,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Emma Frost",
-    "hero": "Emma Frost",
+    "name": "Эмма Фрост",
+    "hero": "Эмма Фрост",
     "role": "Танк",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -336,8 +336,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Magneto",
-    "hero": "Magneto",
+    "name": "Магнето",
+    "hero": "Магнето",
     "role": "Танк",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -348,8 +348,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Rogue",
-    "hero": "Rogue",
+    "name": "Роуг",
+    "hero": "Роуг",
     "role": "Танк",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -360,8 +360,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "The Hood",
-    "hero": "The Hood",
+    "name": "Капюшон",
+    "hero": "Капюшон",
     "role": "Танк",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -372,8 +372,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "The Thing",
-    "hero": "The Thing",
+    "name": "Существо",
+    "hero": "Существо",
     "role": "Танк",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -384,8 +384,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Dracula",
-    "hero": "Dracula",
+    "name": "Дракула",
+    "hero": "Дракула",
     "role": "Танк",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -396,8 +396,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Black Cat",
-    "hero": "Black Cat",
+    "name": "Чёрная Кошка",
+    "hero": "Чёрная Кошка",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -408,8 +408,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Black Panther",
-    "hero": "Black Panther",
+    "name": "Чёрная Пантера",
+    "hero": "Чёрная Пантера",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -420,8 +420,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Black Widow",
-    "hero": "Black Widow",
+    "name": "Чёрная Вдова",
+    "hero": "Чёрная Вдова",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -432,8 +432,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Blade",
-    "hero": "Blade",
+    "name": "Блэйд",
+    "hero": "Блэйд",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -444,8 +444,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Cyclops",
-    "hero": "Cyclops",
+    "name": "Циклоп",
+    "hero": "Циклоп",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -456,8 +456,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Daredevil",
-    "hero": "Daredevil",
+    "name": "Сорвиголова",
+    "hero": "Сорвиголова",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -468,8 +468,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Deadpool (Duelist)",
-    "hero": "Deadpool (Duelist)",
+    "name": "Дэдпул (ДПС)",
+    "hero": "Дэдпул (ДПС)",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -480,8 +480,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Elsa Bloodstone",
-    "hero": "Elsa Bloodstone",
+    "name": "Эльза Кровавый Камень",
+    "hero": "Эльза Кровавый Камень",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -492,8 +492,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Gorr the God Butcher",
-    "hero": "Gorr the God Butcher",
+    "name": "Горр Убийца Богов",
+    "hero": "Горр Убийца Богов",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -504,8 +504,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Human Torch",
-    "hero": "Human Torch",
+    "name": "Человек-Факел",
+    "hero": "Человек-Факел",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -516,8 +516,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Iron Fist",
-    "hero": "Iron Fist",
+    "name": "Железный Кулак",
+    "hero": "Железный Кулак",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -528,8 +528,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Iron Man",
-    "hero": "Iron Man",
+    "name": "Железный Человек",
+    "hero": "Железный Человек",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -540,8 +540,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Magik",
-    "hero": "Magik",
+    "name": "Мэджик",
+    "hero": "Мэджик",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -552,8 +552,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Mister Fantastic",
-    "hero": "Mister Fantastic",
+    "name": "Мистер Фантастик",
+    "hero": "Мистер Фантастик",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -564,8 +564,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Phoenix",
-    "hero": "Phoenix",
+    "name": "Феникс",
+    "hero": "Феникс",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -576,8 +576,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Psylocke",
-    "hero": "Psylocke",
+    "name": "Псайлок",
+    "hero": "Псайлок",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -588,8 +588,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Spider-Man",
-    "hero": "Spider-Man",
+    "name": "Человек-Паук",
+    "hero": "Человек-Паук",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -600,8 +600,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Star-Lord",
-    "hero": "Star-Lord",
+    "name": "Звёздный Лорд",
+    "hero": "Звёздный Лорд",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -612,8 +612,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Storm",
-    "hero": "Storm",
+    "name": "Шторм",
+    "hero": "Шторм",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -624,8 +624,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Wolverine",
-    "hero": "Wolverine",
+    "name": "Росомаха",
+    "hero": "Росомаха",
     "role": "ДПС",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -636,8 +636,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Deadpool (Strategist)",
-    "hero": "Deadpool (Strategist)",
+    "name": "Дэдпул (Хилл)",
+    "hero": "Дэдпул (Хилл)",
     "role": "Хилл",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -648,8 +648,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Jubilee",
-    "hero": "Jubilee",
+    "name": "Джубили",
+    "hero": "Джубили",
     "role": "Хилл",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -660,8 +660,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Luna Snow",
-    "hero": "Luna Snow",
+    "name": "Луна Сноу",
+    "hero": "Луна Сноу",
     "role": "Хилл",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -672,8 +672,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Mantis",
-    "hero": "Mantis",
+    "name": "Мантис",
+    "hero": "Мантис",
     "role": "Хилл",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -684,8 +684,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Nightcrawler",
-    "hero": "Nightcrawler",
+    "name": "Ночной Змей",
+    "hero": "Ночной Змей",
     "role": "Хилл",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -696,8 +696,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "Ultron",
-    "hero": "Ultron",
+    "name": "Альтрон",
+    "hero": "Альтрон",
     "role": "Хилл",
     "difficulty": "★★★☆☆",
     "ability": "—",
@@ -708,8 +708,8 @@
     "attack_type": "Ближняя"
   },
   {
-    "name": "White Fox",
-    "hero": "White Fox",
+    "name": "Белая Лиса",
+    "hero": "Белая Лиса",
     "role": "Хилл",
     "difficulty": "★★★☆☆",
     "ability": "—",
