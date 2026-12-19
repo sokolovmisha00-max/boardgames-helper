@@ -205,55 +205,63 @@
     "has_data": true
   },
   {
-    "name": "Ракета",
+    "name": "Енот Ракета",
     "hero": "Ракета",
     "role": "Хилл",
     "difficulty": "★★★☆☆",
-    "ability": "Изобретения · поддержка",
+    "ability": "ЕНОТ РАКЕТА может находиться в 1 ячейке с союзным бойцом. ЕНОТ РАКЕТА перемещается следом вместе с этим союзным бойцом. После получения урона кол-во в этой ячейке, переместите ЕНОТА РАКЕТУ на смежную ячейку.",
     "cards_done": 28,
     "cards_total": 30,
-    "hp": 20,
+    "hp": 12,
     "move": 2,
-    "attack_type": "Ближняя",
-    "has_data": true
+    "attack_type": "Дальняя",
+    "has_data": true,
+    "minions": {
+      "name": "Маленький Воришка",
+      "count": 1
+    }
   },
   {
     "name": "Локи",
     "hero": "Локи",
     "role": "Хилл",
     "difficulty": "★★★★☆",
-    "ability": "Иллюзии · обман",
+    "ability": "В начале вашего хода можете разместить своего Клона в своей зоне. Клоны не могут перемещаться. Прибавляйте 1 к значению карт атаки за каждого клона в зоне. В начале партии Клонов на поле боя нет.",
     "cards_done": 27,
     "cards_total": 30,
-    "hp": 20,
+    "hp": 10,
     "move": 2,
-    "attack_type": "Ближняя",
-    "has_data": true
+    "attack_type": "Дальняя",
+    "has_data": true,
+    "minions": {
+      "name": "Клоны",
+      "count": 2
+    }
   },
   {
     "name": "Плащ и Кинжал",
     "hero": "Плащ и Кинжал",
     "role": "Хилл",
-    "difficulty": "★★★☆☆",
-    "ability": "Свет · тьма",
+    "difficulty": "★★★★☆",
+    "ability": "В начале вашего хода выберите форму. Кинжал может атаковать бойце противника, на расстоянии до 5 ячеек.",
     "cards_done": 28,
     "cards_total": 30,
-    "hp": 20,
+    "hp": 12,
     "move": 2,
-    "attack_type": "Ближняя",
+    "attack_type": "Дальняя",
     "has_data": true
   },
   {
     "name": "Гамбит",
     "hero": "Гамбит",
     "role": "Хилл",
-    "difficulty": "★★★☆☆",
-    "ability": "Карты · взрыв",
+    "difficulty": "★★★★☆",
+    "ability": "На ваших картах есть уточнение ❤️ или ♠️. Эффекты с этим значком действуют только если в этом ходу были разыграны соответствующие Черви или Пики. Гамбит не может разыгрывать и Черви и Пики.",
     "cards_done": 27,
     "cards_total": 30,
-    "hp": 20,
+    "hp": 13,
     "move": 2,
-    "attack_type": "Ближняя",
+    "attack_type": "Дальняя",
     "has_data": true
   },
   {
@@ -287,12 +295,12 @@
     "hero": "Адам Уорлок",
     "role": "Хилл",
     "difficulty": "★★★★☆",
-    "ability": "Космос · защита",
+    "ability": "РЕГЕНЕРАТИВНЫЙ КОКОН. После смерти поместите Адама Уорлока на любую ячейку. Восстановите все здоровье.",
     "cards_done": 28,
     "cards_total": 30,
-    "hp": 20,
+    "hp": 9,
     "move": 2,
-    "attack_type": "Ближняя",
+    "attack_type": "Дальняя",
     "has_data": true
   },
   {
@@ -300,12 +308,12 @@
     "hero": "Адам Уорлок",
     "role": "Хилл",
     "difficulty": "★★★★☆",
-    "ability": "Космос · защита",
+    "ability": "РЕГЕНЕРАТИВНЫЙ КОКОН. После смерти поместите Адама Уорлока на любую ячейку. Восстановите все здоровье.",
     "cards_done": 28,
     "cards_total": 30,
-    "hp": 20,
+    "hp": 9,
     "move": 2,
-    "attack_type": "Ближняя",
+    "attack_type": "Дальняя",
     "has_data": true
   },
   {
@@ -706,9 +714,9 @@
     "ability": "—",
     "cards_done": 0,
     "cards_total": 30,
-    "hp": 20,
+    "hp": 12,
     "move": 2,
-    "attack_type": "Ближняя",
+    "attack_type": "Дальняя",
     "has_data": false
   },
   {
@@ -719,9 +727,9 @@
     "ability": "—",
     "cards_done": 0,
     "cards_total": 30,
-    "hp": 20,
+    "hp": 12,
     "move": 2,
-    "attack_type": "Ближняя",
+    "attack_type": "Дальняя",
     "has_data": false
   },
   {
@@ -732,9 +740,9 @@
     "ability": "—",
     "cards_done": 0,
     "cards_total": 30,
-    "hp": 20,
+    "hp": 12,
     "move": 2,
-    "attack_type": "Ближняя",
+    "attack_type": "Дальняя",
     "has_data": false
   },
   {
@@ -745,9 +753,9 @@
     "ability": "—",
     "cards_done": 0,
     "cards_total": 30,
-    "hp": 20,
+    "hp": 12,
     "move": 2,
-    "attack_type": "Ближняя",
+    "attack_type": "Дальняя",
     "has_data": false
   },
   {
@@ -758,9 +766,9 @@
     "ability": "—",
     "cards_done": 0,
     "cards_total": 30,
-    "hp": 20,
+    "hp": 12,
     "move": 2,
-    "attack_type": "Ближняя",
+    "attack_type": "Дальняя",
     "has_data": false
   },
   {
@@ -771,9 +779,9 @@
     "ability": "—",
     "cards_done": 0,
     "cards_total": 30,
-    "hp": 20,
+    "hp": 12,
     "move": 2,
-    "attack_type": "Ближняя",
+    "attack_type": "Дальняя",
     "has_data": false
   },
   {
@@ -784,9 +792,9 @@
     "ability": "—",
     "cards_done": 0,
     "cards_total": 30,
-    "hp": 20,
+    "hp": 12,
     "move": 2,
-    "attack_type": "Ближняя",
+    "attack_type": "Дальняя",
     "has_data": false
   }
 ]
