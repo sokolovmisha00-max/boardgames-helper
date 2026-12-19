@@ -7,13 +7,13 @@ import html as _html
 from unmatched_virtual_deck import render_virtual_deck
 
 OFFICIAL_SETS = [
-    {"name": "Tom 1",                    "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
+    {"name": "Tom 1",                    "hero": "Том 1",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
     {"name": "Робин Гуд Бингфут",        "hero": "Робин Гуд / Бингфут", "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
     {"name": "Удивительные приключения", "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
     {"name": "Удары судьбы",             "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
     {"name": "Шапочка Беовульф",         "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
     {"name": "Дедпул и Брюс Ли",         "hero": "Дедпул / Брюс Ли",   "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
-    {"name": "Tom 3",                    "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
+    {"name": "Tom 3",                    "hero": "Том 3",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
     {"name": "Джин и Гудини (подарок)",  "hero": "Джин / Гудини",      "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
     {"name": "Тирекс",                   "hero": "Тирекс",             "role": "—",    "difficulty": "★★★☆☆", "ability": "—", "cards_done": 30, "cards_total": 30},
 ]
@@ -400,7 +400,7 @@ def render_unmatched_tab(rules_text=None):
     only_owned = st.checkbox("Только мои (отмеченные)", key="unmatched_only_owned")
 
     def _show_block(block_items, prefix, custom_flag):
-        filtered = _filter_items(block_items, query, role_filter, data_filter, only_owned, prefix)
+        filtered = _filter_items(block_items, query, role_filter, data_filter if custom_flag else "Все", only_owned, prefix)
         filtered = _sort_items(filtered, sort_by)
         _render_cards(filtered, prefix, custom=custom_flag)
 
