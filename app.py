@@ -3415,7 +3415,7 @@ elif menu == "Моя коллекция":
     total = len(all_items)
     locs = st.session_state.get("collection_locations", {})
     counts = {"Дома": 0, "На полке": 0, "У друга": 0, "В пути": 0, "Продана": 0}
-    for it in all_items:
+    for idx, it in enumerate(all_items):
         loc = str(locs.get(it["name"], "Дома"))
         if loc not in counts:
             loc = "Дома"
@@ -3438,7 +3438,7 @@ elif menu == "Моя коллекция":
 
     filtered = []
     ql = q.strip().lower()
-    for it in all_items:
+    for idx, it in enumerate(all_items):
         name = it["name"]
         category = it["category"]
         loc = get_game_location(name)
@@ -3486,7 +3486,7 @@ elif menu == "Моя коллекция":
                     "Местоположение",
                     LOCATION_OPTIONS,
                     index=LOCATION_OPTIONS.index(loc) if loc in LOCATION_OPTIONS else 0,
-                    key=f"collection_loc_{abs(hash(name)) % 1000000}",
+                    key=f"collection_loc_{abs(hash(name)) % 1000000}_{idx}",
                     label_visibility="collapsed",
                 )
                 if new_loc != loc:
@@ -3495,9 +3495,9 @@ elif menu == "Моя коллекция":
 
                 b1, b2 = st.columns(2)
                 with b1:
-                    pin_toggle_button(name, key=f"collection_pin_{abs(hash(name)) % 1000000}")
+                    pin_toggle_button(name, key=f"collection_pin_{abs(hash(name)) % 1000000}_{idx}")
                 with b2:
-                    if st.button("📖 Правила" if has_rules else "📖 Подробнее", key=f"collection_rules_{abs(hash(name)) % 1000000}", use_container_width=True):
+                    if st.button("📖 Правила" if has_rules else "📖 Подробнее", key=f"collection_rules_{abs(hash(name)) % 1000000}_{idx}", use_container_width=True):
                         open_quick_rules(name)
 
 # --- ГЕРОИ ---
