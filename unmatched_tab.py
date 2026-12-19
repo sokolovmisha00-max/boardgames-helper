@@ -1,8 +1,9 @@
 # unmatched_tab.py
+import json
 import random
+from pathlib import Path
 import streamlit as st
 
-# Официальные / имеющиеся наборы
 OFFICIAL_SETS = [
     {"name": "Tom 1",                    "hero": "—",                  "role": "—",    "difficulty": "★★★☆☆", "ability": "—"},
     {"name": "Робин Гуд Бингфут",        "hero": "Робин Гуд / Бингфут", "role": "—",    "difficulty": "★★★☆☆", "ability": "—"},
@@ -15,43 +16,24 @@ OFFICIAL_SETS = [
     {"name": "Тирекс",                   "hero": "Тирекс",             "role": "—",    "difficulty": "★★★☆☆", "ability": "—"},
 ]
 
-# Твои кастомные персонажи (по скриншотам)
-CUSTOM_SETS = [
-    # --- ТАНКИ ---
-    {"name": "Веном",              "hero": "Веном",         "role": "Танк", "difficulty": "★★★☆☆", "ability": "Симбиот · живучесть"},
-    {"name": "Халк",               "hero": "Халк",          "role": "Танк", "difficulty": "★★★★☆", "ability": "Ярость · сокрушение"},
-    {"name": "Грут",               "hero": "Грут",          "role": "Танк", "difficulty": "★★★★☆", "ability": "Регенерация · корни"},
-    {"name": "Доктор Стрэндж",     "hero": "Доктор Стрэндж","role": "Танк", "difficulty": "★★★★☆", "ability": "Магия · порталы"},
-    {"name": "Тор",                "hero": "Тор",           "role": "Танк", "difficulty": "★★★★☆", "ability": "Молот · молнии"},
-    {"name": "Пени",               "hero": "Пени",          "role": "Танк", "difficulty": "★★★★☆", "ability": "Технологии · щит"},
-    {"name": "Звёздный",           "hero": "Звёздный",      "role": "Танк", "difficulty": "★★★★☆", "ability": "Космос · защита"},
-
-    # --- ДПС ---
-    {"name": "Алая Ведьма",        "hero": "Алая Ведьма",   "role": "ДПС",  "difficulty": "★★★★☆", "ability": "Хаос · магия"},
-    {"name": "Соколиный Глаз",     "hero": "Соколиный Глаз","role": "ДПС",  "difficulty": "★★★★☆", "ability": "Точность · стрельба"},
-    {"name": "Нэмор",              "hero": "Нэмор",         "role": "ДПС",  "difficulty": "★★★★☆", "ability": "Море · трезубец"},
-    {"name": "Хэла",               "hero": "Хэла",          "role": "ДПС",  "difficulty": "★★★★☆", "ability": "Клинки · тьма"},
-    {"name": "Белка",              "hero": "Белка",         "role": "ДПС",  "difficulty": "★★★★☆", "ability": "Прыжки · ловкость"},
-    {"name": "Баки",               "hero": "Баки",          "role": "ДПС",  "difficulty": "★★★☆☆", "ability": "Щит · рука"},
-    {"name": "Лунный",             "hero": "Лунный",        "role": "ДПС",  "difficulty": "★★★★☆", "ability": "Луна · трансформация"},
-    {"name": "Каратель",           "hero": "Каратель",      "role": "ДПС",  "difficulty": "★★★★☆", "ability": "Оружие · расплата"},
-
-    # --- ХИЛЛЫ ---
-    {"name": "Ракета",             "hero": "Ракета",        "role": "Хилл", "difficulty": "★★★☆☆", "ability": "Изобретения · поддержка"},
-    {"name": "Локи",               "hero": "Локи",          "role": "Хилл", "difficulty": "★★★★☆", "ability": "Иллюзии · обман"},
-    {"name": "Плащ и Кинжал",      "hero": "Плащ и Кинжал", "role": "Хилл", "difficulty": "★★★☆☆", "ability": "Свет · тьма"},
-    {"name": "Гамбит",             "hero": "Гамбит",        "role": "Хилл", "difficulty": "★★★☆☆", "ability": "Карты · взрыв"},
-    {"name": "Невидимка",          "hero": "Невидимка",     "role": "Хилл", "difficulty": "★★★☆☆", "ability": "Невидимость · щит"},
-    {"name": "Джефф",              "hero": "Джефф",         "role": "Хилл", "difficulty": "★★★☆☆", "ability": "Акула · поддержка"},
-    {"name": "Адам Уорлок",        "hero": "Адам Уорлок",   "role": "Хилл", "difficulty": "★★★★☆", "ability": "Космос · защита"},
-    {"name": "Адам Уорлок (альт.)","hero": "Адам Уорлок",   "role": "Хилл", "difficulty": "★★★★☆", "ability": "Космос · защита"},
-]
-
 DEFAULT_RULES = (
     "Общие правила Unmatched: у каждого героя своя колода; "
     "ход состоит из маневра и действия; бой решается картами; "
     "победа — снизить HP противника до 0."
 )
+
+CUSTOM_FILE = Path(__file__).parent / "unmatched_custom.json"
+
+def load_custom_sets():
+    if CUSTOM_FILE.exists():
+        try:
+            return json.loads(CUSTOM_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return []
+
+def save_custom_sets(sets):
+    CUSTOM_FILE.write_text(json.dumps(sets, ensure_ascii=False, indent=2), encoding="utf-8")
 
 def _format_rules(rules):
     if rules is None:
@@ -59,24 +41,23 @@ def _format_rules(rules):
     if isinstance(rules, str):
         return rules
     if isinstance(rules, dict):
-        lines = []
-        for k, v in rules.items():
-            if k == "icon":
-                continue
-            lines.append(f"**{k}:** {v}")
+        lines = [f"**{k}:** {v}" for k, v in rules.items() if k != "icon"]
         return "\n\n".join(lines) if lines else DEFAULT_RULES
     return str(rules)
 
 def _render_cards(items, prefix):
+    if not items:
+        st.info("Список пуст. Добавь персонажа ниже.")
+        return
     cols = st.columns(3)
     for i, s in enumerate(items):
         with cols[i % 3]:
-            st.markdown(f"### {s['name']}")
-            st.write(f"**Герой:** {s['hero']}")
+            st.markdown(f"### {s.get('name', '—')}")
+            st.write(f"**Герой:** {s.get('hero', '—')}")
             if s.get("role") and s["role"] != "—":
                 st.write(f"**Роль:** {s['role']}")
-            st.write(f"**Способности:** {s['ability']}")
-            st.markdown(f"`{s['difficulty']}`")
+            st.write(f"**Способности:** {s.get('ability', '—')}")
+            st.markdown(f"`{s.get('difficulty', '★★★☆☆')}`")
             key = f"{prefix}_owned_{i}"
             if key not in st.session_state:
                 st.session_state[key] = True
@@ -91,6 +72,10 @@ def render_unmatched_tab(rules_text=None):
         st.session_state["unmatched_deck"] = 30
     if "show_unmatched_rules" not in st.session_state:
         st.session_state["show_unmatched_rules"] = False
+    if "custom_sets" not in st.session_state:
+        st.session_state["custom_sets"] = load_custom_sets()
+
+    custom_sets = st.session_state["custom_sets"]
 
     mode = st.radio(
         "Показать:",
@@ -102,14 +87,51 @@ def render_unmatched_tab(rules_text=None):
     if mode == "Официальные наборы":
         _render_cards(OFFICIAL_SETS, "unmatched_official")
     elif mode == "Мои персонажи":
-        _render_cards(CUSTOM_SETS, "unmatched_custom")
+        _render_cards(custom_sets, "unmatched_custom")
     else:
         st.subheader("Официальные наборы")
         _render_cards(OFFICIAL_SETS, "unmatched_official")
         st.subheader("Мои персонажи")
-        _render_cards(CUSTOM_SETS, "unmatched_custom")
+        _render_cards(custom_sets, "unmatched_custom")
 
     st.divider()
+
+    with st.expander("✏️ Редактор моих персонажей", expanded=False):
+        st.caption("Добавляй и редактируй своих героев. Сохраняется в unmatched_custom.json.")
+        with st.form("custom_hero_form", clear_on_submit=True):
+            c1, c2 = st.columns(2)
+            with c1:
+                name = st.text_input("Имя набора / персонажа", key="hero_name")
+                hero = st.text_input("Герой", key="hero_hero")
+                role = st.selectbox("Роль", ["Танк", "ДПС", "Хилл", "Другое"], key="hero_role")
+            with c2:
+                difficulty = st.selectbox("Сложность", ["★☆☆☆☆", "★★☆☆☆", "★★★☆☆", "★★★★☆", "★★★★★"], index=2, key="hero_diff")
+                ability = st.text_input("Способности (кратко)", key="hero_ability")
+            submitted = st.form_submit_button("Добавить / обновить")
+            if submitted and name.strip():
+                new_entry = {
+                    "name": name.strip(),
+                    "hero": hero.strip() or name.strip(),
+                    "role": role,
+                    "difficulty": difficulty,
+                    "ability": ability.strip() or "—",
+                }
+                updated = [s for s in custom_sets if s.get("name") != new_entry["name"]]
+                updated.append(new_entry)
+                st.session_state["custom_sets"] = updated
+                save_custom_sets(updated)
+                st.success(f"Сохранено: {new_entry['name']}")
+                st.rerun()
+
+        if custom_sets:
+            names = [s.get("name", "—") for s in custom_sets]
+            to_delete = st.selectbox("Удалить персонажа", ["—"] + names, key="hero_delete")
+            if to_delete != "—" and st.button("Удалить", key="hero_delete_btn"):
+                remaining = [s for s in custom_sets if s.get("name") != to_delete]
+                st.session_state["custom_sets"] = remaining
+                save_custom_sets(remaining)
+                st.success(f"Удалён: {to_delete}")
+                st.rerun()
 
     if st.button("📖 Правила Unmatched"):
         st.session_state["show_unmatched_rules"] = not st.session_state["show_unmatched_rules"]
@@ -121,17 +143,16 @@ def render_unmatched_tab(rules_text=None):
             st.session_state["show_unmatched_rules"] = False
             st.rerun()
 
-    # Случайный герой — из выбранного режима
     pool = []
     if mode in ("Официальные наборы", "Все"):
         pool += OFFICIAL_SETS
     if mode in ("Мои персонажи", "Все"):
-        pool += CUSTOM_SETS
+        pool += custom_sets
 
     if st.button("🎲 Случайный герой") and pool:
         pick = random.choice(pool)
-        role = f" ({pick['role']})" if pick.get("role") and pick["role"] != "—" else ""
-        st.success(f"Выпал: **{pick['name']}**{role} — {pick['hero']}")
+        role = f" ({pick.get('role')})" if pick.get("role") and pick["role"] != "—" else ""
+        st.success(f"Выпал: **{pick.get('name')}**{role} — {pick.get('hero')}")
 
     c1, c2 = st.columns(2)
     with c1:
