@@ -320,8 +320,9 @@ def _open_hero_modal(hero):
 def _render_cards(items, prefix, custom=False, show_checkbox=True):
     if not items:
         st.info("Ничего не найдено.")
-        return
+        return []
     cols = st.columns(3, gap="medium")
+    owned = []
     for i, s in enumerate(items):
         with cols[i % 3]:
             st.markdown(_hero_card_html(s, custom=custom, idx=i, prefix=prefix), unsafe_allow_html=True)
@@ -330,11 +331,11 @@ def _render_cards(items, prefix, custom=False, show_checkbox=True):
                 if st.button("Открыть", key=f"{prefix}_open_{i}"):
                     _open_hero_modal(s)
             with c2:
+                key = f"{prefix}_owned_{i}"
                 if show_checkbox:
-                    key = f"{prefix}_owned_{i}"
-                    if key not in st.session_state:
-                        st.session_state[key] = True
-                    st.checkbox("Владею", key=key)
+                    st.checkbox("Владею / взял на игру", key=key, value=True)
+                owned.append((s, key))
+    return owned
 
 def render_unmatched_tab(rules_text=None):
     _inject_card_css()
@@ -411,10 +412,12 @@ def render_unmatched_tab(rules_text=None):
         )
     only_owned = st.checkbox("Только мои (отмеченные)", key="unmatched_only_owned")
 
+    rendered = []
+
     def _show_block(block_items, prefix, custom_flag):
         filtered = _filter_items(block_items, query, role_filter, data_filter if custom_flag else "Все", only_owned, prefix)
         filtered = _sort_items(filtered, sort_by)
-        _render_cards(filtered, prefix, custom=custom_flag)
+        rendered.extend(_render_cards(filtered, prefix, custom=custom_flag) or [])
 
     if mode == "Официальные наборы":
         _show_block(OFFICIAL_SETS, "unmatched_official", False)
@@ -478,26 +481,25 @@ def render_unmatched_tab(rules_text=None):
                 st.success(f"Удалён: {to_delete}")
                 st.rerun()
 
-    if st.button("📖 Правила Unmatched"):
+    if st.button("📖 Правила Unmatched", key="um_rules_toggle"):
         st.session_state["show_unmatched_rules"] = not st.session_state["show_unmatched_rules"]
 
     if st.session_state.get("show_unmatched_rules"):
         with st.expander("Правила Unmatched", expanded=True):
             st.write(_format_rules(rules_text))
-        if st.button("Скрыть правила"):
+        if st.button("Скрыть правила", key="um_rules_hide"):
             st.session_state["show_unmatched_rules"] = False
             st.rerun()
 
-    pool = []
-    if mode in ("Официальные наборы", "Все"):
-        pool += OFFICIAL_SETS
-    if mode in ("Мои персонажи", "Все"):
-        pool += custom_sets
+    marked = [item for item, key in rendered if st.session_state.get(key, True)]
 
-    if st.button("🎲 Случайный герой") and pool:
-        pick = random.choice(pool)
-        role = f" ({pick.get('role')})" if pick.get("role") and pick["role"] != "—" else ""
-        st.success(f"Выпал: **{pick.get('name')}**{role} — {pick.get('hero')}")
+    if st.button("🎲 Случайный герой", key="um_random_hero"):
+        if marked:
+            pick = random.choice(marked)
+            role = f" ({pick.get('role')})" if pick.get("role") and pick["role"] != "—" else ""
+            st.success(f"Выпал: **{pick.get('name')}**{role} — {pick.get('hero')}")
+        else:
+            st.info("Отметь хотя бы один набор чекбоксом «Владею / взял на игру».")
 
     c1, c2 = st.columns(2)
     with c1:

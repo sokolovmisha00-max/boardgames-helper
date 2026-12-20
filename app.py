@@ -1596,22 +1596,30 @@ def game_icon(game_name: str) -> str:
     return FALLBACK_ICONS[sum(ord(ch) for ch in game_name) % len(FALLBACK_ICONS)]
 
 def rules_for(game_name: str):
-    name = str(game_name)
+    """Находит правила во всех доступных источниках; отсутствующие источники пропускает."""
+    def _norm(value):
+        return " ".join(str(value).replace("–", "-").replace("—", "-").split())
+
+    name = _norm(game_name)
+    rules_map = globals().get("RULES") or {}
+    details_map = globals().get("GAME_DETAILS") or {}
+    quick_map = globals().get("QUICK_RULES") or {}
     # 1. Точное совпадение в RULES
-    if name in RULES:
-        return RULES[name]
-    # 2. Совпадение по началу названия в RULES
-    for known_name, text in RULES.items():
-        if name.startswith(known_name):
+    for known_name, text in rules_map.items():
+        if _norm(known_name) == name:
             return text
-    # 3. Ищем в GAME_DETAILS (игры «Тейбл Тайм»)
-    for key, details in GAME_DETAILS.items():
-        if key in name and details.get("rules"):
+    # 2. Совпадение по началу названия в RULES
+    for known_name, text in rules_map.items():
+        if name.startswith(_norm(known_name)):
+            return text
+    # 3. Ищем в GAME_DETAILS (поле rules у игр «Тейбл Тайм»)
+    for key, details in details_map.items():
+        if _norm(key) in name and isinstance(details, dict) and details.get("rules"):
             return details["rules"]
     # 4. Ищем в QUICK_RULES (общие правила)
-    for key in sorted(QUICK_RULES.keys(), key=len, reverse=True):
-        if key in name:
-            return QUICK_RULES[key]
+    for key in sorted(quick_map.keys(), key=len, reverse=True):
+        if _norm(key) in name:
+            return quick_map[key]
     return None
 
 def slider_style(block_key: str, value: int, maximum: int, color: str, rgb: str) -> str:
@@ -2756,10 +2764,17 @@ if menu == "Главная":
     st.link_button("🕵️ Открыть Зачарованных", "https://hantise-test.streamlit.app/", use_container_width=True)
 
 # ---------------------------------------------------------------------------
-# ВЕЧНАЯ ЗИМА
+# UNMATCHED
 # ---------------------------------------------------------------------------
 elif menu == "Unmatched":
-    render_unmatched_tab(rules_text=QUICK_RULES.get("Unmatched"))
+    unmatched_rules = QUICK_RULES.get("Unmatched")
+    if isinstance(unmatched_rules, dict):
+        unmatched_rules = "\n".join(
+            f"{label}: {text}"
+            for label, text in unmatched_rules.items()
+            if label != "icon" and text
+        )
+    render_unmatched_tab(rules_text=unmatched_rules)
 elif menu == "Берсерк":
     render_berserk_tab(rules_text=QUICK_RULES.get("Берсерк"))
 
