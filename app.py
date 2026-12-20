@@ -1596,11 +1596,22 @@ def game_icon(game_name: str) -> str:
     return FALLBACK_ICONS[sum(ord(ch) for ch in game_name) % len(FALLBACK_ICONS)]
 
 def rules_for(game_name: str):
-    if game_name in RULES:
-        return RULES[game_name]
+    name = str(game_name)
+    # 1. Точное совпадение в RULES
+    if name in RULES:
+        return RULES[name]
+    # 2. Совпадение по началу названия в RULES
     for known_name, text in RULES.items():
-        if game_name.startswith(known_name):
+        if name.startswith(known_name):
             return text
+    # 3. Ищем в GAME_DETAILS (игры «Тейбл Тайм»)
+    for key, details in GAME_DETAILS.items():
+        if key in name and details.get("rules"):
+            return details["rules"]
+    # 4. Ищем в QUICK_RULES (общие правила)
+    for key in sorted(QUICK_RULES.keys(), key=len, reverse=True):
+        if key in name:
+            return QUICK_RULES[key]
     return None
 
 def slider_style(block_key: str, value: int, maximum: int, color: str, rgb: str) -> str:
