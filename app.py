@@ -2020,6 +2020,7 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
     font-size: 20px; background: rgba(var(--accent-rgb), .12); border: 1px solid rgba(var(--accent-rgb), .24);
 }
 .game-card-name { font-size: .9rem; font-weight: 700; color: #fff; line-height: 1.3; }
+.game-card-meta { color: var(--muted); font-size: .8rem; line-height: 1.5; margin-top: .4rem; }
 
 .rules-box {
     background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.015));
@@ -2116,6 +2117,71 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
     .tt-head-title { font-size: 1.12rem; }
     .tt-pill { padding: 8px 10px; }
 }
+
+/* Главная: компактные блоки, без пустых заглушек */
+.home-hero { padding: .45rem 0 1rem !important; }
+.home-hero h1.hero-title { margin: .6rem 0 .45rem !important; }
+.home-head { margin: .7rem 0 .15rem; }
+.home-head .section-sub { margin-bottom: 0; }
+.home-tip {
+    display: flex; align-items: baseline; gap: .65rem; flex-wrap: wrap;
+    padding: .68rem .95rem; border-radius: 14px;
+    background: rgba(var(--accent-rgb), .07);
+    border: 1px solid rgba(var(--accent-rgb), .22);
+    line-height: 1.5;
+}
+.home-tip-label { font-size: .82rem; font-weight: 800; color: #fff; white-space: nowrap; }
+.home-tip-text { font-size: .83rem; color: #bcc4d6; flex: 1 1 260px; }
+.home-hint {
+    padding: .55rem .9rem; border-radius: 12px;
+    border: 1px dashed rgba(255,255,255,.14);
+    background: rgba(255,255,255,.025);
+    color: var(--muted); font-size: .8rem; line-height: 1.5;
+}
+.home-list {
+    padding: .9rem 1.05rem; border-radius: 16px;
+    border: 1px solid rgba(255,255,255,.09);
+    background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.015));
+}
+.home-list .recent-party:last-child { margin-bottom: 0; }
+.st-key-home_cta {
+    margin-top: .75rem !important;
+    padding: 1rem 1.1rem !important; border-radius: 16px;
+    border: 1px solid rgba(var(--accent-rgb), .26);
+    background: linear-gradient(140deg, rgba(var(--accent-rgb), .13), rgba(255,255,255,.02));
+}
+.st-key-home_cta [data-testid="stVerticalBlock"] { gap: .55rem; }
+.st-key-home_cta .home-cta-title { font-size: 1rem; font-weight: 800; color: #fff; }
+.st-key-home_cta .home-cta-sub { color: var(--muted); font-size: .82rem; line-height: 1.5; margin-top: .15rem; }
+.st-key-home_cta .stLinkButton { display: flex; justify-content: flex-start; }
+.st-key-home_cta .stLinkButton a {
+    width: auto !important;
+    text-decoration: none !important;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2)) !important;
+    border: none !important;
+    color: var(--on-accent) !important;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+    font-size: .86rem !important;
+    padding: .5rem 1.1rem !important;
+    box-shadow: 0 10px 26px -10px rgba(var(--accent-rgb), .65) !important;
+    transition: transform .18s ease, filter .18s ease;
+}
+.st-key-home_cta .stLinkButton a * { color: var(--on-accent) !important; }
+.st-key-home_cta .stLinkButton a:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.st-key-home_random_pick_card {
+    padding: .95rem 1.05rem !important; border-radius: 18px;
+    border: 1px solid rgba(255,255,255,.09);
+    background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.015));
+}
+.st-key-home_random_pick_card [data-testid="stVerticalBlock"] { gap: .6rem; }
+.st-key-home_random_pick_card .game-card {
+    background: transparent; border: 0; border-radius: 0; padding: 0; margin: 0;
+    box-shadow: none; backdrop-filter: none; transform: none;
+}
+.st-key-home_random_pick_card .game-card:hover { transform: none; box-shadow: none; }
+.st-key-home_pick_game [data-testid="stVerticalBlock"] { gap: .65rem; }
+.st-key-pinned_card_0, [class*="st-key-pinned_card_"] { margin-bottom: 0; }
 
 .tip {
     display: flex; gap: .6rem; align-items: flex-start; padding: .8rem .95rem; border-radius: 14px;
@@ -2265,7 +2331,7 @@ if menu != "Тейбл Тайм":
 if menu == "Главная":
     st.markdown(
         """
-        <div class="hero">
+        <div class="hero home-hero">
             <div class="hero-badge">🎲 Настольные игры · Компаньон</div>
             <h1 class="hero-title">Игровой <span>Компаньон</span></h1>
             <p class="hero-sub">Один помощник для всей игровой полки: следи за ресурсами, фазами и раундами,
@@ -2277,7 +2343,7 @@ if menu == "Главная":
 
     st.markdown(
         """
-        <div class="section-head">
+        <div class="section-head home-head">
             <div>
                 <div class="section-title">Выбери игру</div>
                 <div class="section-sub">Три режима для одной отличной вечеринки</div>
@@ -2309,21 +2375,10 @@ if menu == "Главная":
                     width="stretch",
                 )
 
-    st.markdown(
-        """
-        <div class="tip">
-            <span>💡</span>
-            <span>Совет: начни с «Тейбл Тайм», чтобы выбрать серию на вечер, а трекеры открой,
-            когда партия уже на столе.</span>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
     # --- ПОИСК ПО ПРАВИЛАМ ---
     st.markdown(
         """
-        <div class="section-head">
+        <div class="section-head home-head">
             <div>
                 <div class="section-title">🔍 Найти игру или правило</div>
                 <div class="section-sub">Поиск по названию, реквизиту и тексту правил</div>
@@ -2380,7 +2435,7 @@ if menu == "Главная":
     # --- ПОДБОР ИГРЫ ---
     st.markdown(
         """
-        <div class="section-head">
+        <div class="section-head home-head">
             <div>
                 <div class="section-title">🎯 Подобрать игру</div>
                 <div class="section-sub">Выбери условия — покажем подходящие варианты</div>
@@ -2396,7 +2451,7 @@ if menu == "Главная":
         with pcol2:
             need_time = st.selectbox("Время", ["Любое", "До 15 минут", "До 30 минут", "До 60 минут", "90+ минут"], key="pick_time")
         need_props = st.multiselect("Что есть под рукой", ["Карты", "Кубики", "Бумага", "Таймер", "Ничего не нужно"], key="pick_props")
-        if st.button("Подобрать", key="pick_submit", use_container_width=True):
+        if st.button("Подобрать", key="pick_submit"):
             def _parse_players(sv):
                 import re
                 nums = [int(x) for x in re.findall(r"\d+", str(sv))]
@@ -2514,47 +2569,18 @@ if menu == "Главная":
         elif st.session_state.get("pick_submit"):
             st.info("Подходящих игр не нашлось. Попробуй ослабить условия.")
 
-    # --- СОВЕТ ДНЯ ---
-    import random as _random
-    tips_pool = [
-        "Перед стартом договоритесь о времени партии и условии победы — так будет меньше споров.",
-        "Если новичков больше половины, начните с короткой игры на 15–30 минут.",
-        "Держите таймер под рукой: он спасает от затянутых ходов.",
-        "Записывайте партии в журнал — через месяц будет видно любимые игры компании.",
-        "Для шумной компании выбирайте игры на реакцию, для спокойной — на стратегию и блеф.",
-        "Перед сложной игрой объясните только цель и ход, детали — по ходу первого раунда.",
-        "Если правила спорные, сыграйте раунд «по-домашнему» и запишите договорённость.",
-        "Один игрок-ведущий сильно ускоряет объяснение и начало партии.",
-    ]
-    tip_day = tips_pool[(hash(str(__import__('datetime').date.today())) + 3) % len(tips_pool)]
-    st.markdown(
-        f"""
-        <div class="section-head">
-            <div>
-                <div class="section-title">💡 Совет дня</div>
-                <div class="section-sub">Маленькая подсказка для хорошей игровой сессии</div>
-            </div>
-        </div>
-        <div class="note-card">
-            <div class="note-text">{html.escape(tip_day)}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
     # --- СЛУЧАЙНАЯ ИГРА ---
     st.markdown(
         """
-        <div class="section-head">
+        <div class="section-head home-head">
             <div>
                 <div class="section-title">🎲 Случайная игра</div>
-                <div class="section-sub">Не знаешь, во что сыграть — выбери случайную</div>
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
-    if st.button("Показать", key="home_random_game", use_container_width=True):
+    if st.button("🎲 Показать игру", key="home_random_game"):
         pool = list(dict.fromkeys([*COLLECTION_GAMES, *GAME_DETAILS.keys()]))
         pick = random.choice(pool) if pool else None
         if pick:
@@ -2587,7 +2613,7 @@ if menu == "Главная":
                 """,
                 unsafe_allow_html=True,
             )
-            rc1, rc2 = st.columns(2, gap="small")
+            rc1, rc2, _ = st.columns([1.3, 1.1, 2.6], gap="small")
             with rc1:
                 if st.button("📖 Открыть правила", key="home_random_open_rules", use_container_width=True):
                     open_quick_rules(str(pick))
@@ -2596,75 +2622,59 @@ if menu == "Главная":
                     pool = [g for g in dict.fromkeys([*COLLECTION_GAMES, *GAME_DETAILS.keys()]) if g != pick]
                     st.session_state["home_random_pick"] = random.choice(pool or [pick])
                     st.rerun()
-    else:
-        st.markdown(
-            """
-            <div class="note-card">
-                <div class="note-title"></div>
-                <div class="note-text"></div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
 
-    # --- НЕДАВНИЕ ПАРТИИ ---
+    # --- СОВЕТ ДНЯ ---
+    tips_pool = [
+        "Перед стартом договоритесь о времени партии и условии победы — так будет меньше споров.",
+        "Если новичков больше половины, начните с короткой игры на 15–30 минут.",
+        "Держите таймер под рукой: он спасает от затянутых ходов.",
+        "Записывайте партии в журнал — через месяц будет видно любимые игры компании.",
+        "Для шумной компании выбирайте игры на реакцию, для спокойной — на стратегию и блеф.",
+        "Перед сложной игрой объясните только цель и ход, детали — по ходу первого раунда.",
+        "Если правила спорные, сыграйте раунд «по-домашнему» и запишите договорённость.",
+        "Один игрок-ведущий сильно ускоряет объяснение и начало партии.",
+    ]
+    tip_day = tips_pool[(hash(str(__import__('datetime').date.today())) + 3) % len(tips_pool)]
     st.markdown(
-        """
-        <div class="section-head">
-            <div>
-                <div class="section-title">🕓 Недавние партии</div>
-                <div class="section-sub">Последние записи из журнала</div>
-            </div>
+        f"""
+        <div class="home-tip">
+            <span class="home-tip-label">💡 Совет дня</span>
+            <span class="home-tip-text">{html.escape(tip_day)}</span>
         </div>
         """,
         unsafe_allow_html=True,
     )
+
+    # --- ЗАЧАРОВАННЫЕ ---
+    with st.container(key="home_cta"):
+        st.markdown(
+            """
+            <div class="home-cta-title">🕵️ Зачарованные</div>
+            <div class="home-cta-sub">Социальная игра: скрытые роли, QR-коды и расследования для компании.</div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.link_button("🕵️ Открыть Зачарованных", "https://hantise-test.streamlit.app/")
+
+    # --- НЕДАВНИЕ ПАРТИИ (только если журнал не пуст) ---
     journal_all = load_journal()
     recent_entries = sorted(
         journal_all,
         key=lambda e: str(e.get("date", "")),
         reverse=True,
     )[:3]
-
-    # --- ТОП ИГРОКОВ ---
-    st.markdown(
-        """
-        <div class="section-head">
-            <div>
-                <div class="section-title">🏆 Топ игроков</div>
-                <div class="section-sub">Победы по журналу партий</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-    from collections import Counter as _Counter
-    win_counter = _Counter(
-        str(e.get("winner", "")).strip()
-        for e in journal_all
-        if str(e.get("winner", "")).strip() and not str(e.get("winner", "")).strip().startswith("Ничья:")
-    )
-    top_players = win_counter.most_common(3)
-    if top_players:
-        rows = []
-        medals = ["🥇", "🥈", "🥉"]
-        for i, (name, wins_n) in enumerate(top_players):
-            rows.append(
-                f'<div class="recent-party"><div class="recent-party-title">{medals[i]} {html.escape(name)}</div>'
-                f'<div class="recent-party-meta">Побед: {wins_n}</div></div>'
-            )
-        st.markdown('<div class="note-card">' + "".join(rows) + '</div>', unsafe_allow_html=True)
-    else:
+    if recent_entries:
         st.markdown(
             """
-            <div class="note-card">
-                <div class="note-title">Пока нет победителей</div>
-                <div class="note-text">Добавь партии в журнал — и здесь появится топ игроков.</div>
+            <div class="section-head home-head">
+                <div>
+                    <div class="section-title">🕓 Недавние партии</div>
+                    <div class="section-sub">Последние записи из журнала</div>
+                </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
-    if recent_entries:
         recent_html = []
         for e in recent_entries:
             game = html.escape(str(e.get("game", "—")))
@@ -2685,45 +2695,53 @@ if menu == "Главная":
                 """
             )
         st.markdown(
-            '<div class="note-card">' + "".join(recent_html) + '</div>',
+            '<div class="home-list">' + "".join(recent_html) + '</div>',
             unsafe_allow_html=True,
         )
-    else:
+
+    # --- ТОП ИГРОКОВ (только если есть победители) ---
+    from collections import Counter as _Counter
+    win_counter = _Counter(
+        str(e.get("winner", "")).strip()
+        for e in journal_all
+        if str(e.get("winner", "")).strip() and not str(e.get("winner", "")).strip().startswith("Ничья:")
+    )
+    top_players = win_counter.most_common(3)
+    if top_players:
         st.markdown(
             """
-            <div class="note-card">
-                <div class="note-title">Пока нет записей</div>
-                <div class="note-text">Сыгранные партии появятся здесь после добавления в «Журнал партий».</div>
+            <div class="section-head home-head">
+                <div>
+                    <div class="section-title">🏆 Топ игроков</div>
+                    <div class="section-sub">Победы по журналу партий</div>
+                </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
+        rows = []
+        medals = ["🥇", "🥈", "🥉"]
+        for i, (name, wins_n) in enumerate(top_players):
+            rows.append(
+                f'<div class="recent-party"><div class="recent-party-title">{medals[i]} {html.escape(name)}</div>'
+                f'<div class="recent-party-meta">Побед: {wins_n}</div></div>'
+            )
+        st.markdown('<div class="home-list">' + "".join(rows) + '</div>', unsafe_allow_html=True)
 
     # --- ЗАКРЕПЛЁННЫЕ ИГРЫ ---
-    st.markdown(
-        """
-        <div class="section-head">
-            <div>
-                <div class="section-title">📌 Закреплённые игры</div>
-                <div class="section-sub">Любимые игры всегда под рукой</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
     pinned_games = load_pinned_games()
-    if not pinned_games:
+    if pinned_games:
         st.markdown(
             """
-            <div class="note-card">
-                <div class="note-title">Здесь пока пусто</div>
-                <div class="note-text">Закрепи игры из коллекции, чтобы они были под рукой</div>
+            <div class="section-head home-head">
+                <div>
+                    <div class="section-title">📌 Закреплённые игры</div>
+                    <div class="section-sub">Любимые игры всегда под рукой</div>
+                </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
-    else:
         for i, pinned_game in enumerate(pinned_games):
             icon = html.escape(game_icon(pinned_game))
             name = html.escape(pinned_game)
@@ -2741,7 +2759,7 @@ if menu == "Главная":
                     """,
                     unsafe_allow_html=True,
                 )
-                rules_col, unpin_col = st.columns([1.4, 1], gap="small")
+                rules_col, unpin_col, _ = st.columns([1.3, 1.1, 2.6], gap="small")
                 with rules_col:
                     if st.button("📖 Открыть правила", key=f"pinned_rules_{i}", use_container_width=True):
                         open_quick_rules(pinned_game)
@@ -2750,18 +2768,11 @@ if menu == "Главная":
                         save_pinned_games([g for g in pinned_games if g != pinned_game])
                         st.toast(f"«{pinned_game}» откреплена")
                         st.rerun()
-        st.write("")
-
-    st.markdown(
-        """
-        <div class="note-card" style="margin-top:18px;">
-            <div class="note-title">🎲 Хочешь сыграть в детектива?</div>
-            <div class="note-text">Попробуй нашу социальную игру <b>«Зачарованные»</b> — скрытые роли, QR-коды и расследования.</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-    st.link_button("🕵️ Открыть Зачарованных", "https://hantise-test.streamlit.app/", use_container_width=True)
+    else:
+        st.markdown(
+            '<div class="home-hint">📌 Закреплённые игры появятся здесь — закрепи любимые в разделе «Моя коллекция».</div>',
+            unsafe_allow_html=True,
+        )
 
 # ---------------------------------------------------------------------------
 # UNMATCHED
