@@ -17,7 +17,7 @@ st.set_page_config(
 # ДАННЫЕ ПРИЛОЖЕНИЯ
 # ---------------------------------------------------------------------------
 
-MENU = ["Главная", "Берсерк", "Unmatched", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм", "Журнал партий", "Профили игроков", "Моя коллекция", "Герои"]
+MENU = ["Главная", "Берсерк", "Unmatched", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм", "Карточный Ужас Аркхема", "Пандемия", "Добро пожаловать на Луну", "Журнал партий", "Профили игроков", "Моя коллекция", "Герои"]
 
 NAV_ICONS = {
     "Главная": "🏠",
@@ -26,6 +26,9 @@ NAV_ICONS = {
     "Вечная зима": "🏔️",
     "Робинзон Крузо": "🏝️",
     "Тейбл Тайм": "🎲",
+    "Карточный Ужас Аркхема": "🃏",
+    "Пандемия": "🌍",
+    "Добро пожаловать на Луну": "🏛️",
     "Журнал партий": "📅",
     "Профили игроков": "👥",
     "Моя коллекция": "📚",
@@ -94,6 +97,30 @@ THEMES = {
         "on_accent": "#1a1400",
         "bg": "#100d06",
         "bg_top": "#171106",
+    },
+    "Карточный Ужас Аркхема": {
+        "accent": "#3ecf8e",
+        "accent2": "#8de6b8",
+        "rgb": "62,207,142",
+        "on_accent": "#04150d",
+        "bg": "#08130f",
+        "bg_top": "#0b1b15",
+    },
+    "Пандемия": {
+        "accent": "#ff6b6b",
+        "accent2": "#ffa36b",
+        "rgb": "255,107,107",
+        "on_accent": "#1a0609",
+        "bg": "#140b0c",
+        "bg_top": "#1b0e10",
+    },
+    "Добро пожаловать на Луну": {
+        "accent": "#9bf6ff",
+        "accent2": "#c8b6ff",
+        "rgb": "155,246,255",
+        "on_accent": "#06121a",
+        "bg": "#090d18",
+        "bg_top": "#0d1324",
     },
     "Журнал партий": {
         "accent": "#2ec4b6",
@@ -176,6 +203,62 @@ R_PHASES = {
     5: ("🍖", "Ночь", "Покормите лагерь. Если не хватит еды — потеряйте здоровье. Проверьте моральный дух."),
     6: ("☀️", "Новый день", "Сбросьте маркеры, передвиньте фигурки обратно в лагерь. Подготовьтесь к новому раунду."),
 }
+
+CT_SCENARIOS = {
+    "Ночь фанатика": {
+        "icon": "🕯️",
+        "goal": "Соберите улики, переживите миф и не дайте безысходности достичь 8.",
+    },
+    "Проклятие Ругозы": {
+        "icon": "🌹",
+        "goal": "Раскройте тайну проклятия: собирайте улики и берегите здоровье и рассудок.",
+    },
+    "Карнавал ужасов": {
+        "icon": "🎪",
+        "goal": "Пройдите карнавал лжи: улики и стойкость решают исход сценария.",
+    },
+}
+
+CT_PHASES = {
+    1: ("🌑", "Миф", "Положите жетоны безысходности, разыграйте карты мифа и примените их эффекты."),
+    2: ("🕵️", "Сыщики (3 действия)", "Каждый сыщик выполняет 3 действия: движение, исследование, борьба, уклонение или помощь."),
+    3: ("👹", "Враги", "Активируйте врагов, проверьте их атаки и эффекты, затем доберите карты."),
+    4: ("🕯️", "Передышка", "Переверните карты, сбросьте лишние ресурсы и подготовьтесь к новому раунду."),
+}
+
+# (ключ, иконка, название, цвет, rgb)
+PA_DISEASES = [
+    ("blue", "🔵", "Синяя", "#3b82f6", "59,130,246"),
+    ("yellow", "🟡", "Жёлтая", "#eab308", "234,179,8"),
+    ("black", "⚫", "Чёрная", "#94a3b8", "148,163,184"),
+    ("red", "🔴", "Красная", "#ef4444", "239,68,68"),
+]
+
+# (ключ, название)
+PA_STATIONS = [
+    ("atlanta", "Атланта"),
+    ("paris", "Париж"),
+    ("london", "Лондон"),
+    ("tokyo", "Токио"),
+    ("sydney", "Сидней"),
+]
+
+# (ключ, иконка, название)
+MN_BUILDINGS = [
+    ("camp", "🏕️", "Лагерь"),
+    ("mine", "⛏️", "Шахта"),
+    ("farm", "🌾", "Ферма"),
+    ("lab", "🔬", "Лаборатория"),
+    ("power", "⚡", "Энергостанция"),
+    ("port", "🚀", "Космопорт"),
+]
+
+# (ключ, иконка, название)
+MN_GOALS = [
+    ("build3", "🏗️", "Построить 3 здания"),
+    ("gather10", "📦", "Собрать 10 ресурсов"),
+    ("points10", "⭐", "Набрать 10 очков"),
+]
 
 EPISODES = {
     "Сезон 1": [
@@ -1498,6 +1581,22 @@ DEFAULTS = {
     "r_phase": 1,
     "ew_round": 1,
     "ew_phase": 1,
+    "ct_scenario": "Ночь фанатика",
+    "ct_round": 1,
+    "ct_phase": 1,
+    "ct_clues": 0,
+    "ct_doom": 0,
+    "ct_health": 10,
+    "ct_sanity": 10,
+    "pa_outbreaks": 0,
+    "pa_disease_cubes": 0,
+    "pa_infection_cards": 9,
+    "pa_actions": 4,
+    "mn_round": 1,
+    "mn_gold": 0,
+    "mn_wood": 0,
+    "mn_iron": 0,
+    "mn_points": 0,
     "menu_choice": "Главная",
     "selected_game": None,
     "current_filter": "Все",
@@ -1512,6 +1611,8 @@ if st.session_state.menu_choice not in MENU:
     st.session_state.menu_choice = "Главная"
 if st.session_state.current_season not in EPISODES:
     st.session_state.current_season = "Сезон 1"
+if st.session_state.ct_scenario not in CT_SCENARIOS:
+    st.session_state.ct_scenario = next(iter(CT_SCENARIOS))
 
 # ---------------------------------------------------------------------------
 # CALLBACKS
@@ -1540,6 +1641,37 @@ def next_r_phase() -> None:
     else:
         st.session_state.r_phase = 1
         st.session_state.r_round += 1
+
+def _reset_ct_progress() -> None:
+    for key, value in {
+        "ct_phase": 1,
+        "ct_round": 1,
+        "ct_clues": 0,
+        "ct_doom": 0,
+        "ct_health": 10,
+        "ct_sanity": 10,
+    }.items():
+        st.session_state[key] = value
+
+def next_ct_phase() -> None:
+    if st.session_state.ct_phase < 4:
+        st.session_state.ct_phase += 1
+    else:
+        st.session_state.ct_phase = 1
+        st.session_state.ct_round += 1
+
+def reset_ct_scenario() -> None:
+    _reset_ct_progress()
+
+def change_ct_scenario() -> None:
+    _reset_ct_progress()
+
+def next_pa_turn() -> None:
+    st.session_state.pa_actions = 4
+    st.session_state.pa_infection_cards = max(0, st.session_state.pa_infection_cards - 1)
+
+def next_mn_round() -> None:
+    st.session_state.mn_round += 1
 
 # ---------------------------------------------------------------------------
 # HTML-ПОМОЩНИКИ
@@ -1642,6 +1774,58 @@ def slider_style(block_key: str, value: int, maximum: int, color: str, rgb: str)
         }}
     </style>
     """
+
+def tracker_card(card_key: str, icon: str, label: str, state_key: str, minimum: int, maximum: int, color: str, rgb: str, hint: str = "") -> None:
+    """Карточка-трекер со слайдером и цветной шкалой."""
+    hint_html = f'<div class="slider-hint">{html.escape(hint)}</div>' if hint else ""
+    block_key = f"tracker_{card_key}"
+    with st.container(key=block_key):
+        st.markdown(
+            f"""
+            <div class="slider-head">
+                <div class="slider-ico">{icon}</div>
+                <div>
+                    <div class="slider-name">{html.escape(label)}</div>
+                    {hint_html}
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        value = st.slider(
+            label,
+            min_value=minimum,
+            max_value=maximum,
+            value=st.session_state.get(state_key, minimum),
+            key=state_key,
+            label_visibility="collapsed",
+        )
+        st.session_state[state_key] = value
+        st.markdown(slider_style(block_key, value, maximum, color, rgb), unsafe_allow_html=True)
+
+def check_card(card_key: str, title: str, checkbox_label: str = "Готово") -> bool:
+    """Карточка с заголовком и чекбоксом (болезни, станции, здания, цели)."""
+    with st.container(key=f"chk_{card_key}"):
+        st.markdown(f'<div class="check-card-title">{html.escape(title)}</div>', unsafe_allow_html=True)
+        return st.checkbox(checkbox_label, key=f"chkval_{card_key}")
+
+def metric_bar(value: int, total: int, title: str) -> None:
+    """Компактный прогресс-бар с произвольной подписью и счётчиком value / total."""
+    percent = max(0.0, min(100.0, value / total * 100)) if total else 0.0
+    st.markdown(
+        f"""
+        <div class="progress-card">
+            <div class="progress-head">
+                <span>{html.escape(title)}</span>
+                <span><b>{value}</b> / {total}</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" style="width:{percent:.1f}%"></div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 CSS_TEMPLATE = """
 <style>
@@ -2182,6 +2366,38 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
 .st-key-home_random_pick_card .game-card:hover { transform: none; box-shadow: none; }
 .st-key-home_pick_game [data-testid="stVerticalBlock"] { gap: .65rem; }
 .st-key-pinned_card_0, [class*="st-key-pinned_card_"] { margin-bottom: 0; }
+
+/* Вкладки-компаньоны: Аркхем, Пандемия, Луна */
+[class*="st-key-tracker_"] {
+    background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.012));
+    border: 1px solid var(--line); border-radius: 20px;
+    padding: .95rem 1rem .45rem !important; height: 100%;
+}
+[class*="st-key-tracker_"] [data-testid="stVerticalBlock"] { gap: .3rem; }
+[class*="st-key-tracker_"] .slider-head { margin-bottom: .1rem; }
+[class*="st-key-tracker_"] .slider-ico { flex: 0 0 42px; }
+[class*="st-key-tracker_"] .slider-name { font-size: .86rem; }
+[class*="st-key-tracker_"] .slider-hint { line-height: 1.35; }
+[class*="st-key-chk_"] {
+    background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.012));
+    border: 1px solid var(--line); border-radius: 16px;
+    padding: .75rem .9rem !important; height: 100%;
+    transition: border-color .2s ease, background .2s ease;
+}
+[class*="st-key-chk_"] [data-testid="stVerticalBlock"] { gap: .3rem; }
+[class*="st-key-chk_"]:has(input:checked) {
+    border-color: rgba(var(--accent-rgb), .55);
+    background: linear-gradient(160deg, rgba(var(--accent-rgb), .14), rgba(255,255,255,.02));
+}
+.check-card-title { font-weight: 700; color: #fff; font-size: .88rem; line-height: 1.35; }
+[class*="st-key-chk_"] [data-testid="stCheckbox"] label p { font-size: .8rem !important; color: #c3cbdc !important; }
+.tracker-note { color: var(--muted); font-size: .82rem; line-height: 1.55; padding: .1rem 0; }
+.stat-value--text { font-size: 1.02rem !important; line-height: 1.35; }
+@media (max-width: 640px) {
+    [class*="st-key-tracker_"] { padding: .8rem .85rem .35rem !important; }
+    .stat-value--text { font-size: .95rem !important; }
+    .tracker-note { font-size: .78rem; }
+}
 
 .tip {
     display: flex; gap: .6rem; align-items: flex-start; padding: .8rem .95rem; border-radius: 14px;
@@ -2790,12 +3006,113 @@ elif menu == "Берсерк":
     render_berserk_tab(rules_text=QUICK_RULES.get("Берсерк"))
 
 elif menu == "Журнал партий":
-        st.header("📅 Журнал партий")
-        st.info("Раздел журнала партий временно недоступен — проверь логи.")
+    st.header("📅 Журнал партий")
+    st.caption("Записывайте сыгранные партии: игру, игроков, победителя и заметки.")
+
+    # Загрузка данных
+    entries = load_journal()
+    players = load_players()
+    player_list = player_options(players)
+
+    # Форма добавления
+    with st.form("journal_add_form", clear_on_submit=True):
+        c1, c2 = st.columns([1, 2])
+        with c1:
+            date_val = st.date_input("Дата", value=date.today())
+        with c2:
+            game_val = st.selectbox("Игра", games_journal_options(), index=0)
+
+        c3, c4 = st.columns(2)
+        with c3:
+            players_count = st.number_input("Количество игроков", 1, 12, 4)
+        with c4:
+            winner = st.text_input("Победитель (имя или «Команда»)", "")
+
+        notes = st.text_area("Заметки", "")
+        submitted = st.form_submit_button("Добавить партию")
+
+        if submitted:
+            new_entry = {
+                "date": str(date_val),
+                "game": game_val,
+                "players_count": int(players_count),
+                "winner": winner.strip(),
+                "notes": notes.strip(),
+            }
+            entries.append(new_entry)
+            save_journal(entries)
+            st.success("Партия добавлена!")
+            st.rerun()
+
+    st.divider()
+
+    if not entries:
+        st.info("Пока нет записей. Добавьте первую партию выше.")
+    else:
+        # Фильтр по игре
+        all_games = sorted({e.get("game", "") for e in entries if e.get("game")})
+        filter_game = st.selectbox("Фильтр по игре", ["Все"] + all_games)
+        sort_order = st.radio("Сортировка по дате", ["Новые сверху", "Старые сверху"], horizontal=True)
+
+        filtered = [e for e in entries if filter_game == "Все" or e.get("game") == filter_game]
+        filtered.sort(key=lambda e: e.get("date", ""), reverse=(sort_order == "Новые сверху"))
+
+        for idx, e in enumerate(filtered):
+            with st.container(border=True):
+                st.markdown(f"**{e.get('game', '—')}** · {e.get('date', '')}")
+                st.write(f"Игроков: {e.get('players_count', '—')} | Победитель: **{e.get('winner', '—')}**")
+                if e.get("notes"):
+                    st.caption(e["notes"])
+                if st.button("Удалить", key=f"journal_del_{idx}"):
+                    entries.remove(e)
+                    save_journal(entries)
+                    st.rerun()
 
 elif menu == "Профили игроков":
-        st.header("👥 Профили игроков")
-        st.info("Раздел профилей временно недоступен — проверь логи.")
+    st.header("👥 Профили игроков")
+    st.caption("Список игроков с аватарами и статистикой из журнала партий.")
+
+    players = load_players()
+    entries = load_journal()
+
+    # Форма добавления
+    with st.form("profile_add_form", clear_on_submit=True):
+        c1, c2 = st.columns([2, 1])
+        with c1:
+            new_name = st.text_input("Имя игрока", "")
+        with c2:
+            new_avatar = st.text_input("Аватар (эмодзи)", "🙂")
+        submitted = st.form_submit_button("Добавить игрока")
+
+        if submitted and new_name.strip():
+            players.append({"name": new_name.strip(), "avatar": new_avatar.strip() or "🙂"})
+            save_players(players)
+            st.success("Игрок добавлен!")
+            st.rerun()
+
+    st.divider()
+
+    if not players:
+        st.info("Пока нет профилей. Добавьте первого игрока выше.")
+    else:
+        # Статистика по журналу
+        for idx, p in enumerate(players):
+            name = p.get("name", "—")
+            avatar = p.get("avatar", "🙂")
+            wins = sum(1 for e in entries if str(e.get("winner", "")).strip() == name)
+            played = sum(1 for e in entries if name in str(e.get("players", "")) or name == str(e.get("winner", "")).strip())
+
+            with st.container(border=True):
+                c1, c2 = st.columns([1, 4])
+                with c1:
+                    st.markdown(f"<div style='font-size: 40px; text-align: center;'>{avatar}</div>", unsafe_allow_html=True)
+                with c2:
+                    st.markdown(f"**{name}**")
+                    st.write(f"Побед: {wins} | Участий: {played}")
+                    if st.button("Удалить", key=f"profile_del_{idx}"):
+                        players.remove(p)
+                        save_players(players)
+                        st.rerun()
 
 elif menu == "Вечная зима":
     phase = st.session_state.ew_phase
@@ -3030,6 +3347,312 @@ elif menu == "Робинзон Крузо":
         """,
         unsafe_allow_html=True,
     )
+
+# ---------------------------------------------------------------------------
+# КАРТОЧНЫЙ УЖАС АРКХЕМА
+# ---------------------------------------------------------------------------
+
+elif menu == "Карточный Ужас Аркхема":
+    phase = st.session_state.ct_phase
+    round_no = st.session_state.ct_round
+    scenario = st.session_state.ct_scenario
+    scenario_info = CT_SCENARIOS.get(scenario, {"icon": "🕯️", "goal": ""})
+    phase_icon, phase_title, phase_text = CT_PHASES[phase]
+
+    page_hero(
+        "🃏",
+        "Карточный Ужас Аркхема",
+        "Кооперативный сценарий: улики, безысходность и рассудок",
+        "Режим сыщиков",
+    )
+
+    st.markdown(
+        f"""
+        <div class="stat-row">
+            <div class="stat-card">
+                <span class="stat-label">Раунд</span>
+                <span class="stat-value">{round_no}</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Фаза</span>
+                <span class="stat-value">{phase}<small> / 4</small></span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Сценарий</span>
+                <span class="stat-value stat-value--text">{scenario_info["icon"]} {html.escape(scenario)}</span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.markdown(
+        """
+        <div class="section-title">Сценарий</div>
+        <div class="section-sub">Выбери историю — фазы и трекеры начнутся заново</div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.selectbox(
+        "Сценарий",
+        list(CT_SCENARIOS.keys()),
+        key="ct_scenario",
+        on_change=change_ct_scenario,
+        label_visibility="collapsed",
+    )
+    if scenario_info.get("goal"):
+        st.markdown(
+            f'<div class="tracker-note">🎯 {html.escape(str(scenario_info["goal"]))}</div>',
+            unsafe_allow_html=True,
+        )
+
+    progress_block(phase, 4, "Прогресс раунда")
+
+    st.markdown(
+        f"""
+        <div class="phase-box">
+            <div class="phase-emoji">{phase_icon}</div>
+            <div>
+                <div class="phase-title">{phase_title}</div>
+                <div class="phase-text">{phase_text}</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    ct_action_col, ct_reset_col = st.columns([1.5, 1], gap="small")
+    with ct_action_col:
+        st.button(
+            "Следующая фаза  →",
+            key="ct_next_phase",
+            on_click=next_ct_phase,
+            type="primary",
+            width="stretch",
+        )
+    with ct_reset_col:
+        st.button(
+            "Сбросить сценарий",
+            key="ct_reset_scenario",
+            on_click=reset_ct_scenario,
+            width="stretch",
+        )
+
+    st.markdown(
+        """
+        <div class="section-title">Трекеры</div>
+        <div class="section-sub">Улики, безысходность, здоровье и рассудок</div>
+        """,
+        unsafe_allow_html=True,
+    )
+    ct_trackers = [
+        ("ct_clues", "🔎", "Улики", "ct_clues", 0, 10, "#3ecf8e", "62,207,142", "0–10 · запас улик"),
+        ("ct_doom", "💀", "Безысходность", "ct_doom", 0, 8, "#c77dff", "199,125,255", "0–8 · порог поражения"),
+        ("ct_health", "❤️", "Здоровье", "ct_health", 0, 10, "#ef476f", "239,71,111", "0–10 · запас сил"),
+        ("ct_sanity", "🧠", "Рассудок", "ct_sanity", 0, 10, "#4cc9f0", "76,201,240", "0–10 · ясность ума"),
+    ]
+    ct_columns = st.columns(4, gap="small")
+    for ct_col, (slug, icon, label, state_key, lo, hi, color, rgb, hint) in zip(ct_columns, ct_trackers):
+        with ct_col:
+            tracker_card(slug, icon, label, state_key, lo, hi, color, rgb, hint)
+
+# ---------------------------------------------------------------------------
+# ПАНДЕМИЯ
+# ---------------------------------------------------------------------------
+
+elif menu == "Пандемия":
+    outbreaks = st.session_state.pa_outbreaks
+    actions = st.session_state.pa_actions
+    infection_left = st.session_state.pa_infection_cards
+    cured_count = sum(
+        1 for slug, *_ in PA_DISEASES
+        if st.session_state.get(f"chkval_pa_cure_{slug}", False)
+    )
+
+    page_hero(
+        "🌍",
+        "Пандемия",
+        "Кооператив: вылечите 4 болезни до вспышек",
+        "Штаб кризисного реагирования",
+    )
+
+    st.markdown(
+        f"""
+        <div class="stat-row">
+            <div class="stat-card">
+                <span class="stat-label">Вспышки</span>
+                <span class="stat-value">{outbreaks}<small> / 8</small></span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Действия</span>
+                <span class="stat-value">{actions}<small> / 4</small></span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Лекарства</span>
+                <span class="stat-value">{cured_count}<small> / 4</small></span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Карты инфекции</span>
+                <span class="stat-value">{infection_left}<small> / 9</small></span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    metric_bar(outbreaks, 8, "Уровень вспышек")
+
+    st.button(
+        "Следующий ход  →",
+        key="pa_next_turn",
+        on_click=next_pa_turn,
+        type="primary",
+        width="stretch",
+    )
+    st.markdown(
+        '<div class="tracker-note">После хода действия восстанавливаются до 4, а колода инфекции уменьшается на одну карту.</div>',
+        unsafe_allow_html=True,
+    )
+
+    st.markdown(
+        """
+        <div class="section-title">Трекеры</div>
+        <div class="section-sub">Вспышки, кубики болезней, колода инфекции и действия</div>
+        """,
+        unsafe_allow_html=True,
+    )
+    pa_trackers = [
+        ("outbreaks", "💥", "Вспышки", "pa_outbreaks", 0, 8, "#ef476f", "239,71,111", "0–8 · порог поражения"),
+        ("cubes", "🧊", "Кубики болезней", "pa_disease_cubes", 0, 24, "#ffb703", "255,183,3", "0–24 · на поле"),
+        ("infection", "🃏", "Карты инфекции", "pa_infection_cards", 0, 9, "#c77dff", "199,125,255", "0–9 · остаток колоды"),
+        ("actions", "⚡", "Действия", "pa_actions", 0, 4, "#4cc9f0", "76,201,240", "0–4 · на ход"),
+    ]
+    pa_columns = st.columns(4, gap="small")
+    for pa_col, (slug, icon, label, state_key, lo, hi, color, rgb, hint) in zip(pa_columns, pa_trackers):
+        with pa_col:
+            tracker_card(slug, icon, label, state_key, lo, hi, color, rgb, hint)
+
+    st.markdown(
+        """
+        <div class="section-title">Болезни</div>
+        <div class="section-sub">Отметь болезнь, когда лекарство изобретено</div>
+        """,
+        unsafe_allow_html=True,
+    )
+    disease_columns = st.columns(len(PA_DISEASES), gap="small")
+    for disease_col, (slug, icon, name, _color, _rgb) in zip(disease_columns, PA_DISEASES):
+        with disease_col:
+            check_card(f"pa_cure_{slug}", f"{icon} {name}", "Лекарство изобретено")
+
+    st.markdown(
+        """
+        <div class="section-title">Станции</div>
+        <div class="section-sub">Исследовательские станции на карте</div>
+        """,
+        unsafe_allow_html=True,
+    )
+    station_columns = st.columns(len(PA_STATIONS), gap="small")
+    for station_col, (slug, station) in zip(station_columns, PA_STATIONS):
+        with station_col:
+            check_card(f"pa_station_{slug}", f"🏥 {station}", "Построена")
+
+# ---------------------------------------------------------------------------
+# ДОБРО ПОЖАЛОВАТЬ НА ЛУНУ
+# ---------------------------------------------------------------------------
+
+elif menu == "Добро пожаловать на Луну":
+    round_no = st.session_state.mn_round
+    points = st.session_state.mn_points
+    built_count = sum(
+        1 for slug, *_ in MN_BUILDINGS
+        if st.session_state.get(f"chkval_mn_build_{slug}", False)
+    )
+    goals_done = sum(
+        1 for slug, *_ in MN_GOALS
+        if st.session_state.get(f"chkval_mn_goal_{slug}", False)
+    )
+
+    page_hero(
+        "🏛️",
+        "Добро пожаловать на Луну",
+        "Строительство колонии: ресурсы, здания, цели",
+        "Лунная программа",
+    )
+
+    st.markdown(
+        f"""
+        <div class="stat-row">
+            <div class="stat-card">
+                <span class="stat-label">Раунд</span>
+                <span class="stat-value">{round_no}</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Очки</span>
+                <span class="stat-value">{points}<small> / 100</small></span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Здания</span>
+                <span class="stat-value">{built_count}<small> / {len(MN_BUILDINGS)}</small></span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Цели</span>
+                <span class="stat-value">{goals_done}<small> / {len(MN_GOALS)}</small></span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    metric_bar(goals_done, len(MN_GOALS), "Выполнено целей")
+    st.button(
+        "Следующий раунд  →",
+        key="mn_next_round",
+        on_click=next_mn_round,
+        type="primary",
+        width="stretch",
+    )
+
+    st.markdown(
+        """
+        <div class="section-title">Трекеры</div>
+        <div class="section-sub">Ресурсы колонии и победные очки</div>
+        """,
+        unsafe_allow_html=True,
+    )
+    mn_trackers = [
+        ("gold", "🪙", "Золото", "mn_gold", 0, 20, "#ffd166", "255,209,102", "0–20 · казна колонии"),
+        ("wood", "🪵", "Дерево", "mn_wood", 0, 20, "#d4a373", "212,163,115", "0–20 · стройматериалы"),
+        ("iron", "⚙️", "Железо", "mn_iron", 0, 20, "#9fb3c8", "159,179,200", "0–20 · металл"),
+        ("points", "⭐", "Очки", "mn_points", 0, 100, "#9bf6ff", "155,246,255", "0–100 · победа в партии"),
+    ]
+    mn_columns = st.columns(4, gap="small")
+    for mn_col, (slug, icon, label, state_key, lo, hi, color, rgb, hint) in zip(mn_columns, mn_trackers):
+        with mn_col:
+            tracker_card(slug, icon, label, state_key, lo, hi, color, rgb, hint)
+
+    st.markdown(
+        """
+        <div class="section-title">Здания</div>
+        <div class="section-sub">Отмечай построенные объекты колонии</div>
+        """,
+        unsafe_allow_html=True,
+    )
+    building_columns = st.columns(3, gap="small")
+    for index, (slug, icon, name) in enumerate(MN_BUILDINGS):
+        with building_columns[index % len(building_columns)]:
+            check_card(f"mn_build_{slug}", f"{icon} {name}", "Построено")
+
+    st.markdown(
+        """
+        <div class="section-title">Цели</div>
+        <div class="section-sub">Выполненные задачи приближают победу колонии</div>
+        """,
+        unsafe_allow_html=True,
+    )
+    goal_columns = st.columns(len(MN_GOALS), gap="small")
+    for goal_col, (slug, icon, name) in zip(goal_columns, MN_GOALS):
+        with goal_col:
+            check_card(f"mn_goal_{slug}", f"{icon} {name}", "Выполнено")
 
 # ---------------------------------------------------------------------------
 # ТЕЙБЛ ТАЙМ
