@@ -18,6 +18,8 @@ st.set_page_config(
 # ---------------------------------------------------------------------------
 
 MENU = ["Главная", "Берсерк", "Unmatched", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм", "Карточный Ужас Аркхема", "Пандемия", "Добро пожаловать на Луну", "Журнал партий", "Профили игроков", "Моя коллекция", "Герои"]
+MAIN_MENU = ["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм", "Журнал партий", "Профили игроков", "Моя коллекция", "Герои"]
+GAME_MENU = ["Берсерк", "Unmatched", "Карточный Ужас Аркхема", "Пандемия", "Добро пожаловать на Луну"]
 
 NAV_ICONS = {
     "Главная": "🏠",
@@ -33,6 +35,15 @@ NAV_ICONS = {
     "Профили игроков": "👥",
     "Моя коллекция": "📚",
     "Герои": "🗺️",
+}
+
+NAV_SHORT_LABELS = {
+    "Робинзон Крузо": "Робинзон",
+    "Журнал партий": "Журнал",
+    "Профили игроков": "Профили",
+    "Моя коллекция": "Коллекция",
+    "Карточный Ужас Аркхема": "Ужас Аркхема",
+    "Добро пожаловать на Луну": "На Луну",
 }
 
 THEMES = {
@@ -1266,6 +1277,73 @@ LOCATION_BADGES = {
 }
 LOCATION_FILTERS = ["Все", "Дома", "На полке", "У друга", "В пути", "Проданы"]
 
+COLLECTION_SECTIONS = [
+    ("games", "🎲 Игры"),
+    ("extras", "🧩 Допы и аксессуары"),
+    ("archive", "📦 Архив / Продано"),
+    ("wishlist", "✨ Хотелки"),
+]
+COLLECTION_GAME_LOCATION_OPTIONS = ["Дома", "На полке", "У друга", "В пути"]
+COLLECTION_GAME_LOCATION_FILTERS = ["Все", "Дома", "На полке", "У друга", "В пути"]
+
+def collection_section_of(name: str, category: str) -> str:
+    low = str(name).lower()
+    cat = str(category).lower()
+    if "продал" in low or "продано" in low or "продана" in low or "архив" in cat:
+        return "archive"
+    if "хотел" in cat or "пока нет" in low:
+        return "wishlist"
+    if "доп" in cat or "протектор" in low or "дополнен" in low or "аксессуар" in low:
+        return "extras"
+    return "games"
+
+def collection_badges_for(name: str) -> list[str]:
+    low = str(name).lower()
+    badges = []
+    if "подарок" in low:
+        badges.append("🎁 Подарок")
+    if "пнп" in low:
+        badges.append("🖨️ ПНП")
+    return badges
+
+def collection_groups() -> dict[str, list[dict]]:
+    groups = {key: [] for key, _ in COLLECTION_SECTIONS}
+    seen = set()
+    for category, games in COLLECTION.items():
+        for raw_name in games:
+            name = str(raw_name).strip()
+            if not name or name in seen:
+                continue
+            seen.add(name)
+            kind = collection_section_of(name, category)
+            groups[kind].append({
+                "name": name,
+                "category": category,
+                "kind": kind,
+                "badges": collection_badges_for(name),
+            })
+    for raw_name in COLLECTION_GAMES:
+        name = str(raw_name).strip()
+        if not name or name in seen:
+            continue
+        seen.add(name)
+        kind = collection_section_of(name, "Без категории")
+        groups[kind].append({
+            "name": name,
+            "category": "Без категории",
+            "kind": kind,
+            "badges": collection_badges_for(name),
+        })
+    return groups
+
+def collection_item_location(item: dict, locs=None) -> str:
+    if locs is None:
+        locs = st.session_state.get("collection_locations", {})
+    raw = str(locs.get(item["name"], "")).strip()
+    if raw in LOCATION_OPTIONS:
+        return raw
+    return "Продана" if item.get("kind") == "archive" else "Дома"
+
 def load_collection_locations() -> dict:
     try:
         if COLLECTION_LOCATIONS_FILE.exists():
@@ -1503,6 +1581,124 @@ def render_quick_rules_modal() -> None:
 
     show_rules_modal()
 
+def render_collection_section(section_key: str, items: list[dict]) -> None:
+    is_games = section_key == "games"
+    locs = st.session_state.get("collection_locations", {})
+    total = len(items)
+
+    hints = {
+        "games": "Основные игры коллекции — подарки и ПНП отмечены бейджами.",
+        "extras": "Дополнения, протекторы и аксессуары.",
+        "archive": "Проданные игры и архив.",
+        "wishlist": "Игры, которые пока только в планах.",
+    }
+    st.caption(hints.get(section_key, ""))
+
+    loc_filter_options = COLLECTION_GAME_LOCATION_FILTERS if is_games else LOCATION_FILTERS
+    prefix = "collection" if is_games else f"collection_{section_key}"
+    if is_games:
+        f1, f2, f3 = st.columns([1.2, 1.2, 1.6])
+        with f1:
+            loc_filter = st.selectbox("Показать", loc_filter_options, key="collection_location_filter")
+        with f2:
+            categories = ["Все категории"] + list(dict.fromkeys(it["category"] for it in items))
+            cat_filter = st.selectbox("Категория", categories, key="collection_category_filter")
+        with f3:
+            q = st.text_input("Поиск по названию", key="collection_search", placeholder="Например: Манчкин, Ужас Аркхема...")
+    else:
+        f1, f2 = st.columns([1.2, 1.8])
+        with f1:
+            loc_filter = st.selectbox("Показать", loc_filter_options, key=f"{prefix}_location_filter")
+        with f2:
+            q = st.text_input("Поиск по названию", key=f"{prefix}_search", placeholder="Поиск по названию...")
+        cat_filter = "Все категории"
+
+    filtered = []
+    ql = q.strip().lower()
+    for it in items:
+        name = it["name"]
+        category = it["category"]
+        loc = collection_item_location(it, locs)
+        if loc_filter != "Все":
+            target = "Продана" if loc_filter == "Проданы" else loc_filter
+            if loc != target:
+                continue
+        if cat_filter != "Все категории" and category != cat_filter:
+            continue
+        if ql and ql not in name.lower() and ql not in category.lower():
+            continue
+        filtered.append({**it, "location": loc})
+
+    if is_games:
+        st.caption(f"Показано игр: {len(filtered)} из {total}")
+    else:
+        st.caption(f"Показано: {len(filtered)} из {total}")
+
+    if not filtered:
+        if is_games:
+            st.info("По этим фильтрам игр не найдено. Попробуй изменить фильтр или поиск.")
+        else:
+            st.info("По этим фильтрам ничего не найдено. Попробуй изменить фильтр или поиск.")
+        return
+
+    cols = st.columns(3)
+    card_options = COLLECTION_GAME_LOCATION_OPTIONS if is_games else LOCATION_OPTIONS
+    for idx, it in enumerate(filtered):
+        name = it["name"]
+        category = it["category"]
+        loc = it["location"]
+        badge = LOCATION_BADGES.get(loc, f"📍 {loc}")
+        icon = game_icon(name)
+        has_rules = rules_for_game(name) is not None
+        extra_badges = "".join(
+            f'<span class="collection-card-tag">{html.escape(tag)}</span>'
+            for tag in it.get("badges", [])
+        )
+        badges_html = f'<div class="collection-card-badges">{extra_badges}<div class="collection-card-badge">{html.escape(badge)}</div></div>'
+        key_slug = (
+            f"{abs(hash(name)) % 1000000}_{idx}"
+            if is_games
+            else f"{section_key}_{abs(hash(name)) % 1000000}_{idx}"
+        )
+        with cols[idx % 3]:
+            st.markdown(
+                f"""
+                <div class="collection-card">
+                    <div class="collection-card-top">
+                        <div class="collection-card-icon">{icon}</div>
+                        {badges_html}
+                    </div>
+                    <div class="collection-card-name">{html.escape(name)}</div>
+                    <div class="collection-card-cat">{html.escape(category)}</div>
+                    <div class="collection-card-meta">Статус: {html.escape(loc)}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            select_index = card_options.index(loc) if loc in card_options else 0
+            new_loc = st.selectbox(
+                "Местоположение",
+                card_options,
+                index=select_index,
+                key=f"collection_loc_{key_slug}",
+                label_visibility="collapsed",
+            )
+            current_card_loc = card_options[select_index]
+            if new_loc != current_card_loc:
+                set_game_location(name, new_loc)
+                st.rerun()
+
+            b1, b2 = st.columns(2)
+            with b1:
+                pin_toggle_button(name, key=f"collection_pin_{key_slug}")
+            with b2:
+                if st.button(
+                    "📖 Правила" if has_rules else "📖 Подробнее",
+                    key=f"collection_rules_{key_slug}",
+                    use_container_width=True,
+                ):
+                    open_quick_rules(name)
+
 def player_options(players: list[dict]) -> list[str]:
     """Варианты игроков для выбора в форме партии."""
     return [f"{p['avatar']} {p['name']}" for p in players]
@@ -1584,19 +1780,7 @@ DEFAULTS = {
     "ct_scenario": "Ночь фанатика",
     "ct_round": 1,
     "ct_phase": 1,
-    "ct_clues": 0,
-    "ct_doom": 0,
-    "ct_health": 10,
-    "ct_sanity": 10,
-    "pa_outbreaks": 0,
-    "pa_disease_cubes": 0,
-    "pa_infection_cards": 9,
-    "pa_actions": 4,
     "mn_round": 1,
-    "mn_gold": 0,
-    "mn_wood": 0,
-    "mn_iron": 0,
-    "mn_points": 0,
     "menu_choice": "Главная",
     "selected_game": None,
     "current_filter": "Все",
@@ -1621,6 +1805,20 @@ if st.session_state.ct_scenario not in CT_SCENARIOS:
 def go_to(menu_name: str) -> None:
     st.session_state.menu_choice = menu_name
     st.session_state.selected_game = None
+
+def on_main_nav_change() -> None:
+    value = st.session_state.get("nav_main_pills")
+    if value in MAIN_MENU:
+        st.session_state.menu_choice = value
+        st.session_state.selected_game = None
+        st.session_state["nav_game_pills"] = None
+
+def on_game_nav_change() -> None:
+    value = st.session_state.get("nav_game_pills")
+    if value in GAME_MENU:
+        st.session_state.menu_choice = value
+        st.session_state.selected_game = None
+        st.session_state["nav_main_pills"] = None
 
 def open_game(season_name: str, game_name: str) -> None:
     st.session_state.selected_game = game_name
@@ -1775,7 +1973,7 @@ def slider_style(block_key: str, value: int, maximum: int, color: str, rgb: str)
     </style>
     """
 
-def tracker_card(card_key: str, icon: str, label: str, state_key: str, minimum: int, maximum: int, color: str, rgb: str, hint: str = "") -> None:
+def tracker_card(card_key: str, icon: str, label: str, state_key: str, minimum: int, maximum: int, default: int, color: str, rgb: str, hint: str = "") -> None:
     """Карточка-трекер со слайдером и цветной шкалой."""
     hint_html = f'<div class="slider-hint">{html.escape(hint)}</div>' if hint else ""
     block_key = f"tracker_{card_key}"
@@ -1796,11 +1994,10 @@ def tracker_card(card_key: str, icon: str, label: str, state_key: str, minimum: 
             label,
             min_value=minimum,
             max_value=maximum,
-            value=st.session_state.get(state_key, minimum),
+            value=st.session_state.get(state_key, default),
             key=state_key,
             label_visibility="collapsed",
         )
-        st.session_state[state_key] = value
         st.markdown(slider_style(block_key, value, maximum, color, rgb), unsafe_allow_html=True)
 
 def check_card(card_key: str, title: str, checkbox_label: str = "Готово") -> bool:
@@ -2006,16 +2203,14 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
 .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.34); }
 .stat-card {
     flex: 1 1 140px; position: relative; overflow: hidden; border-radius: 16px; padding: .8rem 1rem;
-    background: rgba(255,255,255,0.05);
+    background:
+        radial-gradient(circle 50px at calc(100% - 20px) calc(100% - 10px), rgba(var(--accent-rgb), .22), transparent 70%),
+        rgba(255,255,255,0.05);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border: 1px solid rgba(255,255,255,0.10);
     box-shadow: 0 4px 15px rgba(0,0,0,0.28);
     transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-.stat-card::after {
-    content: ""; position: absolute; right: -30px; bottom: -40px; width: 100px; height: 100px;
-    background: radial-gradient(circle, rgba(var(--accent-rgb), .22), transparent 70%);
 }
 .stat-label { display: block; font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
 .stat-value { display: block; font-size: 1.5rem; font-weight: 800; color: #fff; line-height: 1.25; margin-top: .15rem; }
@@ -2167,12 +2362,21 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
 }
 .collection-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:10px; }
 .collection-card-icon { font-size: 30px; line-height: 1; }
+.collection-card-badges { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px; }
 .collection-card-badge {
     display:inline-flex; align-items:center; gap:6px;
     padding: 5px 10px; border-radius: 999px;
     background: rgba(201,168,76,.12);
     border: 1px solid rgba(201,168,76,.28);
     color: #f0d78a; font-size: 12px; font-weight: 700;
+    white-space: nowrap;
+}
+.collection-card-tag {
+    display:inline-flex; align-items:center; gap:4px;
+    padding: 4px 9px; border-radius: 999px;
+    background: rgba(62,207,142,.12);
+    border: 1px solid rgba(62,207,142,.32);
+    color: #9ff0c6; font-size: 11px; font-weight: 700;
     white-space: nowrap;
 }
 .collection-card-name { font-size: 18px; font-weight: 800; color: #f3eee6; line-height: 1.25; margin-bottom: 6px; }
@@ -2378,6 +2582,7 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
 [class*="st-key-tracker_"] .slider-ico { flex: 0 0 42px; }
 [class*="st-key-tracker_"] .slider-name { font-size: .86rem; }
 [class*="st-key-tracker_"] .slider-hint { line-height: 1.35; }
+[class*="st-key-tracker_"] [data-testid="stSlider"] input[type="range"] { width: 1px !important; min-width: 0 !important; }
 [class*="st-key-chk_"] {
     background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.012));
     border: 1px solid var(--line); border-radius: 16px;
@@ -2488,6 +2693,62 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
     .brand-pill { display: none; }
 }
 
+/* Компактное верхнее меню: две группы в одну строку с горизонтальной прокруткой */
+.st-key-nav_wrap { gap: .18rem !important; margin-top: .05rem; margin-bottom: .45rem; min-width: 0; }
+.st-key-nav_wrap .stMarkdown,
+.st-key-nav_wrap [data-testid="stMarkdownContainer"] { margin-bottom: 0 !important; }
+.st-key-nav_wrap .nav-group-label {
+    margin: .12rem 0 0 .15rem;
+    font-size: .62rem;
+    line-height: 1.2;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--muted);
+}
+.st-key-nav_scroll_main, .st-key-nav_scroll_games {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+}
+.st-key-nav_scroll_main::-webkit-scrollbar, .st-key-nav_scroll_games::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+.st-key-nav_scroll_main [data-testid="stButtonGroup"],
+.st-key-nav_scroll_games [data-testid="stButtonGroup"] {
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    width: max-content !important;
+    min-width: max-content !important;
+    max-width: none !important;
+    gap: .3rem !important;
+}
+.st-key-nav_scroll_main button[data-variant="pills"],
+.st-key-nav_scroll_games button[data-variant="pills"] {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    padding: .3rem .62rem !important;
+    min-height: 0 !important;
+    height: auto !important;
+    font-size: 13px !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+}
+@media (max-width: 640px) {
+    .st-key-nav_scroll_main button[data-variant="pills"],
+    .st-key-nav_scroll_games button[data-variant="pills"] {
+        padding: .3rem .56rem !important;
+        font-size: 12.5px !important;
+    }
+}
+
 </style>
 """
 
@@ -2523,19 +2784,45 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-nav_value = st.pills(
-    "Навигация",
-    MENU,
-    selection_mode="single",
-    required=True,
-    format_func=lambda item: f"{NAV_ICONS[item]} {item}",
-    key="menu_choice",
-    label_visibility="collapsed",
-    width="stretch",
-)
-if isinstance(nav_value, list):
-    nav_value = nav_value[0] if nav_value else None
-menu = nav_value or st.session_state.menu_choice
+current_menu = st.session_state.menu_choice
+expected_main = current_menu if current_menu in MAIN_MENU else None
+expected_game = current_menu if current_menu in GAME_MENU else None
+
+if st.session_state.get("nav_main_pills") != expected_main:
+    st.session_state["nav_main_pills"] = expected_main
+if st.session_state.get("nav_game_pills") != expected_game:
+    st.session_state["nav_game_pills"] = expected_game
+
+def _nav_label(item: str) -> str:
+    return f"{NAV_ICONS[item]} {NAV_SHORT_LABELS.get(item, item)}"
+
+with st.container(key="nav_wrap"):
+    with st.container(key="nav_scroll_main"):
+        st.pills(
+            "Основная навигация",
+            MAIN_MENU,
+            selection_mode="single",
+            required=False,
+            format_func=_nav_label,
+            key="nav_main_pills",
+            label_visibility="collapsed",
+            width="stretch",
+            on_change=on_main_nav_change,
+        )
+    st.markdown('<div class="nav-group-label">🎮 Игры</div>', unsafe_allow_html=True)
+    with st.container(key="nav_scroll_games"):
+        st.pills(
+            "Игровые компаньоны",
+            GAME_MENU,
+            selection_mode="single",
+            required=False,
+            format_func=_nav_label,
+            key="nav_game_pills",
+            label_visibility="collapsed",
+            width="stretch",
+            on_change=on_game_nav_change,
+        )
+menu = st.session_state.menu_choice
 
 if menu != "Тейбл Тайм":
     st.session_state.selected_game = None
@@ -3446,24 +3733,24 @@ elif menu == "Карточный Ужас Аркхема":
         unsafe_allow_html=True,
     )
     ct_trackers = [
-        ("ct_clues", "🔎", "Улики", "ct_clues", 0, 10, "#3ecf8e", "62,207,142", "0–10 · запас улик"),
-        ("ct_doom", "💀", "Безысходность", "ct_doom", 0, 8, "#c77dff", "199,125,255", "0–8 · порог поражения"),
-        ("ct_health", "❤️", "Здоровье", "ct_health", 0, 10, "#ef476f", "239,71,111", "0–10 · запас сил"),
-        ("ct_sanity", "🧠", "Рассудок", "ct_sanity", 0, 10, "#4cc9f0", "76,201,240", "0–10 · ясность ума"),
+        ("ct_clues", "🔎", "Улики", "ct_clues", 0, 10, 0, "#3ecf8e", "62,207,142", "0–10 · запас улик"),
+        ("ct_doom", "💀", "Безысходность", "ct_doom", 0, 8, 0, "#c77dff", "199,125,255", "0–8 · порог поражения"),
+        ("ct_health", "❤️", "Здоровье", "ct_health", 0, 10, 10, "#ef476f", "239,71,111", "0–10 · запас сил"),
+        ("ct_sanity", "🧠", "Рассудок", "ct_sanity", 0, 10, 10, "#4cc9f0", "76,201,240", "0–10 · ясность ума"),
     ]
     ct_columns = st.columns(4, gap="small")
-    for ct_col, (slug, icon, label, state_key, lo, hi, color, rgb, hint) in zip(ct_columns, ct_trackers):
+    for ct_col, (slug, icon, label, state_key, lo, hi, default, color, rgb, hint) in zip(ct_columns, ct_trackers):
         with ct_col:
-            tracker_card(slug, icon, label, state_key, lo, hi, color, rgb, hint)
+            tracker_card(slug, icon, label, state_key, lo, hi, default, color, rgb, hint)
 
 # ---------------------------------------------------------------------------
 # ПАНДЕМИЯ
 # ---------------------------------------------------------------------------
 
 elif menu == "Пандемия":
-    outbreaks = st.session_state.pa_outbreaks
-    actions = st.session_state.pa_actions
-    infection_left = st.session_state.pa_infection_cards
+    outbreaks = st.session_state.get("pa_outbreaks", 0)
+    actions = st.session_state.get("pa_actions", 4)
+    infection_left = st.session_state.get("pa_infection_cards", 9)
     cured_count = sum(
         1 for slug, *_ in PA_DISEASES
         if st.session_state.get(f"chkval_pa_cure_{slug}", False)
@@ -3522,15 +3809,15 @@ elif menu == "Пандемия":
         unsafe_allow_html=True,
     )
     pa_trackers = [
-        ("outbreaks", "💥", "Вспышки", "pa_outbreaks", 0, 8, "#ef476f", "239,71,111", "0–8 · порог поражения"),
-        ("cubes", "🧊", "Кубики болезней", "pa_disease_cubes", 0, 24, "#ffb703", "255,183,3", "0–24 · на поле"),
-        ("infection", "🃏", "Карты инфекции", "pa_infection_cards", 0, 9, "#c77dff", "199,125,255", "0–9 · остаток колоды"),
-        ("actions", "⚡", "Действия", "pa_actions", 0, 4, "#4cc9f0", "76,201,240", "0–4 · на ход"),
+        ("outbreaks", "💥", "Вспышки", "pa_outbreaks", 0, 8, 0, "#ef476f", "239,71,111", "0–8 · порог поражения"),
+        ("cubes", "🧊", "Кубики болезней", "pa_disease_cubes", 0, 24, 0, "#ffb703", "255,183,3", "0–24 · на поле"),
+        ("infection", "🃏", "Карты инфекции", "pa_infection_cards", 0, 9, 9, "#c77dff", "199,125,255", "0–9 · остаток колоды"),
+        ("actions", "⚡", "Действия", "pa_actions", 0, 4, 4, "#4cc9f0", "76,201,240", "0–4 · на ход"),
     ]
     pa_columns = st.columns(4, gap="small")
-    for pa_col, (slug, icon, label, state_key, lo, hi, color, rgb, hint) in zip(pa_columns, pa_trackers):
+    for pa_col, (slug, icon, label, state_key, lo, hi, default, color, rgb, hint) in zip(pa_columns, pa_trackers):
         with pa_col:
-            tracker_card(slug, icon, label, state_key, lo, hi, color, rgb, hint)
+            tracker_card(slug, icon, label, state_key, lo, hi, default, color, rgb, hint)
 
     st.markdown(
         """
@@ -3562,7 +3849,7 @@ elif menu == "Пандемия":
 
 elif menu == "Добро пожаловать на Луну":
     round_no = st.session_state.mn_round
-    points = st.session_state.mn_points
+    points = st.session_state.get("mn_points", 0)
     built_count = sum(
         1 for slug, *_ in MN_BUILDINGS
         if st.session_state.get(f"chkval_mn_build_{slug}", False)
@@ -3620,15 +3907,15 @@ elif menu == "Добро пожаловать на Луну":
         unsafe_allow_html=True,
     )
     mn_trackers = [
-        ("gold", "🪙", "Золото", "mn_gold", 0, 20, "#ffd166", "255,209,102", "0–20 · казна колонии"),
-        ("wood", "🪵", "Дерево", "mn_wood", 0, 20, "#d4a373", "212,163,115", "0–20 · стройматериалы"),
-        ("iron", "⚙️", "Железо", "mn_iron", 0, 20, "#9fb3c8", "159,179,200", "0–20 · металл"),
-        ("points", "⭐", "Очки", "mn_points", 0, 100, "#9bf6ff", "155,246,255", "0–100 · победа в партии"),
+        ("gold", "💰", "Золото", "mn_gold", 0, 20, 0, "#ffd166", "255,209,102", "0–20 · казна колонии"),
+        ("wood", "🌳", "Дерево", "mn_wood", 0, 20, 0, "#d4a373", "212,163,115", "0–20 · стройматериалы"),
+        ("iron", "⚙️", "Железо", "mn_iron", 0, 20, 0, "#9fb3c8", "159,179,200", "0–20 · металл"),
+        ("points", "⭐", "Очки", "mn_points", 0, 100, 0, "#9bf6ff", "155,246,255", "0–100 · победа в партии"),
     ]
     mn_columns = st.columns(4, gap="small")
-    for mn_col, (slug, icon, label, state_key, lo, hi, color, rgb, hint) in zip(mn_columns, mn_trackers):
+    for mn_col, (slug, icon, label, state_key, lo, hi, default, color, rgb, hint) in zip(mn_columns, mn_trackers):
         with mn_col:
-            tracker_card(slug, icon, label, state_key, lo, hi, color, rgb, hint)
+            tracker_card(slug, icon, label, state_key, lo, hi, default, color, rgb, hint)
 
     st.markdown(
         """
@@ -4109,23 +4396,13 @@ elif menu == "Моя коллекция":
         unsafe_allow_html=True,
     )
 
-    all_items = []
-    for category, games in COLLECTION.items():
-        for g in games:
-            all_items.append({"name": g, "category": category})
-
-    # на случай, если есть игры вне COLLECTION
-    seen_names = {x["name"] for x in all_items}
-    for g in COLLECTION_GAMES:
-        if g not in seen_names:
-            all_items.append({"name": g, "category": "Без категории"})
-            seen_names.add(g)
-
+    groups = collection_groups()
+    all_items = [item for key, _ in COLLECTION_SECTIONS for item in groups.get(key, [])]
     total = len(all_items)
     locs = st.session_state.get("collection_locations", {})
     counts = {"Дома": 0, "На полке": 0, "У друга": 0, "В пути": 0, "Продана": 0}
-    for idx, it in enumerate(all_items):
-        loc = str(locs.get(it["name"], "Дома"))
+    for it in all_items:
+        loc = collection_item_location(it, locs)
         if loc not in counts:
             loc = "Дома"
         counts[loc] += 1
@@ -4136,78 +4413,10 @@ elif menu == "Моя коллекция":
     m3.metric("У друга / в пути", counts["У друга"] + counts["В пути"])
     m4.metric("Проданы", counts["Продана"])
 
-    f1, f2, f3 = st.columns([1.2, 1.2, 1.6])
-    with f1:
-        loc_filter = st.selectbox("Показать", LOCATION_FILTERS, key="collection_location_filter")
-    with f2:
-        categories = ["Все категории"] + list(COLLECTION.keys())
-        cat_filter = st.selectbox("Категория", categories, key="collection_category_filter")
-    with f3:
-        q = st.text_input("Поиск по названию", key="collection_search", placeholder="Например: Манчкин, Ужас Аркхема...")
-
-    filtered = []
-    ql = q.strip().lower()
-    for idx, it in enumerate(all_items):
-        name = it["name"]
-        category = it["category"]
-        loc = get_game_location(name)
-        if loc_filter != "Все":
-            target = "Продана" if loc_filter == "Проданы" else loc_filter
-            if loc != target:
-                continue
-        if cat_filter != "Все категории" and category != cat_filter:
-            continue
-        if ql and ql not in name.lower() and ql not in category.lower():
-            continue
-        filtered.append({**it, "location": loc})
-
-    st.caption(f"Показано игр: {len(filtered)} из {total}")
-
-    if not filtered:
-        st.info("По этим фильтрам игр не найдено. Попробуй изменить фильтр или поиск.")
-    else:
-        cols = st.columns(3)
-        for idx, it in enumerate(filtered):
-            name = it["name"]
-            category = it["category"]
-            loc = it["location"]
-            badge = LOCATION_BADGES.get(loc, f"📍 {loc}")
-            icon = game_icon(name)
-            has_rules = rules_for_game(name) is not None
-            cat_short = category.split(" ", 1)[1] if " " in category else category
-            with cols[idx % 3]:
-                st.markdown(
-                    f"""
-                    <div class="collection-card">
-                        <div class="collection-card-top">
-                            <div class="collection-card-icon">{icon}</div>
-                            <div class="collection-card-badge">{badge}</div>
-                        </div>
-                        <div class="collection-card-name">{name}</div>
-                        <div class="collection-card-cat">{category}</div>
-                        <div class="collection-card-meta">Статус: {loc}</div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-
-                new_loc = st.selectbox(
-                    "Местоположение",
-                    LOCATION_OPTIONS,
-                    index=LOCATION_OPTIONS.index(loc) if loc in LOCATION_OPTIONS else 0,
-                    key=f"collection_loc_{abs(hash(name)) % 1000000}_{idx}",
-                    label_visibility="collapsed",
-                )
-                if new_loc != loc:
-                    set_game_location(name, new_loc)
-                    st.rerun()
-
-                b1, b2 = st.columns(2)
-                with b1:
-                    pin_toggle_button(name, key=f"collection_pin_{abs(hash(name)) % 1000000}_{idx}")
-                with b2:
-                    if st.button("📖 Правила" if has_rules else "📖 Подробнее", key=f"collection_rules_{abs(hash(name)) % 1000000}_{idx}", use_container_width=True):
-                        open_quick_rules(name)
+    section_tabs = st.tabs([label for _, label in COLLECTION_SECTIONS])
+    for section_tab, (section_key, _section_label) in zip(section_tabs, COLLECTION_SECTIONS):
+        with section_tab:
+            render_collection_section(section_key, groups.get(section_key, []))
 
 # --- ГЕРОИ ---
 if menu == "Герои":
