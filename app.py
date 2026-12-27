@@ -17,12 +17,13 @@ st.set_page_config(
 # ДАННЫЕ ПРИЛОЖЕНИЯ
 # ---------------------------------------------------------------------------
 
-MENU = ["Главная", "Берсерк", "Unmatched", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм", "Карточный Ужас Аркхема", "Пандемия", "Добро пожаловать на Луну", "Журнал партий", "Профили игроков", "Моя коллекция", "Герои"]
-MAIN_MENU = ["Главная", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм", "Журнал партий", "Профили игроков", "Моя коллекция", "Герои"]
+MENU = ["Главная", "Стол", "Берсерк", "Unmatched", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм", "Карточный Ужас Аркхема", "Пандемия", "Добро пожаловать на Луну", "Журнал партий", "Профили игроков", "Моя коллекция", "Герои"]
+MAIN_MENU = ["Главная", "Стол", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм", "Журнал партий", "Профили игроков", "Моя коллекция", "Герои"]
 GAME_MENU = ["Берсерк", "Unmatched", "Карточный Ужас Аркхема", "Пандемия", "Добро пожаловать на Луну"]
 
 NAV_ICONS = {
     "Главная": "🏠",
+    "Стол": "🎮",
     "Берсерк": "🔥",
     "Unmatched": "⚔️",
     "Вечная зима": "🏔️",
@@ -148,6 +149,14 @@ THEMES = {
         "on_accent": "#0b0e14",
         "bg": "#0b0e14",
         "bg_top": "#0d1018",
+    },
+    "Стол": {
+        "accent": "#ff7b54",
+        "accent2": "#ffb26b",
+        "rgb": "255,123,84",
+        "on_accent": "#1a0a05",
+        "bg": "#130b09",
+        "bg_top": "#1b100d",
     },
     "Герои": {
         "accent": "#e63946",
@@ -1801,6 +1810,357 @@ def journal_entry_date(entry: dict) -> date:
         return date.min
 
 # ---------------------------------------------------------------------------
+# ПАРОЛЬ КОЛЛЕКЦИИ И ОБЩАЯ КОМНАТА «СТОЛ»
+# ---------------------------------------------------------------------------
+
+# Пароль можно задать здесь или в .streamlit/secrets.toml как COLLECTION_PASSWORD.
+# Если пароль пустой — коллекция открыта как раньше.
+COLLECTION_PASSWORD = ""
+
+def collection_password() -> str:
+    try:
+        secret = st.secrets.get("COLLECTION_PASSWORD", "")
+    except Exception:
+        secret = ""
+    return str(secret or COLLECTION_PASSWORD).strip()
+
+def collection_is_locked() -> bool:
+    return bool(collection_password()) and not bool(st.session_state.get("collection_unlocked", False))
+
+def lock_collection() -> None:
+    st.session_state["collection_unlocked"] = False
+    st.session_state.pop("collection_password_input", None)
+
+def render_collection_lock() -> None:
+    st.markdown(
+        """
+        <div class="collection-lock">
+            <div class="collection-lock-icon">🔒</div>
+            <div class="collection-lock-title">Коллекция под паролем</div>
+            <div class="collection-lock-text">Введи пароль, чтобы открыть карточки игр, допов, архива и хотелок.</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.text_input(
+        "Пароль",
+        type="password",
+        key="collection_password_input",
+        placeholder="Введи пароль",
+    )
+    if st.button("Войти", key="collection_login_btn", width="stretch"):
+        entered = str(st.session_state.get("collection_password_input", ""))
+        if entered.strip() == collection_password():
+            st.session_state["collection_unlocked"] = True
+            st.rerun()
+        else:
+            st.error("Неверный пароль. Попробуй ещё раз.")
+
+ROOM_STATE_FILE = Path(__file__).resolve().parent / "room_state.json"
+ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+def _now_iso() -> str:
+    return datetime.now().isoformat(timespec="seconds")
+
+def _clean_player_name(value: object) -> str:
+    return " ".join(str(value or "").split())[:24]
+
+def normalize_room_code(value: object) -> str:
+    return "".join(ch for ch in str(value or "").upper() if ch.isalnum())[:4]
+
+def _append_room_log(room: dict, message: str) -> None:
+    log = room.get("log")
+    if not isinstance(log, list):
+        log = []
+    log = [str(item) for item in log]
+    log.append(f"{datetime.now().strftime('%H:%M')} · {message}")
+    room["log"] = log[-10:]
+
+def _normalize_room(raw: object, code: str) -> dict:
+    room = raw if isinstance(raw, dict) else {}
+    players: list[str] = []
+    if isinstance(room.get("players"), list):
+        for player in room["players"]:
+            name = _clean_player_name(player)
+            if name and name not in players:
+                players.append(name)
+    current = _clean_player_name(room.get("current_player"))
+    if current not in players:
+        current = players[0] if players else ""
+    try:
+        turn = max(1, int(room.get("turn", 1)))
+    except (TypeError, ValueError):
+        turn = 1
+    try:
+        moves = max(0, int(room.get("moves", 0)))
+    except (TypeError, ValueError):
+        moves = 0
+    raw_roll = room.get("last_roll")
+    last_roll = raw_roll if isinstance(raw_roll, int) and not isinstance(raw_roll, bool) and 1 <= raw_roll <= 6 else None
+    log = room.get("log") if isinstance(room.get("log"), list) else []
+    return {
+        "code": code,
+        "players": players,
+        "current_player": current,
+        "turn": turn,
+        "moves": moves,
+        "last_roll": last_roll,
+        "last_action": str(room.get("last_action") or "").strip(),
+        "log": [str(item) for item in log][-10:],
+        "created_at": str(room.get("created_at") or ""),
+        "updated_at": str(room.get("updated_at") or ""),
+    }
+
+def load_rooms() -> dict[str, dict]:
+    rooms: dict[str, dict] = {}
+    try:
+        if ROOM_STATE_FILE.exists():
+            data = json.loads(ROOM_STATE_FILE.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                for raw_code, raw_room in data.items():
+                    code = normalize_room_code(raw_code)
+                    if len(code) == 4 and isinstance(raw_room, dict):
+                        rooms[code] = _normalize_room(raw_room, code)
+    except (OSError, ValueError):
+        rooms = {}
+    return rooms
+
+def save_rooms(rooms: dict) -> bool:
+    try:
+        ROOM_STATE_FILE.write_text(
+            json.dumps(rooms, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        return True
+    except OSError:
+        st.warning("Не удалось сохранить состояние комнаты. Попробуй ещё раз.")
+        return False
+
+def load_room(code: object) -> dict | None:
+    norm = normalize_room_code(code)
+    if len(norm) != 4:
+        return None
+    room = load_rooms().get(norm)
+    if not room or not room.get("players"):
+        return None
+    return room
+
+def save_room(room: dict) -> None:
+    code = normalize_room_code(room.get("code"))
+    if len(code) != 4:
+        return
+    rooms = load_rooms()
+    room["code"] = code
+    room["updated_at"] = _now_iso()
+    rooms[code] = _normalize_room(room, code)
+    save_rooms(rooms)
+
+def create_table_room(player_name: object) -> tuple[str | None, str]:
+    name = _clean_player_name(player_name)
+    if not name:
+        return None, "Сначала введи своё имя."
+    rooms = load_rooms()
+    code = ""
+    for _ in range(200):
+        candidate = "".join(random.choice(ROOM_CODE_ALPHABET) for _ in range(4))
+        if candidate not in rooms:
+            code = candidate
+            break
+    if not code:
+        return None, "Не удалось подобрать код комнаты. Попробуй ещё раз."
+    now = _now_iso()
+    room = {
+        "code": code,
+        "players": [name],
+        "current_player": name,
+        "turn": 1,
+        "moves": 0,
+        "last_roll": None,
+        "last_action": f"Комната создана. Первый ход за «{name}».",
+        "log": [],
+        "created_at": now,
+        "updated_at": now,
+    }
+    _append_room_log(room, f"Создана комната. Игрок: {name}")
+    rooms[code] = room
+    if not save_rooms(rooms):
+        return None, "Не удалось сохранить комнату. Попробуй ещё раз."
+    return code, ""
+
+def join_table_room(code_value: object, player_name: object) -> tuple[str | None, str]:
+    name = _clean_player_name(player_name)
+    if not name:
+        return None, "Сначала введи своё имя."
+    code = normalize_room_code(code_value)
+    if len(code) != 4:
+        return None, "Код комнаты должен состоять из 4 букв или цифр."
+    rooms = load_rooms()
+    room = rooms.get(code)
+    if not room or not room.get("players"):
+        return None, "Комната с таким кодом не найдена. Проверь код."
+    if name not in room["players"]:
+        room["players"].append(name)
+        _append_room_log(room, f"К комнате присоединился игрок: {name}")
+        room["last_action"] = f"Игрок {name} присоединился к столу."
+    else:
+        room["last_action"] = f"Игрок {name} снова за столом."
+    room["updated_at"] = _now_iso()
+    rooms[code] = room
+    if not save_rooms(rooms):
+        return None, "Не удалось сохранить комнату. Попробуй ещё раз."
+    return code, ""
+
+def current_table_context() -> tuple[dict | None, str, str]:
+    code = normalize_room_code(st.session_state.get("table_room_code"))
+    name = _clean_player_name(st.session_state.get("table_player_name"))
+    if len(code) != 4 or not name:
+        return None, code, name
+    room = load_room(code)
+    if not room or name not in room["players"]:
+        return None, code, name
+    return room, code, name
+
+def _active_room_for_action() -> tuple[dict | None, str]:
+    code = normalize_room_code(st.session_state.get("table_room_code"))
+    name = _clean_player_name(st.session_state.get("table_player_name"))
+    room = load_room(code)
+    if not room or not name or name not in room["players"]:
+        return None, name
+    if room["current_player"] != name:
+        return None, name
+    return room, name
+
+def table_make_move() -> None:
+    room, name = _active_room_for_action()
+    if not room:
+        return
+    room["moves"] = int(room.get("moves", 0)) + 1
+    room["last_action"] = f"✅ {name} делает ход."
+    _append_room_log(room, f"{name} делает ход (всего ходов: {room['moves']})")
+    save_room(room)
+
+def table_pass_turn() -> None:
+    room, name = _active_room_for_action()
+    if not room:
+        return
+    players = room["players"]
+    index = players.index(name) if name in players else 0
+    next_player = players[(index + 1) % len(players)]
+    room["current_player"] = next_player
+    room["turn"] = int(room.get("turn", 1)) + 1
+    room["last_roll"] = None
+    room["last_action"] = f"➡️ {name} передаёт ход игроку {next_player}."
+    _append_room_log(room, f"{name} передаёт ход: {next_player}")
+    save_room(room)
+
+def table_roll_dice() -> None:
+    room, name = _active_room_for_action()
+    if not room:
+        return
+    roll = random.randint(1, 6)
+    room["last_roll"] = roll
+    room["last_action"] = f"🎲 {name} бросает кубик: выпало {roll}."
+    _append_room_log(room, f"{name} бросил(а) кубик: {roll}")
+    save_room(room)
+
+def leave_table_room() -> None:
+    st.session_state["table_room_code"] = None
+    st.session_state.pop("table_join_code_input", None)
+
+@st.fragment(run_every="3s")
+def render_table_room_panel() -> None:
+    room, code, name = current_table_context()
+    if not room:
+        st.warning("Комната больше недоступна. Создай новую или подключись по коду.")
+        if st.button(
+            "← Выйти к выбору комнаты",
+            key="table_leave_invalid_btn",
+            width="stretch",
+        ):
+            leave_table_room()
+            st.rerun()
+        return
+
+    is_my_turn = room["current_player"] == name
+    current_player = html.escape(room["current_player"])
+    players_html = "".join(
+        f'<li class="table-player{" current" if player == room["current_player"] else ""}">'
+        f'{"👑" if player == room["current_player"] else "🎲"} {html.escape(player)}'
+        f'{" · ходит сейчас" if player == room["current_player"] else ""}</li>'
+        for player in room["players"]
+    )
+    log_items = room.get("log", [])[-5:]
+    log_html = "".join(f"<li>{html.escape(item)}</li>" for item in reversed(log_items)) or "<li>Пока нет событий.</li>"
+    roll_label = f"🎲 Кубик: {room['last_roll']}" if room["last_roll"] is not None else "🎲 Кубик: —"
+    last_action = html.escape(room["last_action"] or "Ход пока не сделан.")
+    st.markdown(
+        f"""
+        <div class="table-card">
+            <div class="table-kicker">Код комнаты — покажи его друзьям</div>
+            <div class="table-room-code">{html.escape(code)}</div>
+            <div class="table-chips">
+                <span class="table-chip">👑 Ходит: {current_player}</span>
+                <span class="table-chip">🔁 Ход №{room["turn"]}</span>
+                <span class="table-chip">✅ Сделано ходов: {room["moves"]}</span>
+                <span class="table-chip">{roll_label}</span>
+            </div>
+        </div>
+        <div class="table-grid">
+            <div class="table-panel">
+                <div class="table-panel-title">👥 Игроки за столом</div>
+                <ul class="table-players">{players_html}</ul>
+            </div>
+            <div class="table-panel">
+                <div class="table-panel-title">📜 Последние события</div>
+                <ul class="table-log">{log_html}</ul>
+            </div>
+        </div>
+        <div class="table-last-action">{last_action}</div>
+        """,
+        unsafe_allow_html=True,
+    )
+    if is_my_turn:
+        st.success(f"🎯 Твой ход, {name}! Выбери действие.")
+    else:
+        st.info(f"⏳ Ожидай своего хода. Сейчас ходит: {room['current_player']}.")
+    st.markdown('<div class="table-actions-title">Доступные действия</div>', unsafe_allow_html=True)
+    a1, a2, a3 = st.columns(3)
+    with a1:
+        st.button(
+            "✅ Сделать ход",
+            key="table_action_move",
+            on_click=table_make_move,
+            disabled=not is_my_turn,
+            width="stretch",
+        )
+    with a2:
+        st.button(
+            "➡️ Передать ход",
+            key="table_action_pass",
+            on_click=table_pass_turn,
+            disabled=not is_my_turn,
+            width="stretch",
+        )
+    with a3:
+        st.button(
+            "🎲 Бросить кубик",
+            key="table_action_roll",
+            on_click=table_roll_dice,
+            disabled=not is_my_turn,
+            width="stretch",
+        )
+    if not is_my_turn:
+        st.caption("Действия недоступны, пока ходит другой игрок.")
+    b1, b2 = st.columns(2)
+    with b1:
+        if st.button("🔄 Обновить", key="table_refresh_btn", width="stretch"):
+            st.rerun()
+    with b2:
+        if st.button("🚪 Выйти из комнаты", key="table_leave_btn", width="stretch"):
+            leave_table_room()
+            st.rerun()
+
+# ---------------------------------------------------------------------------
 # СОСТОЯНИЕ СЕССИИ
 # ---------------------------------------------------------------------------
 
@@ -1819,6 +2179,9 @@ DEFAULTS = {
     "selected_game": None,
     "current_filter": "Все",
     "current_season": "Сезон 1",
+    "collection_unlocked": False,
+    "table_room_code": None,
+    "table_player_name": "",
 }
 
 for _key, _value in DEFAULTS.items():
@@ -2777,13 +3140,13 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
     width: max-content !important;
     min-width: max-content !important;
     max-width: none !important;
-    gap: .3rem !important;
+    gap: .28rem !important;
 }
 .st-key-nav_scroll_main button[data-variant="pills"],
 .st-key-nav_scroll_games button[data-variant="pills"] {
     flex: 0 0 auto !important;
     width: auto !important;
-    padding: .3rem .62rem !important;
+    padding: .3rem .55rem !important;
     min-height: 0 !important;
     height: auto !important;
     font-size: 13px !important;
@@ -2793,9 +3156,65 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
 @media (max-width: 640px) {
     .st-key-nav_scroll_main button[data-variant="pills"],
     .st-key-nav_scroll_games button[data-variant="pills"] {
-        padding: .3rem .56rem !important;
+        padding: .3rem .52rem !important;
         font-size: 12.5px !important;
     }
+}
+
+/* Пароль коллекции */
+.collection-lock {
+    max-width: 540px; margin: .8rem auto 1rem; padding: 1.5rem 1.4rem;
+    text-align: center; border-radius: 24px;
+    background: linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.015));
+    border: 1px solid rgba(var(--accent-rgb), .32);
+    box-shadow: 0 24px 50px -34px #000;
+}
+.collection-lock-icon { font-size: 46px; line-height: 1; margin-bottom: .55rem; }
+.collection-lock-title { font-size: 1.35rem; font-weight: 800; color: #fff; margin-bottom: .35rem; }
+.collection-lock-text { color: var(--muted); font-size: .88rem; line-height: 1.55; }
+
+/* Общая комната «Стол» */
+.table-card {
+    padding: 1.15rem 1.25rem; margin-bottom: .85rem; border-radius: 22px;
+    background: linear-gradient(150deg, rgba(var(--accent-rgb), .16), rgba(255,255,255,.025));
+    border: 1px solid rgba(var(--accent-rgb), .34);
+    box-shadow: 0 20px 44px -30px #000;
+}
+.table-kicker { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; color: var(--muted); }
+.table-room-code { font-size: 2.25rem; line-height: 1.1; font-weight: 900; letter-spacing: .22em; color: var(--accent2); margin: .35rem 0 .65rem; }
+.table-chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+.table-chip {
+    display: inline-flex; align-items: center; padding: .32rem .68rem; border-radius: 999px;
+    font-size: .78rem; font-weight: 700; color: #e9ecf5;
+    background: rgba(255,255,255,.055); border: 1px solid var(--line);
+}
+.table-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-bottom: .75rem; }
+.table-panel {
+    min-width: 0; padding: .9rem 1rem; border-radius: 18px;
+    background: rgba(255,255,255,.035); border: 1px solid var(--line);
+}
+.table-panel-title { font-size: .82rem; font-weight: 800; color: #fff; margin-bottom: .55rem; }
+.table-players { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; margin: 0; }
+.table-player {
+    display: inline-flex; align-items: center; gap: .25rem; padding: .3rem .62rem;
+    border-radius: 999px; font-size: .8rem; font-weight: 700; color: #cfd6e4;
+    background: rgba(255,255,255,.04); border: 1px solid var(--line);
+    overflow-wrap: anywhere;
+}
+.table-player.current { color: #fff; background: rgba(var(--accent-rgb), .2); border-color: rgba(var(--accent-rgb), .62); }
+.table-log { list-style: none; padding: 0; margin: 0; display: grid; gap: .32rem; color: var(--muted); font-size: .78rem; line-height: 1.45; }
+.table-log li { overflow-wrap: anywhere; }
+.table-last-action {
+    padding: .72rem .9rem; border-radius: 14px; margin-bottom: .75rem;
+    background: rgba(var(--accent-rgb), .10); border: 1px solid rgba(var(--accent-rgb), .24);
+    color: #e9ecf5; font-size: .86rem; font-weight: 600; line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+.table-actions-title { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; color: var(--muted); margin: .2rem 0 .45rem; }
+@media (max-width: 640px) {
+    .table-grid { grid-template-columns: 1fr; }
+    .table-room-code { font-size: 1.8rem; letter-spacing: .16em; }
+    .table-card { padding: 1rem; }
 }
 
 </style>
@@ -4431,41 +4850,123 @@ elif menu == "Тейбл Тайм":
 
 # --- МОЯ КОЛЛЕКЦИЯ ---
 elif menu == "Моя коллекция":
-    if "collection_locations" not in st.session_state:
-        st.session_state.collection_locations = load_collection_locations()
-    st.markdown(
-        """
-        <div class="section-head">
-            <div>
-                <div class="section-title">📚 Моя коллекция</div>
-                <div class="section-sub">Карточки игр, быстрые правила и отметки, где сейчас находится каждая игра</div>
+    if collection_is_locked():
+        render_collection_lock()
+    else:
+        if "collection_locations" not in st.session_state:
+            st.session_state.collection_locations = load_collection_locations()
+        st.markdown(
+            """
+            <div class="section-head">
+                <div>
+                    <div class="section-title">📚 Моя коллекция</div>
+                    <div class="section-sub">Карточки игр, быстрые правила и отметки, где сейчас находится каждая игра</div>
+                </div>
             </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+            """,
+            unsafe_allow_html=True,
+        )
+        if collection_password():
+            _spacer, lock_col = st.columns([3.8, 1.2])
+            with lock_col:
+                st.button(
+                    "🔒 Заблокировать",
+                    key="collection_lock_btn",
+                    on_click=lock_collection,
+                    width="stretch",
+                )
 
-    groups = collection_groups()
-    all_items = [item for key, _ in COLLECTION_SECTIONS for item in groups.get(key, [])]
-    total = len(all_items)
-    locs = st.session_state.get("collection_locations", {})
-    counts = {"Дома": 0, "На полке": 0, "У друга": 0, "В пути": 0, "Продана": 0}
-    for it in all_items:
-        loc = collection_item_location(it, locs)
-        if loc not in counts:
-            loc = "Дома"
-        counts[loc] += 1
+        groups = collection_groups()
+        all_items = [item for key, _ in COLLECTION_SECTIONS for item in groups.get(key, [])]
+        total = len(all_items)
+        locs = st.session_state.get("collection_locations", {})
+        counts = {"Дома": 0, "На полке": 0, "У друга": 0, "В пути": 0, "Продана": 0}
+        for it in all_items:
+            loc = collection_item_location(it, locs)
+            if loc not in counts:
+                loc = "Дома"
+            counts[loc] += 1
 
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Всего игр", total)
-    m2.metric("Дома / на полке", counts["Дома"] + counts["На полке"])
-    m3.metric("У друга / в пути", counts["У друга"] + counts["В пути"])
-    m4.metric("Проданы", counts["Продана"])
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Всего игр", total)
+        m2.metric("Дома / на полке", counts["Дома"] + counts["На полке"])
+        m3.metric("У друга / в пути", counts["У друга"] + counts["В пути"])
+        m4.metric("Проданы", counts["Продана"])
 
-    section_tabs = st.tabs([label for _, label in COLLECTION_SECTIONS])
-    for section_tab, (section_key, _section_label) in zip(section_tabs, COLLECTION_SECTIONS):
-        with section_tab:
-            render_collection_section(section_key, groups.get(section_key, []))
+        section_tabs = st.tabs([label for _, label in COLLECTION_SECTIONS])
+        for section_tab, (section_key, _section_label) in zip(section_tabs, COLLECTION_SECTIONS):
+            with section_tab:
+                render_collection_section(section_key, groups.get(section_key, []))
+
+# --- СТОЛ (ОБЩАЯ КОМНАТА) ---
+elif menu == "Стол":
+    page_hero("🎮", "Стол", "Общая комната для игроков: код, очередь хода и кубик", "Игровой стол")
+
+    room, room_code, player_name = current_table_context()
+    had_room = bool(normalize_room_code(st.session_state.get("table_room_code")))
+    if room:
+        render_table_room_panel()
+    else:
+        if had_room:
+            st.warning("Комната больше недоступна. Создай новую или подключись по коду.")
+        st.session_state["table_room_code"] = None
+
+        if "table_name_input" not in st.session_state:
+            st.session_state["table_name_input"] = _clean_player_name(
+                st.session_state.get("table_player_name", "")
+            )
+        entered_name = st.text_input(
+            "Твоё имя",
+            key="table_name_input",
+            placeholder="Например: Аня",
+            max_chars=24,
+        )
+
+        create_col, join_col = st.columns(2)
+        with create_col:
+            st.markdown(
+                """
+                <div class="note-card">
+                    <div class="note-title">➕ Новая комната</div>
+                    <div class="note-text">Создай комнату и получи код из 4 символов — передай его друзьям, чтобы они подключились к столу.</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            if st.button("➕ Создать комнату", key="table_create_btn", width="stretch"):
+                new_code, error = create_table_room(entered_name)
+                if error:
+                    st.error(error)
+                else:
+                    clean_name = _clean_player_name(entered_name)
+                    st.session_state["table_room_code"] = new_code
+                    st.session_state["table_player_name"] = clean_name
+                    st.rerun()
+        with join_col:
+            st.markdown(
+                """
+                <div class="note-card">
+                    <div class="note-title">🔗 Подключение по коду</div>
+                    <div class="note-text">Введи код комнаты из 4 символов и своё имя, чтобы занять место за общим столом.</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            join_code = st.text_input(
+                "Код комнаты",
+                key="table_join_code_input",
+                placeholder="Например: AB12",
+                max_chars=4,
+            )
+            if st.button("🔗 Подключиться", key="table_join_btn", width="stretch"):
+                joined_code, error = join_table_room(join_code, entered_name)
+                if error:
+                    st.error(error)
+                else:
+                    clean_name = _clean_player_name(entered_name)
+                    st.session_state["table_room_code"] = joined_code
+                    st.session_state["table_player_name"] = clean_name
+                    st.rerun()
 
 # --- ГЕРОИ ---
 if menu == "Герои":
