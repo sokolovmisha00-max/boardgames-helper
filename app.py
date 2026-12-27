@@ -1,6 +1,8 @@
 import html
 import json
+import math
 import random
+import time
 from datetime import date, datetime
 from pathlib import Path
 
@@ -17,13 +19,14 @@ st.set_page_config(
 # ДАННЫЕ ПРИЛОЖЕНИЯ
 # ---------------------------------------------------------------------------
 
-MENU = ["Главная", "Стол", "Берсерк", "Unmatched", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм", "Карточный Ужас Аркхема", "Пандемия", "Добро пожаловать на Луну", "Журнал партий", "Профили игроков", "Моя коллекция", "Герои"]
-MAIN_MENU = ["Главная", "Стол", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм", "Журнал партий", "Профили игроков", "Моя коллекция", "Герои"]
+MENU = ["Главная", "Стол", "Кубик и Таймер", "Берсерк", "Unmatched", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм", "Карточный Ужас Аркхема", "Пандемия", "Добро пожаловать на Луну", "Журнал партий", "Профили игроков", "Моя коллекция", "Герои"]
+MAIN_MENU = ["Главная", "Стол", "Кубик и Таймер", "Вечная зима", "Робинзон Крузо", "Тейбл Тайм", "Журнал партий", "Профили игроков", "Моя коллекция", "Герои"]
 GAME_MENU = ["Берсерк", "Unmatched", "Карточный Ужас Аркхема", "Пандемия", "Добро пожаловать на Луну"]
 
 NAV_ICONS = {
     "Главная": "🏠",
     "Стол": "🎮",
+    "Кубик и Таймер": "🎲",
     "Берсерк": "🔥",
     "Unmatched": "⚔️",
     "Вечная зима": "🏔️",
@@ -157,6 +160,14 @@ THEMES = {
         "on_accent": "#1a0a05",
         "bg": "#130b09",
         "bg_top": "#1b100d",
+    },
+    "Кубик и Таймер": {
+        "accent": "#5eead4",
+        "accent2": "#a7f3d0",
+        "rgb": "94,234,212",
+        "on_accent": "#04201b",
+        "bg": "#071312",
+        "bg_top": "#0a1c1a",
     },
     "Герои": {
         "accent": "#e63946",
@@ -2222,6 +2233,186 @@ def render_table_room_panel() -> None:
             st.rerun()
 
 # ---------------------------------------------------------------------------
+# КУБИК И ТАЙМЕР
+# ---------------------------------------------------------------------------
+
+DICE_SIDES = {"D4": 4, "D6": 6, "D8": 8, "D10": 10, "D12": 12, "D20": 20, "D100": 100}
+DICE_TYPES = list(DICE_SIDES.keys())
+TIMER_DURATIONS = [1, 3, 5, 10]
+TIMER_DEFAULT_MINUTES = 5
+
+def _dt_format_mmss(seconds: int) -> str:
+    seconds = max(0, int(seconds))
+    return f"{seconds // 60:02d}:{seconds % 60:02d}"
+
+def dt_roll_dice(dice_type: object, count: object) -> dict:
+    """Бросает выбранное количество кубиков и возвращает запись для истории."""
+    kind = str(dice_type or "D6")
+    if kind not in DICE_SIDES:
+        kind = "D6"
+    try:
+        dice_count = max(1, min(10, int(count)))
+    except (TypeError, ValueError):
+        dice_count = 1
+    sides = DICE_SIDES[kind]
+    rolls = [random.randint(1, sides) for _ in range(dice_count)]
+    return {
+        "time": datetime.now().strftime("%H:%M"),
+        "dice": kind,
+        "count": dice_count,
+        "rolls": rolls,
+        "total": sum(rolls),
+    }
+
+def dt_parse_player_names(raw: object) -> list[str]:
+    """Разбирает имена игроков, перечисленные через запятую (или точку с запятой)."""
+    names: list[str] = []
+    for part in str(raw or "").replace(";", ",").split(","):
+        name = " ".join(part.split())[:24]
+        if name:
+            names.append(name)
+    return names
+
+def _dt_timer_markup(seconds: int, running: bool, paused: bool, finished: bool) -> str:
+    if running:
+        status = "⏳ Идёт отсчёт"
+        state_class = " running"
+    elif finished:
+        status = "⏰ Время вышло!"
+        state_class = " finished"
+    elif paused:
+        status = "⏸️ Пауза"
+        state_class = " paused"
+    else:
+        status = "▶️ Готов к старту"
+        state_class = ""
+    return f"""
+    <div class="dt-timer-box{state_class}">
+        <div class="dt-timer-label">Осталось времени</div>
+        <div class="dt-timer-digits">{_dt_format_mmss(seconds)}</div>
+        <div class="dt-timer-status">{status}</div>
+    </div>
+    """
+
+@st.fragment(run_every="1s")
+def render_dt_timer() -> None:
+    st.markdown(
+        """
+        <div class="dt-card-head">
+            <div class="dt-card-ico">⏱️</div>
+            <div>
+                <div class="dt-card-title">Таймер</div>
+                <div class="dt-card-sub">Обратный отсчёт для хода, раунда или партии</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    timer_slot = st.empty()
+    minutes_value = st.pills(
+        "Длительность",
+        TIMER_DURATIONS,
+        default=TIMER_DEFAULT_MINUTES,
+        format_func=lambda value: f"{value} мин",
+        selection_mode="single",
+        required=True,
+        key="dt_timer_minutes",
+    )
+    minutes = int(minutes_value or TIMER_DEFAULT_MINUTES)
+
+    if minutes != int(st.session_state.get("dt_timer_minutes_applied", TIMER_DEFAULT_MINUTES)):
+        total = minutes * 60
+        st.session_state["dt_timer_minutes_applied"] = minutes
+        st.session_state["dt_timer_total"] = total
+        st.session_state["dt_timer_remaining"] = total
+        st.session_state["dt_timer_end"] = None
+        st.session_state["dt_timer_finished"] = False
+        st.session_state["dt_timer_paused"] = False
+
+    # Если время истекло между автообновлениями, фиксируем завершение.
+    end_before = st.session_state.get("dt_timer_end")
+    if end_before is not None and end_before - time.time() <= 0:
+        st.session_state["dt_timer_end"] = None
+        st.session_state["dt_timer_remaining"] = 0
+        st.session_state["dt_timer_finished"] = True
+        st.session_state["dt_timer_paused"] = False
+
+    running_before = st.session_state.get("dt_timer_end") is not None
+    if running_before:
+        end_value = float(st.session_state["dt_timer_end"])
+        remaining_before = max(0, int(math.ceil(end_value - time.time())))
+    else:
+        remaining_before = max(0, int(st.session_state.get("dt_timer_remaining", minutes * 60)))
+
+    start_col, stop_col, reset_col = st.columns(3, gap="small")
+    timer_action = False
+    with start_col:
+        if st.button(
+            "▶️ Старт",
+            key="dt_timer_start_btn",
+            disabled=running_before or remaining_before <= 0,
+            width="stretch",
+        ):
+            start_from = remaining_before if remaining_before > 0 else minutes * 60
+            st.session_state["dt_timer_end"] = time.time() + start_from
+            st.session_state["dt_timer_remaining"] = start_from
+            st.session_state["dt_timer_finished"] = False
+            st.session_state["dt_timer_paused"] = False
+            timer_action = True
+    with stop_col:
+        if st.button(
+            "⏸️ Стоп",
+            key="dt_timer_stop_btn",
+            disabled=not running_before,
+            width="stretch",
+        ):
+            end_value = st.session_state.get("dt_timer_end")
+            if end_value is not None:
+                paused_left = max(0, int(math.ceil(float(end_value) - time.time())))
+                st.session_state["dt_timer_remaining"] = paused_left
+                st.session_state["dt_timer_end"] = None
+                if paused_left <= 0:
+                    st.session_state["dt_timer_finished"] = True
+                    st.session_state["dt_timer_paused"] = False
+                else:
+                    st.session_state["dt_timer_paused"] = True
+            timer_action = True
+    with reset_col:
+        if st.button("🔄 Сброс", key="dt_timer_reset_btn", width="stretch"):
+            total = minutes * 60
+            st.session_state["dt_timer_total"] = total
+            st.session_state["dt_timer_remaining"] = total
+            st.session_state["dt_timer_end"] = None
+            st.session_state["dt_timer_finished"] = False
+            st.session_state["dt_timer_paused"] = False
+            timer_action = True
+
+    final_end = st.session_state.get("dt_timer_end")
+    final_running = final_end is not None
+    if final_running:
+        final_remaining = max(0, int(math.ceil(float(final_end) - time.time())))
+        if final_remaining <= 0:
+            final_running = False
+            final_remaining = 0
+            st.session_state["dt_timer_end"] = None
+            st.session_state["dt_timer_remaining"] = 0
+            st.session_state["dt_timer_finished"] = True
+            st.session_state["dt_timer_paused"] = False
+        else:
+            st.session_state["dt_timer_remaining"] = final_remaining
+    else:
+        final_remaining = max(0, int(st.session_state.get("dt_timer_remaining", minutes * 60)))
+
+    final_finished = bool(st.session_state.get("dt_timer_finished")) and not final_running
+    final_paused = bool(st.session_state.get("dt_timer_paused")) and not final_running and not final_finished
+    timer_slot.markdown(
+        _dt_timer_markup(final_remaining, final_running, final_paused, final_finished),
+        unsafe_allow_html=True,
+    )
+    if timer_action:
+        st.rerun()
+
+# ---------------------------------------------------------------------------
 # СОСТОЯНИЕ СЕССИИ
 # ---------------------------------------------------------------------------
 
@@ -2243,6 +2434,15 @@ DEFAULTS = {
     "collection_unlocked": False,
     "table_room_code": None,
     "table_player_name": "",
+    "dt_roll_history": [],
+    "dt_random_result": None,
+    "dt_coin_result": None,
+    "dt_timer_minutes_applied": TIMER_DEFAULT_MINUTES,
+    "dt_timer_total": TIMER_DEFAULT_MINUTES * 60,
+    "dt_timer_remaining": TIMER_DEFAULT_MINUTES * 60,
+    "dt_timer_end": None,
+    "dt_timer_finished": False,
+    "dt_timer_paused": False,
 }
 
 for _key, _value in DEFAULTS.items():
@@ -3283,6 +3483,108 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
     .table-grid { grid-template-columns: 1fr; }
     .table-room-code { font-size: 1.8rem; letter-spacing: .16em; }
     .table-card { padding: 1rem; }
+}
+
+/* Кубик и Таймер */
+.st-key-dt_dice_card, .st-key-dt_timer_card, .st-key-dt_random_card, .st-key-dt_coin_card {
+    height: 100%; padding: 1.05rem 1.1rem 1rem !important; border-radius: 22px;
+    background: linear-gradient(160deg, rgba(var(--accent-rgb), .11), rgba(255,255,255,.022));
+    border: 1px solid rgba(var(--accent-rgb), .26);
+    box-shadow: 0 20px 44px -32px #000;
+}
+[data-testid="stColumn"]:has(.st-key-dt_dice_card),
+[data-testid="stColumn"]:has(.st-key-dt_timer_card),
+[data-testid="stColumn"]:has(.st-key-dt_random_card),
+[data-testid="stColumn"]:has(.st-key-dt_coin_card) { display: flex; flex-direction: column; }
+[data-testid="stColumn"]:has(.st-key-dt_dice_card) > [data-testid="stVerticalBlock"],
+[data-testid="stColumn"]:has(.st-key-dt_timer_card) > [data-testid="stVerticalBlock"],
+[data-testid="stColumn"]:has(.st-key-dt_random_card) > [data-testid="stVerticalBlock"],
+[data-testid="stColumn"]:has(.st-key-dt_coin_card) > [data-testid="stVerticalBlock"] { flex: 1 1 auto; height: 100%; }
+[data-testid="stColumn"]:has(.st-key-dt_dice_card) > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"],
+[data-testid="stColumn"]:has(.st-key-dt_timer_card) > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"],
+[data-testid="stColumn"]:has(.st-key-dt_random_card) > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"],
+[data-testid="stColumn"]:has(.st-key-dt_coin_card) > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"] { flex: 1 1 auto; height: 100%; }
+.st-key-dt_dice_card [data-testid="stVerticalBlock"],
+.st-key-dt_timer_card [data-testid="stVerticalBlock"],
+.st-key-dt_random_card [data-testid="stVerticalBlock"],
+.st-key-dt_coin_card [data-testid="stVerticalBlock"] { gap: .6rem; }
+.st-key-dt_dice_card [data-testid="stButtonGroup"],
+.st-key-dt_timer_card [data-testid="stButtonGroup"] { flex-wrap: wrap !important; }
+.dt-card-head { display: flex; align-items: center; gap: .75rem; }
+.dt-card-ico {
+    width: 44px; height: 44px; flex: 0 0 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; background: rgba(var(--accent-rgb), .14); border: 1px solid rgba(var(--accent-rgb), .3);
+}
+.dt-card-title { font-size: 1.05rem; font-weight: 800; color: #fff; line-height: 1.2; }
+.dt-card-sub { font-size: .76rem; color: var(--muted); line-height: 1.4; margin-top: .12rem; }
+
+.dt-timer-box {
+    padding: .9rem 1rem .85rem; border-radius: 18px; text-align: center;
+    background: linear-gradient(150deg, rgba(255,255,255,.055), rgba(255,255,255,.015));
+    border: 1px solid var(--line);
+}
+.dt-timer-box.running { border-color: rgba(var(--accent-rgb), .55); box-shadow: inset 0 0 28px rgba(var(--accent-rgb), .10); }
+.dt-timer-box.paused { border-color: rgba(255,255,255,.22); }
+.dt-timer-box.finished { border-color: rgba(255,123,84,.65); background: linear-gradient(150deg, rgba(255,123,84,.16), rgba(255,255,255,.015)); }
+.dt-timer-label { font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.dt-timer-digits { font-size: clamp(2.4rem, 5vw, 3.3rem); font-weight: 900; letter-spacing: .08em; line-height: 1.1; color: #fff; margin: .2rem 0 .1rem; font-variant-numeric: tabular-nums; }
+.dt-timer-box.running .dt-timer-digits { color: var(--accent2); text-shadow: 0 0 28px rgba(var(--accent-rgb), .4); }
+.dt-timer-box.finished .dt-timer-digits { color: #ffb26b; }
+.dt-timer-status { font-size: .8rem; font-weight: 700; color: var(--muted); }
+
+.dt-empty {
+    padding: .85rem .95rem; border-radius: 16px; color: var(--muted); font-size: .82rem; line-height: 1.5;
+    background: rgba(255,255,255,.03); border: 1px dashed rgba(255,255,255,.14);
+}
+.dt-result-card {
+    padding: .85rem .95rem; border-radius: 18px;
+    background: linear-gradient(150deg, rgba(255,255,255,.055), rgba(255,255,255,.015));
+    border: 1px solid var(--line);
+}
+.dt-result-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; margin-bottom: .55rem; }
+.dt-dice-values { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .7rem; }
+.dt-die-chip {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 2.35rem; padding: .3rem .55rem;
+    border-radius: 12px; font-size: 1.05rem; font-weight: 800; color: #fff;
+    background: rgba(var(--accent-rgb), .16); border: 1px solid rgba(var(--accent-rgb), .38);
+    font-variant-numeric: tabular-nums;
+}
+.dt-result-card .stat-row { margin: .1rem 0 0; }
+.dt-result-card .stat-card { padding: .65rem .85rem; }
+.dt-result-card .stat-value { font-size: 1.35rem; }
+.dt-history { margin-top: .15rem; }
+.dt-history-title { font-size: .68rem; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); font-weight: 800; margin-bottom: .4rem; }
+.dt-history-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .32rem; }
+.dt-history-list li {
+    display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; padding: .42rem .6rem;
+    border-radius: 12px; background: rgba(255,255,255,.035); border: 1px solid var(--line);
+    font-size: .8rem; color: #dfe5f0; overflow-wrap: anywhere;
+}
+.dt-history-time { flex: 0 0 auto; color: var(--muted); font-size: .72rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dt-history-roll { flex: 1 1 auto; }
+.dt-history-sum { flex: 0 0 auto; color: var(--accent2); font-weight: 800; }
+
+.dt-pick-result {
+    padding: 1rem; border-radius: 18px; text-align: center;
+    background: linear-gradient(150deg, rgba(var(--accent-rgb), .18), rgba(255,255,255,.015));
+    border: 1px solid rgba(var(--accent-rgb), .42);
+}
+.dt-pick-name { font-size: 1.55rem; font-weight: 900; color: #fff; line-height: 1.15; margin: .25rem 0 .15rem; overflow-wrap: anywhere; }
+.dt-pick-meta { font-size: .76rem; color: var(--muted); font-weight: 600; }
+.dt-coin-result {
+    display: flex; align-items: center; gap: .85rem; padding: 1rem 1.05rem; border-radius: 18px;
+    background: linear-gradient(150deg, rgba(var(--accent-rgb), .18), rgba(255,255,255,.015));
+    border: 1px solid rgba(var(--accent-rgb), .42);
+}
+.dt-coin-ico {
+    width: 52px; height: 52px; flex: 0 0 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 27px; background: rgba(var(--accent-rgb), .16); border: 1px solid rgba(var(--accent-rgb), .38);
+}
+.dt-coin-name { font-size: 1.5rem; font-weight: 900; color: #fff; line-height: 1.15; margin-top: .1rem; }
+@media (max-width: 640px) {
+    .st-key-dt_dice_card, .st-key-dt_timer_card, .st-key-dt_random_card, .st-key-dt_coin_card { padding: .9rem .85rem .85rem !important; }
+    .dt-timer-digits { font-size: 2.5rem; }
+    .dt-history-list li { flex-wrap: wrap; }
 }
 
 </style>
@@ -5041,6 +5343,208 @@ elif menu == "Стол":
                     st.session_state["table_room_code"] = joined_code
                     st.session_state["table_player_name"] = clean_name
                     st.rerun()
+
+# --- КУБИК И ТАЙМЕР ---
+elif menu == "Кубик и Таймер":
+    page_hero(
+        "🎲",
+        "Кубик и Таймер",
+        "Броски кубиков, обратный отсчёт, случайный игрок и жребий — всё под рукой",
+        "Игровые помощники",
+    )
+
+    top_left, top_right = st.columns(2, gap="medium")
+
+    with top_left:
+        with st.container(key="dt_dice_card"):
+            st.markdown(
+                """
+                <div class="dt-card-head">
+                    <div class="dt-card-ico">🎲</div>
+                    <div>
+                        <div class="dt-card-title">Кубики</div>
+                        <div class="dt-card-sub">Выбери тип и количество — покажем результат и сумму</div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            dice_type = st.pills(
+                "Тип кубика",
+                DICE_TYPES,
+                default="D6",
+                selection_mode="single",
+                required=True,
+                key="dt_dice_type",
+            )
+            dice_type = dice_type or "D6"
+            dice_count = st.slider(
+                "Количество кубиков",
+                min_value=1,
+                max_value=10,
+                value=1,
+                step=1,
+                key="dt_dice_count",
+            )
+            if st.button("🎲 Бросить", key="dt_roll_btn", type="primary", width="stretch"):
+                roll = dt_roll_dice(dice_type, dice_count)
+                history = st.session_state.get("dt_roll_history")
+                if not isinstance(history, list):
+                    history = []
+                st.session_state["dt_roll_history"] = [roll, *history][:5]
+
+            history = st.session_state.get("dt_roll_history")
+            if not isinstance(history, list):
+                history = []
+            last_roll = history[0] if history else None
+            if isinstance(last_roll, dict):
+                values_html = "".join(
+                    f'<span class="dt-die-chip">{int(value)}</span>'
+                    for value in last_roll.get("rolls", [])
+                )
+                roll_label = f'{int(last_roll.get("count", 1))}×{html.escape(str(last_roll.get("dice", "D6")))}'
+                st.markdown(
+                    f"""
+                    <div class="dt-result-card">
+                        <div class="dt-result-head">
+                            <span class="stat-label">Результат броска</span>
+                            <span class="table-chip">{roll_label}</span>
+                        </div>
+                        <div class="dt-dice-values">{values_html}</div>
+                        <div class="stat-row">
+                            <div class="stat-card">
+                                <span class="stat-label">Сумма</span>
+                                <span class="stat-value">{int(last_roll.get("total", 0))}</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">Кубиков</span>
+                                <span class="stat-value">{int(last_roll.get("count", 0))}</span>
+                            </div>
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.markdown(
+                    '<div class="dt-empty">Выбери тип и количество кубиков, затем нажми «Бросить» — '
+                    "результат и сумма появятся здесь.</div>",
+                    unsafe_allow_html=True,
+                )
+
+            if history:
+                history_rows = []
+                for item in history[:5]:
+                    if not isinstance(item, dict):
+                        continue
+                    values = [str(int(value)) for value in item.get("rolls", [])]
+                    values_text = " + ".join(values) if len(values) > 1 else (values[0] if values else "—")
+                    history_rows.append(
+                        "<li>"
+                        f'<span class="dt-history-time">{html.escape(str(item.get("time", "--:--")))}</span>'
+                        f'<span class="dt-history-roll">{int(item.get("count", len(values)))}×'
+                        f'{html.escape(str(item.get("dice", "D6")))}: {values_text}</span>'
+                        f'<span class="dt-history-sum">{int(item.get("total", 0))}</span>'
+                        "</li>"
+                    )
+                if history_rows:
+                    st.markdown(
+                        '<div class="dt-history">'
+                        '<div class="dt-history-title">История последних 5 бросков</div>'
+                        f'<ul class="dt-history-list">{"".join(history_rows)}</ul>'
+                        "</div>",
+                        unsafe_allow_html=True,
+                    )
+
+    with top_right:
+        with st.container(key="dt_timer_card"):
+            render_dt_timer()
+
+    bottom_left, bottom_right = st.columns(2, gap="medium")
+
+    with bottom_left:
+        with st.container(key="dt_random_card"):
+            st.markdown(
+                """
+                <div class="dt-card-head">
+                    <div class="dt-card-ico">🎯</div>
+                    <div>
+                        <div class="dt-card-title">Случайный игрок</div>
+                        <div class="dt-card-sub">Кому ходить первым, кто объясняет слово или платит за всех</div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            raw_names = st.text_input(
+                "Имена игроков",
+                key="dt_players_input",
+                placeholder="Например: Аня, Боб, Вася",
+            )
+            if st.button("🎯 Выбрать случайного", key="dt_random_btn", width="stretch"):
+                names = dt_parse_player_names(raw_names)
+                if not names:
+                    st.session_state["dt_random_result"] = None
+                    st.error("Введи хотя бы одно имя через запятую.")
+                else:
+                    st.session_state["dt_random_result"] = {
+                        "name": random.choice(names),
+                        "count": len(names),
+                    }
+            random_result = st.session_state.get("dt_random_result")
+            if isinstance(random_result, dict) and random_result.get("name"):
+                st.markdown(
+                    f"""
+                    <div class="dt-pick-result">
+                        <div class="stat-label">Выбранный игрок</div>
+                        <div class="dt-pick-name">🎯 {html.escape(str(random_result["name"]))}</div>
+                        <div class="dt-pick-meta">Участников: {int(random_result.get("count", 1))}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.markdown(
+                    '<div class="dt-empty">Перечисли имена через запятую — случай выберет одного игрока.</div>',
+                    unsafe_allow_html=True,
+                )
+
+    with bottom_right:
+        with st.container(key="dt_coin_card"):
+            st.markdown(
+                """
+                <div class="dt-card-head">
+                    <div class="dt-card-ico">🟡</div>
+                    <div>
+                        <div class="dt-card-title">Жребий</div>
+                        <div class="dt-card-sub">Монетка решит спор, когда все варианты равны</div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            if st.button("🟡 Орёл или решка", key="dt_coin_btn", width="stretch"):
+                st.session_state["dt_coin_result"] = random.choice(["Орёл", "Решка"])
+            coin_result = st.session_state.get("dt_coin_result")
+            if coin_result in ("Орёл", "Решка"):
+                coin_icon = "🦅" if coin_result == "Орёл" else "🟡"
+                st.markdown(
+                    f"""
+                    <div class="dt-coin-result">
+                        <div class="dt-coin-ico">{coin_icon}</div>
+                        <div>
+                            <div class="stat-label">Результат жребия</div>
+                            <div class="dt-coin-name">{html.escape(coin_result)}</div>
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.markdown(
+                    '<div class="dt-empty">Нажми кнопку — монетка решит спор: выпадет «Орёл» или «Решка».</div>',
+                    unsafe_allow_html=True,
+                )
 
 # --- ГЕРОИ ---
 if menu == "Герои":
