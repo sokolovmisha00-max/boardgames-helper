@@ -1581,6 +1581,66 @@ def render_quick_rules_modal() -> None:
 
     show_rules_modal()
 
+def collection_games_count_label(count: int) -> str:
+    count = int(count)
+    if count % 10 == 1 and count % 100 != 11:
+        word = "игра"
+    elif 2 <= count % 10 <= 4 and not 12 <= count % 100 <= 14:
+        word = "игры"
+    else:
+        word = "игр"
+    return f"{count} {word}"
+
+def render_collection_card(it: dict, key_slug: str, card_options: list[str]) -> None:
+    name = it["name"]
+    category = it["category"]
+    loc = it["location"]
+    badge = LOCATION_BADGES.get(loc, f"📍 {loc}")
+    icon = game_icon(name)
+    has_rules = rules_for_game(name) is not None
+    extra_badges = "".join(
+        f'<span class="collection-card-tag">{html.escape(tag)}</span>'
+        for tag in it.get("badges", [])
+    )
+    badges_html = f'<div class="collection-card-badges">{extra_badges}<div class="collection-card-badge">{html.escape(badge)}</div></div>'
+    st.markdown(
+        f"""
+        <div class="collection-card">
+            <div class="collection-card-top">
+                <div class="collection-card-icon">{icon}</div>
+                {badges_html}
+            </div>
+            <div class="collection-card-name">{html.escape(name)}</div>
+            <div class="collection-card-cat">{html.escape(category)}</div>
+            <div class="collection-card-meta">Статус: {html.escape(loc)}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    select_index = card_options.index(loc) if loc in card_options else 0
+    new_loc = st.selectbox(
+        "Местоположение",
+        card_options,
+        index=select_index,
+        key=f"collection_loc_{key_slug}",
+        label_visibility="collapsed",
+    )
+    current_card_loc = card_options[select_index]
+    if new_loc != current_card_loc:
+        set_game_location(name, new_loc)
+        st.rerun()
+
+    b1, b2 = st.columns(2)
+    with b1:
+        pin_toggle_button(name, key=f"collection_pin_{key_slug}")
+    with b2:
+        if st.button(
+            "📖 Правила" if has_rules else "📖 Подробнее",
+            key=f"collection_rules_{key_slug}",
+            use_container_width=True,
+        ):
+            open_quick_rules(name)
+
 def render_collection_section(section_key: str, items: list[dict]) -> None:
     is_games = section_key == "games"
     locs = st.session_state.get("collection_locations", {})
@@ -1641,63 +1701,37 @@ def render_collection_section(section_key: str, items: list[dict]) -> None:
             st.info("По этим фильтрам ничего не найдено. Попробуй изменить фильтр или поиск.")
         return
 
-    cols = st.columns(3)
     card_options = COLLECTION_GAME_LOCATION_OPTIONS if is_games else LOCATION_OPTIONS
-    for idx, it in enumerate(filtered):
-        name = it["name"]
-        category = it["category"]
-        loc = it["location"]
-        badge = LOCATION_BADGES.get(loc, f"📍 {loc}")
-        icon = game_icon(name)
-        has_rules = rules_for_game(name) is not None
-        extra_badges = "".join(
-            f'<span class="collection-card-tag">{html.escape(tag)}</span>'
-            for tag in it.get("badges", [])
-        )
-        badges_html = f'<div class="collection-card-badges">{extra_badges}<div class="collection-card-badge">{html.escape(badge)}</div></div>'
-        key_slug = (
-            f"{abs(hash(name)) % 1000000}_{idx}"
-            if is_games
-            else f"{section_key}_{abs(hash(name)) % 1000000}_{idx}"
-        )
-        with cols[idx % 3]:
+    if is_games:
+        grouped = []
+        by_category = {}
+        for idx, it in enumerate(filtered):
+            category = it["category"]
+            if category not in by_category:
+                by_category[category] = []
+                grouped.append((category, by_category[category]))
+            by_category[category].append((idx, it))
+        for category, group_items in grouped:
             st.markdown(
                 f"""
-                <div class="collection-card">
-                    <div class="collection-card-top">
-                        <div class="collection-card-icon">{icon}</div>
-                        {badges_html}
-                    </div>
-                    <div class="collection-card-name">{html.escape(name)}</div>
-                    <div class="collection-card-cat">{html.escape(category)}</div>
-                    <div class="collection-card-meta">Статус: {html.escape(loc)}</div>
+                <div class="collection-group-head">
+                    <div class="collection-group-title">{html.escape(category)}</div>
+                    <div class="collection-group-count">{collection_games_count_label(len(group_items))}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
-            select_index = card_options.index(loc) if loc in card_options else 0
-            new_loc = st.selectbox(
-                "Местоположение",
-                card_options,
-                index=select_index,
-                key=f"collection_loc_{key_slug}",
-                label_visibility="collapsed",
-            )
-            current_card_loc = card_options[select_index]
-            if new_loc != current_card_loc:
-                set_game_location(name, new_loc)
-                st.rerun()
-
-            b1, b2 = st.columns(2)
-            with b1:
-                pin_toggle_button(name, key=f"collection_pin_{key_slug}")
-            with b2:
-                if st.button(
-                    "📖 Правила" if has_rules else "📖 Подробнее",
-                    key=f"collection_rules_{key_slug}",
-                    use_container_width=True,
-                ):
-                    open_quick_rules(name)
+            cols = st.columns(3)
+            for local_idx, (global_idx, it) in enumerate(group_items):
+                key_slug = f"{abs(hash(it['name'])) % 1000000}_{global_idx}"
+                with cols[local_idx % 3]:
+                    render_collection_card(it, key_slug, card_options)
+    else:
+        cols = st.columns(3)
+        for idx, it in enumerate(filtered):
+            key_slug = f"{section_key}_{abs(hash(it['name'])) % 1000000}_{idx}"
+            with cols[idx % 3]:
+                render_collection_card(it, key_slug, card_options)
 
 def player_options(players: list[dict]) -> list[str]:
     """Варианты игроков для выбора в форме партии."""
@@ -2377,6 +2411,21 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
     background: rgba(62,207,142,.12);
     border: 1px solid rgba(62,207,142,.32);
     color: #9ff0c6; font-size: 11px; font-weight: 700;
+    white-space: nowrap;
+}
+.collection-group-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin: 1rem 0 .7rem;
+    padding: .55rem .85rem;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), .16), rgba(255,255,255,.03));
+    border: 1px solid rgba(var(--accent-rgb), .30);
+    border-left: 3px solid var(--accent);
+}
+.collection-group-title { font-size: 1.02rem; font-weight: 800; color: #fff; line-height: 1.25; }
+.collection-group-count {
+    flex: 0 0 auto;
+    font-size: .76rem; font-weight: 700; color: var(--muted);
     white-space: nowrap;
 }
 .collection-card-name { font-size: 18px; font-weight: 800; color: #f3eee6; line-height: 1.25; margin-bottom: 6px; }
