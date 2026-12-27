@@ -2953,7 +2953,7 @@ if menu == "Главная":
             need_players = st.number_input("Количество игроков", min_value=1, max_value=12, value=4, step=1, key="pick_players")
         with pcol2:
             need_time = st.selectbox("Время", ["Любое", "До 15 минут", "До 30 минут", "До 60 минут", "90+ минут"], key="pick_time")
-        need_props = st.multiselect("Что есть под рукой", ["Карты", "Кубики", "Бумага", "Таймер", "Ничего не нужно"], key="pick_props")
+        need_props = st.multiselect("Что есть под рукой", ["Карты", "Кубики", "Бумага", "Таймер", "Ничего не нужно"], key="pick_props", placeholder="Выбери реквизит")
         if st.button("Подобрать", key="pick_submit"):
             def _parse_players(sv):
                 import re
