@@ -1868,6 +1868,20 @@ def _clean_player_name(value: object) -> str:
 def normalize_room_code(value: object) -> str:
     return "".join(ch for ch in str(value or "").upper() if ch.isalnum())[:4]
 
+TABLE_NO_GAME = "Без игры"
+
+def table_game_options() -> list[str]:
+    """Варианты игры для комнаты: «Без игры» + коллекция и мини-игры «Тейбл Тайм»."""
+    games = [str(g).strip() for g in dict.fromkeys([*COLLECTION_GAMES, *GAME_DETAILS.keys()])]
+    games = [g for g in games if g and g != TABLE_NO_GAME]
+    return [TABLE_NO_GAME, *games]
+
+def _clean_room_game(value: object) -> str:
+    game = str(value or "").strip()
+    if game == TABLE_NO_GAME:
+        return ""
+    return game[:80]
+
 def _append_room_log(room: dict, message: str) -> None:
     log = room.get("log")
     if not isinstance(log, list):
@@ -1902,6 +1916,7 @@ def _normalize_room(raw: object, code: str) -> dict:
         "code": code,
         "players": players,
         "current_player": current,
+        "game": _clean_room_game(room.get("game")),
         "turn": turn,
         "moves": moves,
         "last_roll": last_roll,
@@ -1955,10 +1970,11 @@ def save_room(room: dict) -> None:
     rooms[code] = _normalize_room(room, code)
     save_rooms(rooms)
 
-def create_table_room(player_name: object) -> tuple[str | None, str]:
+def create_table_room(player_name: object, game_name: object = "") -> tuple[str | None, str]:
     name = _clean_player_name(player_name)
     if not name:
         return None, "Сначала введи своё имя."
+    game = _clean_room_game(game_name)
     rooms = load_rooms()
     code = ""
     for _ in range(200):
@@ -1973,6 +1989,7 @@ def create_table_room(player_name: object) -> tuple[str | None, str]:
         "code": code,
         "players": [name],
         "current_player": name,
+        "game": game,
         "turn": 1,
         "moves": 0,
         "last_roll": None,
@@ -1981,7 +1998,10 @@ def create_table_room(player_name: object) -> tuple[str | None, str]:
         "created_at": now,
         "updated_at": now,
     }
-    _append_room_log(room, f"Создана комната. Игрок: {name}")
+    log_message = f"Создана комната. Игрок: {name}"
+    if game:
+        log_message += f". Игра: {game}"
+    _append_room_log(room, log_message)
     rooms[code] = room
     if not save_rooms(rooms):
         return None, "Не удалось сохранить комнату. Попробуй ещё раз."
@@ -2063,6 +2083,23 @@ def table_roll_dice() -> None:
     _append_room_log(room, f"{name} бросил(а) кубик: {roll}")
     save_room(room)
 
+def table_set_game(game_value: object) -> bool:
+    room, name = _active_room_for_action()
+    if not room:
+        return False
+    game = _clean_room_game(game_value)
+    if game == room.get("game", ""):
+        return False
+    room["game"] = game
+    if game:
+        room["last_action"] = f"🎮 {name} выбирает игру: {game}."
+        _append_room_log(room, f"{name} выбрал(а) игру: {game}")
+    else:
+        room["last_action"] = f"🎮 {name} убирает игру со стола."
+        _append_room_log(room, f"{name} убрал(а) игру со стола")
+    save_room(room)
+    return True
+
 def leave_table_room() -> None:
     st.session_state["table_room_code"] = None
     st.session_state.pop("table_join_code_input", None)
@@ -2083,6 +2120,11 @@ def render_table_room_panel() -> None:
 
     is_my_turn = room["current_player"] == name
     current_player = html.escape(room["current_player"])
+    room_game = room.get("game", "")
+    if room_game:
+        game_html = f'<div class="table-game-line">🎮 Игра: {html.escape(room_game)}</div>'
+    else:
+        game_html = '<div class="table-game-line empty">🎮 Игра ещё не выбрана</div>'
     players_html = "".join(
         f'<li class="table-player{" current" if player == room["current_player"] else ""}">'
         f'{"👑" if player == room["current_player"] else "🎲"} {html.escape(player)}'
@@ -2098,6 +2140,7 @@ def render_table_room_panel() -> None:
         <div class="table-card">
             <div class="table-kicker">Код комнаты — покажи его друзьям</div>
             <div class="table-room-code">{html.escape(code)}</div>
+            {game_html}
             <div class="table-chips">
                 <span class="table-chip">👑 Ходит: {current_player}</span>
                 <span class="table-chip">🔁 Ход №{room["turn"]}</span>
@@ -2123,6 +2166,24 @@ def render_table_room_panel() -> None:
         st.success(f"🎯 Твой ход, {name}! Выбери действие.")
     else:
         st.info(f"⏳ Ожидай своего хода. Сейчас ходит: {room['current_player']}.")
+    if is_my_turn:
+        game_options = table_game_options()
+        current_game = room.get("game", "")
+        game_index = game_options.index(current_game) if current_game in game_options else 0
+        game_widget_key = f"table_game_select_{code}_{abs(hash(current_game or TABLE_NO_GAME))}"
+        game_col, game_btn_col = st.columns([3, 1], vertical_alignment="bottom")
+        with game_col:
+            selected_game = st.selectbox(
+                "Игра за столом",
+                game_options,
+                index=game_index,
+                key=game_widget_key,
+            )
+        with game_btn_col:
+            if st.button("🎮 Сменить игру", key="table_set_game_btn", width="stretch"):
+                if table_set_game(selected_game):
+                    st.rerun()
+        st.caption("Игру можно сменить, пока ход твой.")
     st.markdown('<div class="table-actions-title">Доступные действия</div>', unsafe_allow_html=True)
     a1, a2, a3 = st.columns(3)
     with a1:
@@ -3182,7 +3243,14 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
 }
 .table-kicker { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; color: var(--muted); }
 .table-room-code { font-size: 2.25rem; line-height: 1.1; font-weight: 900; letter-spacing: .22em; color: var(--accent2); margin: .35rem 0 .65rem; }
-.table-chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+.table-chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .55rem; }
+.table-game-line {
+    display: inline-block; max-width: 100%; padding: .45rem .8rem; border-radius: 14px;
+    font-size: .92rem; font-weight: 800; color: #fff;
+    background: rgba(255,255,255,.055); border: 1px solid var(--line);
+    overflow-wrap: anywhere;
+}
+.table-game-line.empty { color: var(--muted); font-weight: 700; }
 .table-chip {
     display: inline-flex; align-items: center; padding: .32rem .68rem; border-radius: 999px;
     font-size: .78rem; font-weight: 700; color: #e9ecf5;
@@ -4921,6 +4989,12 @@ elif menu == "Стол":
             placeholder="Например: Аня",
             max_chars=24,
         )
+        create_game = st.selectbox(
+            "Игра",
+            table_game_options(),
+            index=0,
+            key="table_create_game_select",
+        )
 
         create_col, join_col = st.columns(2)
         with create_col:
@@ -4934,7 +5008,7 @@ elif menu == "Стол":
                 unsafe_allow_html=True,
             )
             if st.button("➕ Создать комнату", key="table_create_btn", width="stretch"):
-                new_code, error = create_table_room(entered_name)
+                new_code, error = create_table_room(entered_name, create_game)
                 if error:
                     st.error(error)
                 else:
