@@ -1618,48 +1618,62 @@ def render_collection_card(it: dict, key_slug: str, card_options: list[str]) -> 
     badge = LOCATION_BADGES.get(loc, f"📍 {loc}")
     icon = game_icon(name)
     has_rules = rules_for_game(name) is not None
+
+    def _tag_class(tag: str) -> str:
+        text = str(tag)
+        if text.startswith("🎁"):
+            return "collection-card-tag collection-card-tag--gift"
+        if text.startswith("🖨"):
+            return "collection-card-tag collection-card-tag--pnp"
+        return "collection-card-tag"
+
     extra_badges = "".join(
-        f'<span class="collection-card-tag">{html.escape(tag)}</span>'
+        f'<span class="{_tag_class(tag)}">{html.escape(tag)}</span>'
         for tag in it.get("badges", [])
     )
-    badges_html = f'<div class="collection-card-badges">{extra_badges}<div class="collection-card-badge">{html.escape(badge)}</div></div>'
-    st.markdown(
-        f"""
-        <div class="collection-card">
-            <div class="collection-card-top">
-                <div class="collection-card-icon">{icon}</div>
-                {badges_html}
+    loc_class = "collection-card-badge collection-card-badge--home" if loc == "Дома" else "collection-card-badge"
+    badges_html = (
+        f'<div class="collection-card-badges">{extra_badges}'
+        f'<div class="{loc_class}">{html.escape(badge)}</div></div>'
+    )
+    with st.container(key=f"collection_card_{key_slug}"):
+        st.markdown(
+            f"""
+            <div class="collection-card">
+                <div class="collection-card-top">
+                    <div class="collection-card-icon">{icon}</div>
+                    {badges_html}
+                </div>
+                <div class="collection-card-name">{html.escape(name)}</div>
+                <div class="collection-card-cat">{html.escape(category)}</div>
+                <div class="collection-card-meta">Статус: {html.escape(loc)}</div>
             </div>
-            <div class="collection-card-name">{html.escape(name)}</div>
-            <div class="collection-card-cat">{html.escape(category)}</div>
-            <div class="collection-card-meta">Статус: {html.escape(loc)}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-    select_index = card_options.index(loc) if loc in card_options else 0
-    new_loc = st.selectbox(
-        "Местоположение",
-        card_options,
-        index=select_index,
-        key=f"collection_loc_{key_slug}",
-        label_visibility="collapsed",
-    )
-    current_card_loc = card_options[select_index]
-    if new_loc != current_card_loc:
-        set_game_location(name, new_loc)
-        st.rerun()
+            """,
+            unsafe_allow_html=True,
+        )
+        select_index = card_options.index(loc) if loc in card_options else 0
+        new_loc = st.selectbox(
+            "Местоположение",
+            card_options,
+            index=select_index,
+            key=f"collection_loc_{key_slug}",
+            label_visibility="collapsed",
+        )
+        current_card_loc = card_options[select_index]
+        if new_loc != current_card_loc:
+            set_game_location(name, new_loc)
+            st.rerun()
 
-    b1, b2 = st.columns(2)
-    with b1:
-        pin_toggle_button(name, key=f"collection_pin_{key_slug}")
-    with b2:
-        if st.button(
-            "📖 Правила" if has_rules else "📖 Подробнее",
-            key=f"collection_rules_{key_slug}",
-            use_container_width=True,
-        ):
-            open_quick_rules(name)
+        b1, b2 = st.columns(2)
+        with b1:
+            pin_toggle_button(name, key=f"collection_pin_{key_slug}")
+        with b2:
+            if st.button(
+                "📖 Правила" if has_rules else "📖 Подробнее",
+                key=f"collection_rules_{key_slug}",
+                use_container_width=True,
+            ):
+                open_quick_rules(name)
 
 def render_collection_section(section_key: str, items: list[dict]) -> None:
     is_games = section_key == "games"
@@ -3587,6 +3601,328 @@ h1.page-title { font-size: clamp(1.55rem, 3.6vw, 2.3rem) !important; margin: 0 !
     .dt-history-list li { flex-wrap: wrap; }
 }
 
+/* ==========================================================================
+   Единая визуальная полировка: заголовки, карточки, «пилюли», кнопки, вкладки
+   ========================================================================== */
+:root {
+    --radius-sm: 12px;
+    --radius-md: 16px;
+    --radius-lg: 20px;
+    --radius-card: 18px;
+    --shadow-card: 0 16px 36px -28px rgba(0, 0, 0, .85);
+}
+
+html, body { max-width: 100%; }
+.stApp, [data-testid="stAppViewContainer"] { overflow-x: hidden; }
+
+/* Заголовки и секции */
+h1, h2, h3, h4 { text-wrap: balance; }
+.stApp h2 { font-size: clamp(1.18rem, 2.4vw, 1.38rem) !important; line-height: 1.25 !important; margin: .2rem 0 .55rem !important; }
+.stApp h3 { font-size: clamp(.98rem, 2vw, 1.08rem) !important; line-height: 1.3 !important; margin: .2rem 0 .45rem !important; }
+.stApp h4 { font-size: .95rem !important; line-height: 1.35 !important; }
+.section-head { align-items: flex-end; flex-wrap: wrap; gap: .35rem 1rem; margin: 1.15rem 0 .6rem; }
+.section-title { font-size: 1.08rem; font-weight: 800; line-height: 1.3; letter-spacing: -.01em; margin: 0; color: #fff; }
+.section-sub { color: var(--muted); font-size: .8rem; line-height: 1.5; margin: .18rem 0 0; }
+.section-head .section-title { margin: 0; }
+.section-head .section-sub { margin: 0; }
+
+/* Кнопки и поля */
+.stButton > button, .stDownloadButton > button, .stLinkButton a {
+    min-height: 44px;
+    border-radius: var(--radius-sm) !important;
+    padding: .5rem 1rem !important;
+    line-height: 1.25 !important;
+    transition: transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease, filter .16s ease !important;
+}
+.stButton > button p, .stDownloadButton > button p, .stLinkButton a p {
+    font-size: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+}
+.stButton > button:active:not(:disabled), .stDownloadButton > button:active:not(:disabled) { transform: translateY(1px) scale(.99); }
+button[data-testid="stBaseButton-secondary"], button[data-testid="stBaseButton-secondaryFormSubmit"] {
+    background: var(--glass) !important;
+    border: 1px solid var(--line) !important;
+    color: #e6eaf3 !important;
+}
+[data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="base-input"] { min-height: 44px; border-radius: var(--radius-sm) !important; }
+[data-testid="stTextInput"] input, [data-testid="stNumberInput"] input { font-size: .92rem !important; }
+
+/* Вкладки — единые «пилюли», прокручиваются внутри своей строки */
+.stTabs [role="tablist"], .stTabs [data-baseweb="tab-list"] {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: .4rem !important;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 2px 4px;
+    border-bottom: 0 !important;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+}
+.stTabs [role="tablist"]::-webkit-scrollbar, .stTabs [data-baseweb="tab-list"]::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.stTabs [role="tab"], .stTabs [data-testid="stTab"], .stTabs [data-baseweb="tab"] {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: auto !important;
+    min-height: 40px;
+    padding: .45rem .9rem !important;
+    margin: 0 !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--line) !important;
+    background: var(--glass) !important;
+    color: #aeb6c9 !important;
+    font-size: .82rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    white-space: nowrap;
+    transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+.stTabs [role="tab"]:hover, .stTabs [data-baseweb="tab"]:hover { border-color: rgba(var(--accent-rgb), .5) !important; color: #fff !important; }
+.stTabs [role="tab"][aria-selected="true"], .stTabs [data-baseweb="tab"][aria-selected="true"] {
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), .24), rgba(var(--accent-rgb), .08)) !important;
+    border-color: rgba(var(--accent-rgb), .68) !important;
+    color: #fff !important;
+}
+.stTabs [role="tab"] p, .stTabs [data-testid="stTab"] p, .stTabs [data-baseweb="tab"] p { color: inherit !important; font-size: inherit !important; font-weight: inherit !important; line-height: inherit !important; margin: 0 !important; }
+.stTabs .react-aria-SelectionIndicator, .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display: none !important; }
+.stTabs [role="tabpanel"], .stTabs [data-baseweb="tab-panel"] { padding-top: .85rem; }
+
+/* Уведомления: спокойные, с аккуратным акцентом */
+[data-testid="stAlert"] {
+    border-radius: 14px !important;
+    border: 1px solid rgba(var(--accent-rgb), .26) !important;
+    background: rgba(var(--accent-rgb), .07) !important;
+    padding: .7rem .95rem !important;
+}
+[data-testid="stAlert"] p { color: #e6eaf3 !important; font-size: .86rem !important; line-height: 1.5 !important; font-weight: 600; }
+[data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) {
+    border-color: rgba(255, 209, 102, .36) !important;
+    border-left: 3px solid #ffd166 !important;
+    background: linear-gradient(135deg, rgba(255, 209, 102, .12), rgba(255, 255, 255, .025)) !important;
+}
+[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {
+    border-color: rgba(143, 240, 168, .36) !important;
+    border-left: 3px solid #8ff0a8 !important;
+}
+[data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) { border-left: 3px solid #ffb703 !important; }
+[data-testid="stAlert"]:has([data-testid="stAlertContentError"]) { border-left: 3px solid #ff6b6b !important; }
+
+/* Метрики */
+[data-testid="stMetric"] {
+    background: linear-gradient(160deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .012));
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: .8rem .9rem;
+}
+[data-testid="stMetricValue"] { font-size: 1.5rem !important; font-weight: 800 !important; color: #fff !important; }
+[data-testid="stMetricLabel"] p { color: var(--muted) !important; font-size: .7rem !important; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
+
+/* Главная: одинаковые карточки и кнопки «Открыть / Подобрать / Показать игру» */
+[class*="st-key-home_card_"] {
+    min-height: 292px;
+    padding: 1.25rem 1.25rem 1.15rem !important;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(160deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .015));
+}
+[class*="st-key-home_card_"] .card-icon-wrap { width: 58px; height: 58px; border-radius: 16px; font-size: 28px; margin-bottom: .75rem; }
+[class*="st-key-home_card_"] .card-title { font-size: 1.1rem; margin-bottom: .3rem; }
+[class*="st-key-home_card_"] .card-desc { font-size: .8rem; line-height: 1.5; margin-bottom: .65rem; }
+[class*="st-key-home_card_"] .stButton > button { width: 100%; min-height: 44px; font-size: .84rem !important; font-weight: 700 !important; }
+.st-key-pick_submit, .st-key-home_random_game { width: 100%; max-width: 380px; }
+.st-key-pick_submit button, .st-key-home_random_game button { width: 100%; min-height: 46px; font-weight: 700 !important; }
+
+/* Коллекция: карточка-контейнер, читаемые бейджи, ровные selectbox и кнопки */
+[class*="st-key-collection_card_"] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1rem 1rem .9rem !important;
+    margin-bottom: .85rem;
+    border-radius: var(--radius-card);
+    border: 1px solid rgba(255, 255, 255, .09);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .015));
+    box-shadow: var(--shadow-card);
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+[class*="st-key-collection_card_"]:hover {
+    transform: translateY(-2px);
+    border-color: rgba(var(--accent-rgb), .45);
+    box-shadow: 0 20px 40px -26px rgba(0, 0, 0, .9);
+}
+[class*="st-key-collection_card_"] [data-testid="stVerticalBlock"] { gap: .5rem; }
+[class*="st-key-collection_card_"] [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:first-child,
+[class*="st-key-collection_card_"] > [data-testid="stElementContainer"]:first-child,
+[class*="st-key-collection_card_"] > [data-testid="stMarkdown"]:first-child { flex: 1 1 auto; }
+[class*="st-key-collection_card_"] .collection-card {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+    min-height: 0;
+    transform: none !important;
+}
+[class*="st-key-collection_card_"] .collection-card:hover { transform: none; box-shadow: none; border-color: transparent; }
+[class*="st-key-collection_card_"] .stButton > button {
+    width: 100%;
+    min-height: 42px;
+    padding-left: .35rem !important;
+    padding-right: .35rem !important;
+    font-size: .8rem !important;
+    white-space: nowrap;
+}
+[class*="st-key-collection_card_"] [data-baseweb="select"] > div { min-height: 42px; }
+[class*="st-key-collection_card_"] [data-baseweb="select"] span { font-size: .84rem; }
+[data-testid="stColumn"]:has([class*="st-key-collection_card_"]) { display: flex; flex-direction: column; }
+[data-testid="stColumn"]:has([class*="st-key-collection_card_"]) > [data-testid="stVerticalBlock"] { flex: 1 1 auto; width: 100%; }
+.collection-card-badges { gap: .35rem; }
+.collection-card-tag, .collection-card-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    min-height: 28px;
+    padding: .22rem .6rem;
+    border-radius: 999px;
+    font-size: 12px !important;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+.collection-card-tag { background: rgba(var(--accent-rgb), .12); border: 1px solid rgba(var(--accent-rgb), .34); color: #f2e2b8; }
+.collection-card-tag--gift { background: rgba(255, 105, 180, .13); border-color: rgba(255, 105, 180, .42); color: #ffc7e1; }
+.collection-card-tag--pnp { background: rgba(96, 165, 250, .14); border-color: rgba(96, 165, 250, .44); color: #c3e0ff; }
+.collection-card-badge { background: rgba(255, 209, 102, .12); border: 1px solid rgba(255, 209, 102, .36); color: #ffe1a1; }
+.collection-card-badge--home { background: rgba(158, 207, 155, .13); border-color: rgba(158, 207, 155, .40); color: #d5f2d3; }
+.collection-card-name { font-size: 17px; line-height: 1.25; margin-bottom: .3rem; color: #f4f0e8; }
+.collection-card-cat { font-size: 12px; margin-bottom: .35rem; color: rgba(255, 255, 255, .6); }
+.collection-card-meta { font-size: 12px; color: rgba(255, 255, 255, .48); }
+.collection-group-head { border-radius: 14px; padding: .55rem .8rem; margin: 1.05rem 0 .7rem; }
+.collection-group-title { font-size: 1rem; }
+.collection-group-count {
+    padding: .15rem .55rem;
+    border-radius: 999px;
+    background: rgba(var(--accent-rgb), .14);
+    border: 1px solid rgba(var(--accent-rgb), .26);
+    color: #f0e6cc;
+    font-size: .72rem;
+}
+
+/* Тейбл Тайм: единое табло и вкладки */
+.tt-scoreboard {
+    border-radius: var(--radius-lg);
+    padding: 1.05rem 1.15rem;
+    margin-bottom: .95rem;
+    border: 1px solid rgba(var(--accent-rgb), .30);
+    background: linear-gradient(160deg, rgba(var(--accent-rgb), .12), rgba(255, 255, 255, .02));
+    box-shadow: var(--shadow-card);
+}
+.tt-scoreboard-title { font-size: .72rem; letter-spacing: .14em; margin-bottom: .7rem; color: #f1e8d2; }
+.tt-head { flex-wrap: wrap; gap: .85rem; }
+.tt-head-main { flex: 1 1 220px; }
+.tt-head-icon { border-radius: 16px; }
+.tt-head-title { font-size: clamp(1.15rem, 3.4vw, 1.35rem); margin-bottom: .65rem; }
+.tt-pills { gap: .45rem; }
+.tt-pill { min-height: 34px; padding: .38rem .7rem; max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+.tt-pill-label { font-size: .62rem; }
+.tt-pill-value { font-size: .8rem; }
+.rules-box {
+    border-radius: var(--radius-lg);
+    padding: 1.1rem 1.15rem;
+    border: 1px solid rgba(var(--accent-rgb), .22);
+    box-shadow: var(--shadow-card);
+}
+.rules-label { font-size: .64rem; letter-spacing: .16em; margin-bottom: .7rem; }
+.rules-text { font-size: .92rem; line-height: 1.7; }
+.qr-title { font-size: 1.05rem; margin: .15rem 0 .8rem; }
+.qr-row { gap: .65rem; margin-bottom: .7rem; }
+.qr-tag { min-width: 96px; font-size: .64rem; padding: .32rem .55rem; }
+.qr-text { font-size: .9rem; line-height: 1.65; }
+.tt-prop-item { font-size: .9rem; }
+
+/* Стол: формы создания и подключения, комната, игроки */
+.note-card {
+    padding: .95rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, .085);
+    background: linear-gradient(160deg, rgba(var(--accent-rgb), .10), rgba(255, 255, 255, .02));
+    margin-bottom: .75rem;
+    height: 100%;
+}
+.note-title { color: #fff; font-weight: 800; font-size: .95rem; line-height: 1.3; margin-bottom: .3rem; }
+.note-text { color: #b8c1d3; font-size: .82rem; line-height: 1.55; }
+.st-key-table_create_form, .st-key-table_join_form {
+    height: 100%;
+    padding: 1rem 1.05rem !important;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    background: linear-gradient(160deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .012));
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+}
+.st-key-table_create_form > [data-testid="stVerticalBlock"], .st-key-table_join_form > [data-testid="stVerticalBlock"],
+.st-key-table_create_form[data-testid="stVerticalBlock"], .st-key-table_join_form[data-testid="stVerticalBlock"] { gap: .65rem; flex: 1 1 auto; }
+.st-key-table_create_form .note-card, .st-key-table_join_form .note-card { background: transparent; border: 0; padding: 0; margin: 0; box-shadow: none; height: auto; }
+.st-key-table_create_form [data-testid="stMarkdownContainer"], .st-key-table_join_form [data-testid="stMarkdownContainer"] { margin-bottom: 0 !important; }
+.st-key-table_create_form [data-testid="stMarkdown"], .st-key-table_join_form [data-testid="stMarkdown"] { margin-bottom: 0 !important; }
+[data-testid="stColumn"]:has(.st-key-table_create_form), [data-testid="stColumn"]:has(.st-key-table_join_form) { display: flex; flex-direction: column; }
+[data-testid="stColumn"]:has(.st-key-table_create_form) > [data-testid="stVerticalBlock"],
+[data-testid="stColumn"]:has(.st-key-table_join_form) > [data-testid="stVerticalBlock"] { flex: 1 1 auto; width: 100%; }
+.table-card { padding: 1.1rem 1.15rem; border-radius: var(--radius-lg); margin-bottom: .85rem; }
+.table-room-code { font-size: clamp(1.8rem, 6.5vw, 2.25rem); letter-spacing: .14em; margin: .3rem 0 .6rem; overflow-wrap: anywhere; }
+.table-chips { gap: .4rem; margin-top: .5rem; }
+.table-chip, .table-player { min-height: 30px; padding: .3rem .65rem; font-size: .78rem; border-radius: 999px; }
+.table-grid { gap: .7rem; }
+.table-panel { padding: .85rem .95rem; border-radius: var(--radius-md); }
+.table-panel-title { font-size: .8rem; margin-bottom: .5rem; }
+.table-last-action { padding: .72rem .9rem; border-radius: 14px; font-size: .85rem; }
+.table-actions-title { margin: .3rem 0 .45rem; }
+.table-log { font-size: .78rem; }
+
+@media (max-width: 640px) {
+    .stApp { animation: none !important; }
+    .stat-card, .game-card, [class*="st-key-ew_player_"], [class*="st-key-home_card_"], .phase-box, .rules-box, [class*="st-key-collection_card_"] {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+    [class*="st-key-home_card_"] { min-height: 0; padding: 1rem .95rem !important; }
+    [class*="st-key-home_card_"] .card-icon-wrap { width: 52px; height: 52px; font-size: 25px; border-radius: 14px; margin-bottom: .6rem; }
+    .tt-scoreboard { padding: .9rem .9rem .95rem; }
+    .rules-box { padding: 1rem .9rem; }
+    .qr-row { gap: .55rem; }
+    .qr-tag { min-width: 84px; }
+    .stTabs [role="tab"], .stTabs [data-testid="stTab"], .stTabs [data-baseweb="tab"] { min-height: 38px; padding: .42rem .75rem !important; font-size: .78rem !important; }
+    .collection-card-badges { justify-content: flex-start; }
+    [class*="st-key-collection_card_"] { padding: .9rem .85rem .8rem !important; margin-bottom: .7rem; }
+    .st-key-table_create_form, .st-key-table_join_form { padding: .9rem .85rem !important; }
+    .table-card { padding: .95rem .9rem; }
+    [data-testid="stAlert"] { padding: .65rem .8rem !important; }
+}
+@media (max-width: 400px) {
+    .section-title { font-size: 1.02rem; }
+    .qr-row { flex-direction: column; gap: .3rem; }
+    .qr-tag { min-width: 0; width: fit-content; max-width: 100%; white-space: normal; text-align: left; }
+    .qr-text { padding-top: 0; font-size: .87rem; }
+    [class*="st-key-collection_card_"] .stButton > button { font-size: .76rem !important; padding-left: .25rem !important; padding-right: .25rem !important; }
+    .collection-card-tag, .collection-card-badge { font-size: 11px !important; min-height: 26px; padding: .18rem .5rem; }
+    .table-chip, .table-player { font-size: .74rem; }
+    .tt-pill { padding: .34rem .58rem; }
+    .tt-scoreboard { padding: .8rem .8rem .85rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .stApp { animation: none !important; }
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+
 </style>
 """
 
@@ -3713,6 +4049,7 @@ if menu == "Главная":
                     key=f"home_open_{game['key']}",
                     on_click=go_to,
                     args=(game["menu"],),
+                    type="primary",
                     width="stretch",
                 )
 
@@ -3792,7 +4129,7 @@ if menu == "Главная":
         with pcol2:
             need_time = st.selectbox("Время", ["Любое", "До 15 минут", "До 30 минут", "До 60 минут", "90+ минут"], key="pick_time")
         need_props = st.multiselect("Что есть под рукой", ["Карты", "Кубики", "Бумага", "Таймер", "Ничего не нужно"], key="pick_props", placeholder="Выбери реквизит")
-        if st.button("Подобрать", key="pick_submit"):
+        if st.button("Подобрать", key="pick_submit", type="primary", width="stretch"):
             def _parse_players(sv):
                 import re
                 nums = [int(x) for x in re.findall(r"\d+", str(sv))]
@@ -3921,7 +4258,7 @@ if menu == "Главная":
         """,
         unsafe_allow_html=True,
     )
-    if st.button("🎲 Показать игру", key="home_random_game"):
+    if st.button("🎲 Показать игру", key="home_random_game", type="primary", width="stretch"):
         pool = list(dict.fromkeys([*COLLECTION_GAMES, *GAME_DETAILS.keys()]))
         pick = random.choice(pool) if pool else None
         if pick:
@@ -4109,11 +4446,6 @@ if menu == "Главная":
                         save_pinned_games([g for g in pinned_games if g != pinned_game])
                         st.toast(f"«{pinned_game}» откреплена")
                         st.rerun()
-    else:
-        st.markdown(
-            '<div class="home-hint">📌 Закреплённые игры появятся здесь — закрепи любимые в разделе «Моя коллекция».</div>',
-            unsafe_allow_html=True,
-        )
 
 # ---------------------------------------------------------------------------
 # UNMATCHED
@@ -5300,49 +5632,51 @@ elif menu == "Стол":
 
         create_col, join_col = st.columns(2)
         with create_col:
-            st.markdown(
-                """
-                <div class="note-card">
-                    <div class="note-title">➕ Новая комната</div>
-                    <div class="note-text">Создай комнату и получи код из 4 символов — передай его друзьям, чтобы они подключились к столу.</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            if st.button("➕ Создать комнату", key="table_create_btn", width="stretch"):
-                new_code, error = create_table_room(entered_name, create_game)
-                if error:
-                    st.error(error)
-                else:
-                    clean_name = _clean_player_name(entered_name)
-                    st.session_state["table_room_code"] = new_code
-                    st.session_state["table_player_name"] = clean_name
-                    st.rerun()
+            with st.container(key="table_create_form"):
+                st.markdown(
+                    """
+                    <div class="note-card">
+                        <div class="note-title">➕ Новая комната</div>
+                        <div class="note-text">Создай комнату и получи код из 4 символов — передай его друзьям, чтобы они подключились к столу.</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                if st.button("➕ Создать комнату", key="table_create_btn", type="primary", width="stretch"):
+                    new_code, error = create_table_room(entered_name, create_game)
+                    if error:
+                        st.error(error)
+                    else:
+                        clean_name = _clean_player_name(entered_name)
+                        st.session_state["table_room_code"] = new_code
+                        st.session_state["table_player_name"] = clean_name
+                        st.rerun()
         with join_col:
-            st.markdown(
-                """
-                <div class="note-card">
-                    <div class="note-title">🔗 Подключение по коду</div>
-                    <div class="note-text">Введи код комнаты из 4 символов и своё имя, чтобы занять место за общим столом.</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            join_code = st.text_input(
-                "Код комнаты",
-                key="table_join_code_input",
-                placeholder="Например: AB12",
-                max_chars=4,
-            )
-            if st.button("🔗 Подключиться", key="table_join_btn", width="stretch"):
-                joined_code, error = join_table_room(join_code, entered_name)
-                if error:
-                    st.error(error)
-                else:
-                    clean_name = _clean_player_name(entered_name)
-                    st.session_state["table_room_code"] = joined_code
-                    st.session_state["table_player_name"] = clean_name
-                    st.rerun()
+            with st.container(key="table_join_form"):
+                st.markdown(
+                    """
+                    <div class="note-card">
+                        <div class="note-title">🔗 Подключение по коду</div>
+                        <div class="note-text">Введи код комнаты из 4 символов и своё имя, чтобы занять место за общим столом.</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                join_code = st.text_input(
+                    "Код комнаты",
+                    key="table_join_code_input",
+                    placeholder="Например: AB12",
+                    max_chars=4,
+                )
+                if st.button("🔗 Подключиться", key="table_join_btn", width="stretch"):
+                    joined_code, error = join_table_room(join_code, entered_name)
+                    if error:
+                        st.error(error)
+                    else:
+                        clean_name = _clean_player_name(entered_name)
+                        st.session_state["table_room_code"] = joined_code
+                        st.session_state["table_player_name"] = clean_name
+                        st.rerun()
 
 # --- КУБИК И ТАЙМЕР ---
 elif menu == "Кубик и Таймер":
